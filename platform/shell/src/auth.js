@@ -14,6 +14,8 @@ const COOKIE = '__Host-dm_sid';
 const DEFAULT_ITERATIONS = 600_000;
 const IDLE_MS = 12 * 3_600_000;
 const REMEMBER_MS = 90 * 24 * 3_600_000;
+/** "Remember this device" for an Admin: at most 14 days (ADR-0006). */
+export const ADMIN_REMEMBER_MS = 14 * 24 * 3_600_000;
 const enc = new TextEncoder();
 
 /** @typedef {import('./d1.d.js').Env & { AUTH_PEPPER?: string }} AuthEnv */
@@ -96,13 +98,19 @@ async function newSession(env, userId, remember, now, label = '') {
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '');
-  const expires = new Date(now.getTime() + (remember ? REMEMBER_MS : IDLE_MS));
+  const admin = await env.DB.prepare(
+    "SELECT 1 AS k FROM memberships WHERE user_id = ?1 AND role = 'admin'",
+  )
+    .bind(userId)
+    .first();
+  const rememberMs = admin ? ADMIN_REMEMBER_MS : REMEMBER_MS;
+  const expires = new Date(now.getTime() + (remember ? rememberMs : IDLE_MS));
   await env.DB.prepare(
     `INSERT INTO sessions (token_sha256, user_id, remember, created_at, last_seen_at, expires_at, device_label) VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6)`,
   )
     .bind(await sha256(token), userId, remember ? 1 : 0, isoNow(now), isoNow(expires), label)
     .run();
-  const maxAge = remember ? `; Max-Age=${REMEMBER_MS / 1000}` : '';
+  const maxAge = remember ? `; Max-Age=${rememberMs / 1000}` : '';
   return `${COOKIE}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/${maxAge}`;
 }
 
@@ -165,7 +173,7 @@ export async function currentAccount(request, env, now = new Date()) {
   if (!token || token.length > 64) return null;
   const hash = await sha256(token);
   const row = await env.DB.prepare(
-    `SELECT s.user_id, s.remember, s.expires_at, u.username, u.display_name, u.disabled_at
+    `SELECT s.user_id, s.remember, s.created_at, s.expires_at, u.username, u.display_name, u.disabled_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_sha256 = ?1 AND s.revoked_at IS NULL`,
   )
@@ -183,6 +191,14 @@ export async function currentAccount(request, env, now = new Date()) {
       .bind(row.user_id)
       .all()
   ).results.map((r) => ({ cafeId: String(r.cafe_id), role: String(r.role) }));
+  // An Admin's remembered device lasts at most 14 days, also for a session opened before the
+  // account became Admin (ADR-0006).
+  if (
+    row.remember &&
+    roles.some((r) => r.role === 'admin') &&
+    Date.parse(String(row.created_at)) + ADMIN_REMEMBER_MS < now.getTime()
+  )
+    return null;
   return {
     id: String(row.user_id),
     username: String(row.username),

@@ -580,3 +580,63 @@ test('changing the own password needs the current one, and signs out the other d
     .first();
   assert.equal(logged?.n, 1);
 });
+
+test('"Se souvenir de cet appareil": 90 days for Managers and Staff, 14 days for Admin (ADR-0006)', async () => {
+  const s = await setup();
+  /** @param {string} user */
+  const remembered = async (user) => {
+    const b = s.browser();
+    const salt = await b('/admin/api/auth/salt', { username: user });
+    const res = await worker.fetch(
+      new Request(`${ORIGIN}/admin/api/auth/sign-in`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: ORIGIN, 'user-agent': IPHONE },
+        body: JSON.stringify({
+          username: user,
+          key: derive('correct horse battery', salt.data.salt, salt.data.iterations),
+          remember: true,
+        }),
+      }),
+      s.env,
+      { waitUntil() {} },
+    );
+    assert.equal(res.status, 200, user);
+    return String(res.headers.get('set-cookie'));
+  };
+  assert.match(await remembered('amel'), /Max-Age=7776000/, '90 days');
+  assert.match(await remembered('ahmed'), /Max-Age=1209600/, '14 days');
+  const days = async (/** @type {string} */ user) => {
+    const row = await s.DB.prepare(
+      `SELECT s.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE u.username = ?1 AND s.remember = 1 ORDER BY s.created_at DESC LIMIT 1`,
+    )
+      .bind(user)
+      .first();
+    return Math.round(
+      (Date.parse(String(row?.expires_at)) - Date.parse(String(row?.created_at))) / 86_400_000,
+    );
+  };
+  assert.equal(await days('amel'), 90);
+  assert.equal(await days('ahmed'), 14);
+
+  // Amel's remembered session (90 days), opened 20 days ago; then she becomes Admin: it ends.
+  const cookie = (await remembered('amel')).split(';')[0];
+  const id = await s.userId('amel');
+  const old = new Date(Date.now() - 20 * 86_400_000).toISOString();
+  s.DB.exec(`UPDATE sessions SET created_at = '${old}' WHERE user_id = '${id}';`);
+  /** @param {string} c */
+  const team = async (c) =>
+    (
+      await worker.fetch(
+        new Request(`${ORIGIN}/admin/api/team?cafe=demo`, { headers: { cookie: c } }),
+        s.env,
+        {
+          waitUntil() {},
+        },
+      )
+    ).status;
+  assert.equal(await team(cookie), 200, 'a Manager: still signed in');
+  s.DB.exec(`UPDATE memberships SET role = 'admin' WHERE user_id = '${id}';`);
+  const res = { status: await team(cookie) };
+  assert.equal(res.status, 401, 'an Admin session older than 14 days is over');
+});
