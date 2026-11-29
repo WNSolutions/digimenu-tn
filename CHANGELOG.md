@@ -91,4 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `npm run demo` builds again with café themes (the theme font is served by the release site), and measures the core exactly as a release ships it (#26).
 - Café information editor: an amount setting typed in DT (the loyalty minimum) was sent as an object; it now sends the amount, and an ambiguous "4500" is refused rather than guessed (#20).
 
+### Security
+
+- An Admin's "Se souvenir de cet appareil" now lasts at most 14 days, as ADR-0006 says (it was 90 days, like Managers and Staff). A remembered session opened before an account became Admin also ends 14 days after it was opened. Found while checking issue #11 against the code.
+
 [Unreleased]: https://github.com/WNSolutions/digimenu-tn/commits/main
