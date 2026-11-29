@@ -21,6 +21,11 @@ import { missingTranslations } from '../../core/i18n.js';
 /** @typedef {import('../../core/i18n.js').LocalizedText} LocalizedText */
 /** @typedef {import('../../core/menu/snapshot.js').MenuSource} MenuSource */
 
+/** A photo name: the file is media/<café>/items/<name>.webp (#29, M-08). */
+const PHOTO = /^[a-z0-9][a-z0-9-]{0,60}$/;
+/** The photo an imported item got from its first row, or ''. @param {{ ext?: Record<string, any> }} item */
+const photoOf = (item) => String(item.ext?.photos?.photo ?? '');
+
 /**
  * Splits CSV text into rows of cells (RFC 4180 quotes; `;` or `,` separator, detected from the
  * first line). A UTF-8 byte-order mark is ignored.
@@ -213,11 +218,21 @@ export function importMenuCsv(csvText, options = {}) {
     let item = items.get(itemId);
     if (!item) {
       const description = text(r, 'description');
+      // Optional photo column (#29, M-08): the name of one of the café's photos,
+      // media/<café>/items/<name>.webp. The release build checks the files; a wrong name is
+      // reported and left out, the item still loads.
+      const photo = (r.photo ?? '').toLowerCase();
+      if (photo && !PHOTO.test(photo))
+        warnings.push({
+          row: rowNo,
+          message: `"${name.fr}": "${r.photo}" is not a photo name (lowercase letters, digits and hyphens, without .webp). The item loads without a photo.`,
+        });
       item = {
         id: itemId,
         name,
         ...(description ? { description } : {}),
         variants: [],
+        ...(photo && PHOTO.test(photo) ? { ext: { photos: { photo } } } : {}),
         _named: Boolean(variantText),
       };
       items.set(itemId, item);
@@ -228,6 +243,11 @@ export function importMenuCsv(csvText, options = {}) {
       return skipped.push({
         row: rowNo,
         message: `"${name.fr}" appears twice. If it has several sizes, give each row a name in variant_fr (for example Petit, Grand).`,
+      });
+    } else if (r.photo && r.photo.toLowerCase() !== photoOf(item)) {
+      warnings.push({
+        row: rowNo,
+        message: `"${name.fr}": an item has one photo, the one on its first row. This row's photo is not used.`,
       });
     }
     const variantId = stableId('v-', `${itemId}|${(variantText?.fr ?? '').toLowerCase()}`);

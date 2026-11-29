@@ -11,6 +11,7 @@ The **menu import tool**: reads a café's menu from the spreadsheet template (CS
 3. **Skips bad rows and reports them** in plain language; the rest of the menu still loads (MOD-12).
 4. Writes the menu as a new menu revision, logged with source `import`, so it can be undone.
 5. Lists missing Arabic and English translations.
+6. Reads the optional `photo` column (#29): the name of one of the café's photos, on the item's first row. A name that is not one (capitals, spaces, `.webp`) is reported and left out; the item still loads. The release build checks that the files exist.
 
 ## Rules
 

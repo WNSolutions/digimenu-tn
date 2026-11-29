@@ -34,6 +34,17 @@ test('a build without --brand has the styles and fonts, and no logo files', asyn
   // The demo café's invented logo is public; real cafés' logos come only from --media.
   assert.ok(existsSync(path.join(out, 'media/demo/logo.svg')));
   assert.equal(result.logos, 1);
+  // Item photos (#29): both files of each, and the list the menu editor and the server read.
+  assert.equal(result.photos, 5);
+  const list = JSON.parse(readFileSync(path.join(out, 'media/demo/photos.json'), 'utf8'));
+  assert.deepEqual(list.photos.express, {
+    thumb: 'express.thumb.webp',
+    large: 'express.webp',
+    w: 960,
+    h: 540,
+  });
+  for (const f of ['express.webp', 'express.thumb.webp'])
+    assert.ok(existsSync(path.join(out, 'media/demo/items', f)), f);
   const headers = readFileSync(path.join(out, '_headers'), 'utf8');
   assert.match(headers, /\/brand\/\*\n {2}Cache-Control: public, max-age=86400/);
   assert.match(headers, /\/media\/\*\n {2}Cache-Control: public, max-age=3600/);
@@ -67,6 +78,15 @@ test('--brand and --media copy image files only, under plain names', async () =>
     'the demo café keeps its own logo',
   );
   assert.equal(result.logos, 2);
+  assert.ok(!existsSync(path.join(out, 'media/jobi/photos.json')), 'no photos, no list');
+
+  // A photo that does not pass stops the build and says which file.
+  mkdirSync(path.join(media, 'jobi/items'));
+  writeFileSync(path.join(media, 'jobi/items/brik.thumb.webp'), 'not an image');
+  await assert.rejects(
+    buildRelease({ version: '0.1.0', out: tmp('dm-site-'), media }),
+    /media\/jobi\/items\/brik\.thumb\.webp: not a WebP image/,
+  );
 });
 
 test('the boot answer names the logo only for a safe path inside the café folder', () => {

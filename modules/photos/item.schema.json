@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WNSolutions/digimenu-tn/modules/photos/item.schema.json",
+  "title": "photos item data",
+  "description": "What one item carries in items.ext.photos: the name of one of the café's published photos (media/<café>/items/<name>.webp and <name>.thumb.webp). The server also checks that the café has it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "photo": {
+      "x-labels": { "fr": "Photo", "ar": "الصورة" },
+      "x-help": {
+        "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
+        "ar": "إحدى صور المقهى المنشورة على الموقع. فقط بموافقة المقهى الكتابية، ودون أشخاص يمكن التعرّف عليهم."
+      },
+      "x-source": "photos",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"
+    }
+  }
+}

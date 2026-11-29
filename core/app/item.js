@@ -130,6 +130,7 @@ export function openItemSheet(item, ctx) {
   const content = h(
     'div',
     { class: 'dm-itemsheet' },
+    ctx.itemPhoto?.(item),
     item.description
       ? langText('p', ctx.pick(item.description), ctx.lang, 'dm-itemsheet-desc')
       : null,

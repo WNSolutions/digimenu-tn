@@ -9,7 +9,9 @@
  *   ├── brand/                     DigiMenu's brand layer for its own screens (D-068):
  *   │   ├── brand.css, fonts/      styles, Jost and Cairo (SIL OFL, from @fontsource)
  *   │   └── *.svg, *.png           the logo files, from --brand (the deploy repo's brand/)
- *   ├── media/<café>/              café logos and covers: the demo café's, and --media (deploy repo)
+ *   ├── media/<café>/              café logos and covers: the demo café's, and --media (deploy repo);
+ *   │   ├── items/                 item photos, a thumbnail and an enlarged file each (#29)
+ *   │   └── photos.json            the café's photos, for the menu editor and the server
  *   ├── fonts/                     display fonts café themes may choose (ADR-0014, SIL OFL)
  *   ├── admin/                     the staff app
  *   └── r/<version>/
@@ -39,6 +41,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { checkPhotos } from './photos.js';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -137,19 +140,43 @@ async function buildBrand(out, brand) {
 }
 
 /**
- * Café logos: the demo café's (public), then each café folder of --media.
+ * Café logos and item photos: the demo café's (public), then each café folder of --media.
+ * Photos (#29, M-08) are checked first (tools/release/photos.js): a photo too heavy, too small
+ * or missing its thumbnail stops the build, naming the file. Each café with photos gets
+ * `media/<café>/photos.json`, the list the menu editor offers and the server checks.
  * @param {string} out
  * @param {string | undefined} media
+ * @returns {{ logos: number, photos: number }}
  */
 function buildMedia(out, media) {
-  const copied = copyImages(path.join(root, 'cafes/demo/media'), path.join(out, 'media/demo'));
-  if (!media) return copied.length;
-  let count = copied.length;
-  for (const slug of readdirSync(media)) {
-    if (!SLUG.test(slug) || slug === 'demo') continue;
-    count += copyImages(path.join(media, slug), path.join(out, 'media', slug)).length;
+  const folders = [['demo', path.join(root, 'cafes/demo/media')]];
+  if (media)
+    for (const slug of readdirSync(media))
+      if (SLUG.test(slug) && slug !== 'demo') folders.push([slug, path.join(media, slug)]);
+  let logos = 0;
+  let photos = 0;
+  /** @type {string[]} */
+  const problems = [];
+  for (const [slug, from] of folders) {
+    logos += copyImages(from, path.join(out, 'media', slug)).length;
+    const checked = checkPhotos(path.join(from, 'items'));
+    problems.push(...checked.problems.map((p) => `media/${slug}/items/${p}`));
+    const names = Object.keys(checked.photos);
+    if (!names.length) continue;
+    const dir = path.join(out, 'media', slug, 'items');
+    mkdirSync(dir, { recursive: true });
+    for (const photo of Object.values(checked.photos))
+      for (const file of [photo.thumb, photo.large])
+        cpSync(path.join(from, 'items', file), path.join(dir, file));
+    writeFileSync(
+      path.join(out, 'media', slug, 'photos.json'),
+      JSON.stringify({ v: 1, photos: checked.photos }) + '\n',
+    );
+    photos += names.length;
   }
-  return count;
+  if (problems.length)
+    throw new Error(`Item photos to fix before building:\n  ${problems.join('\n  ')}`);
+  return { logos, photos };
 }
 
 /** @param {string | Uint8Array} content */
@@ -364,7 +391,7 @@ export async function buildRelease({ version, out, keep, brand, media }) {
     path.join(root, 'node_modules/@fontsource/mohave/LICENSE'),
     path.join(out, 'fonts/OFL-mohave.txt'),
   );
-  const logos = buildMedia(out, media);
+  const { logos, photos } = buildMedia(out, media);
 
   const manifest = {
     version,
@@ -396,6 +423,7 @@ export async function buildRelease({ version, out, keep, brand, media }) {
     parts: parts.map((p) => ({ file: p.file, gz: gz(p.text) })),
     brandFiles,
     logos,
+    photos,
   };
 }
 
@@ -428,7 +456,7 @@ async function run() {
       result.parts
         .map((p) => `Loaded when needed: ${p.file} ${(p.gz / 1024).toFixed(1)} KB gzipped\n`)
         .join('') +
-      `Brand: ${result.brandFiles.length ? result.brandFiles.join(', ') : 'no logo files (plain wordmark)'} · café logos: ${result.logos}\n`,
+      `Brand: ${result.brandFiles.length ? result.brandFiles.join(', ') : 'no logo files (plain wordmark)'} · café logos: ${result.logos} · item photos: ${result.photos}\n`,
   );
   if (result.coreGz > BUDGET_CORE_GZ) {
     process.stderr.write('The customer core is over budget.\n');

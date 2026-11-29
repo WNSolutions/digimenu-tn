@@ -659,6 +659,103 @@ bdi,
   margin: 0;
 }
 
+/* Item photos (#29, M-08): a 64 px thumbnail at the leading end of the row (on the right in
+   Arabic); the price moves under the description. A failed photo is removed with its frame. */
+.dm-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--dm-radius-m);
+  background: var(--dm-fill);
+  object-fit: cover;
+}
+
+.dm-item--photo {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  column-gap: var(--dm-space-3);
+  align-items: center;
+}
+
+.dm-item--photo > .dm-photo {
+  grid-row: 1 / span 3;
+  align-self: start;
+}
+
+.dm-item--photo > .dm-item-text {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dm-item--photo:not(.dm-item--variants) > .dm-item-end {
+  display: contents;
+}
+
+.dm-item--photo:not(.dm-item--variants) .dm-item-end > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dm-item--photo:not(.dm-item--variants) .dm-price {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.dm-item--photo:not(.dm-item--variants) .dm-inlist {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+}
+
+.dm-item--photo:not(.dm-item--variants) .dm-item-end > :not(.dm-price, .dm-inlist) {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+}
+
+.dm-item--variants.dm-item--photo {
+  grid-template-columns: 64px minmax(0, 1fr);
+  row-gap: var(--dm-space-1);
+}
+
+.dm-item--variants.dm-item--photo > .dm-variants {
+  grid-column: 1 / -1;
+}
+
+.is-soldout > .dm-photo {
+  opacity: 0.6;
+}
+
+.dm-itemsheet-photo {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 var(--dm-space-3);
+  border-radius: var(--dm-radius-m);
+  background: var(--dm-fill);
+  object-fit: cover;
+}
+
+/* Data-saving mode: photos wait until asked (US-23). */
+.dm-photos-off {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--dm-space-3);
+  margin: var(--dm-space-3) 0 0;
+  color: var(--dm-ink-2);
+  font-size: var(--dm-footnote);
+}
+
+.dm-photos-off p {
+  margin: 0;
+}
+
+.dm-photos-off .dm-plain {
+  padding-inline: 0;
+}
+
 .dm-item-end {
   position: relative;
   z-index: 1;

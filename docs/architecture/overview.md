@@ -177,7 +177,7 @@ Deploying code never changes café data (MOD-10). Café data changes only throug
 | Release pins | D1 `cafes.pinned_release` + pin history | Admin (forward), maintainer (back only) | code deploys |
 | Orders, customer records, consent records | D1 | café hub, shell, Admin (export, deletion) | code deploys |
 | Analytics counters | D1 | visit counting, hourly job | code deploys |
-| Logos and photos | private deploy repo `media/`, published as static files | media workflow (Planned, Sprint 3) | code deploys |
+| Logos and photos | private deploy repo `media/`, published as static files with the site (`build.js --media`; item photos checked and listed in `/media/<café>/photos.json`, #29) | maintainers, with the café's written OK, then a deploy; staff choose which item shows which photo (menu data) | the public toolkit: real cafés' files stay in the deploy repo (D-022) |
 | Secrets | Cloudflare encrypted variables, GitHub Actions secrets | Admin | ever committed |
 | Backups | weekly encrypted export, private, rolling 8 weeks; D1 Time Travel (7 days) | backup workflow | — |
 

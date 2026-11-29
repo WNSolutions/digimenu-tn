@@ -51,7 +51,7 @@
     "whatsapp_handoff": { "enabled": true },
     "payment_choice": { "enabled": true, "settings": { "methods": ["cash", "card"] } },
     "dietary_tags": { "enabled": true },
-    "photos": { "enabled": false },
+    "photos": { "enabled": true },
     "google_review": {
       "enabled": true,
       "settings": { "reviewUrl": "https://www.google.com/maps" }

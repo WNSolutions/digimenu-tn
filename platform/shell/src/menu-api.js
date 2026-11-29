@@ -27,6 +27,7 @@
  * whole tree of each of the last 50 revisions is kept (menu-publish.js), so restoring one is a
  * new revision too. Customers see a change within 30 s (café cache).
  */
+import { cafePhotos } from './photos.js';
 import { json, problem } from './http.js';
 import { currentAccount, roleIn, sameOrigin } from './auth.js';
 import { resolveCafe, clearCaches } from './cafes.js';
@@ -618,6 +619,12 @@ export async function handleMenu(request, env, route, now = new Date()) {
     /** @type {'editor' | 'undo'} */
     let source = 'editor';
     if (route === 'menu/edit') {
+      // A photo must be one the café has on the site (#29, M-08).
+      const photo = input.ext?.photos?.photo;
+      if (typeof photo === 'string') {
+        const photos = await cafePhotos(env.ASSETS, cafe.slug, url.origin);
+        if (!Object.hasOwn(photos, photo)) return problem(422, 'photo_missing');
+      }
       edit = await plan(
         env.DB,
         { id: cafe.id, languages: cafe.config.languages?.enabled ?? ['fr'] },

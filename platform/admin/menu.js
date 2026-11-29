@@ -53,6 +53,12 @@ export const MENU_TEXT = {
     bad_text: 'Le nom en français est obligatoire (120 caractères au plus).',
     bad_price: 'Prix non valable.',
     not_empty: 'Videz-la d’abord (déplacez ou supprimez ses articles).',
+    noPhoto: 'Aucune photo',
+    photoGone: '{name} (plus sur le site)',
+    noPhotos:
+      'Aucune photo publiée pour ce café. Elles s’ajoutent dans le dossier media/<café>/items du dépôt de déploiement, avec l’accord écrit du café.',
+    photo_missing: 'Cette photo n’est pas sur le site. Choisissez-en une de la liste.',
+    bad_item_data: 'Ces informations ne sont pas acceptées. Rechargez la page et réessayez.',
     last_group: 'Une catégorie garde au moins un sous-groupe.',
     last_variant: 'Un article garde au moins un prix.',
     error: 'Une erreur est survenue. Réessayez.',
@@ -122,6 +128,12 @@ export const MENU_TEXT = {
     bad_text: 'الاسم بالفرنسية إلزامي (120 حرفًا على الأكثر).',
     bad_price: 'سعر غير صالح.',
     not_empty: 'أفرغها أولًا (انقل أصنافها أو احذفها).',
+    noPhoto: 'بدون صورة',
+    photoGone: '{name} (لم تعد على الموقع)',
+    noPhotos:
+      'لا توجد صور منشورة لهذا المقهى. تُضاف في المجلد media/<café>/items في مستودع النشر، بموافقة المقهى الكتابية.',
+    photo_missing: 'هذه الصورة ليست على الموقع. اختر واحدة من القائمة.',
+    bad_item_data: 'هذه المعلومات غير مقبولة. أعد تحميل الصفحة وحاول مجددًا.',
     last_group: 'تحتفظ الفئة بمجموعة فرعية واحدة على الأقل.',
     last_variant: 'يحتفظ الصنف بسعر واحد على الأقل.',
     error: 'حدث خطأ. أعد المحاولة.',
@@ -194,6 +206,9 @@ export function menuView(body, d) {
   /** What the café's modules store per item (#29): { <module>: { title, fields } }. */
   /** @type {Record<string, { title: any, fields: Record<string, any> }>} */
   let itemFields = {};
+  /** The café's published photos (#29, M-08): { <name>: { thumb, large, w, h } }. */
+  /** @type {Record<string, { thumb: string, large: string, w: number, h: number }>} */
+  let photos = {};
   let uid = 0;
   /** The panel open now (one at a time) and where to come back after a reload. */
   let openKey = '';
@@ -573,13 +588,71 @@ export function menuView(body, d) {
   }
 
   /**
+   * What one module's fields hold, or null when nothing is ticked or chosen (removes it).
+   * @param {Record<string, HTMLInputElement[]>} boxes @param {Record<string, HTMLSelectElement>} selects
+   */
+  function moduleValue(boxes, selects) {
+    const value = Object.fromEntries([
+      ...Object.entries(boxes).map(([name, list]) => [
+        name,
+        list.filter((b) => b.checked).map((b) => b.value),
+      ]),
+      ...Object.entries(selects)
+        .filter(([, sel]) => sel.value)
+        .map(([name, sel]) => [name, sel.value]),
+    ]);
+    return Object.values(value).some((v) => !Array.isArray(v) || v.length) ? value : null;
+  }
+
+  /**
    * The item's fields from the café's modules (#29): a list of choices becomes boxes to tick,
-   * named in the staff's language; saved on their own, as one change of the item.
+   * named in the staff's language; a photo (`x-source: photos`) is chosen among the café's
+   * published photos, with a preview. Saved on their own, as one change of the item.
    * @param {any} it
    */
   function moduleFields(it) {
     return Object.entries(itemFields).map(([key, m]) => {
       const mNote = h('p', { class: 'a-muted', role: 'status' });
+      /** @type {Record<string, HTMLSelectElement>} */
+      const selects = {};
+      const pickers = Object.entries(m.fields)
+        .filter(([, f]) => f.type === 'string' && f['x-source'] === 'photos')
+        .map(([name, f]) => {
+          const current = String(it.ext?.[key]?.[name] ?? '');
+          const names = Object.keys(photos).sort();
+          const id = `p-${it.id}-${key}-${name}`;
+          const select = /** @type {HTMLSelectElement} */ (
+            h(
+              'select',
+              { class: 'a-input', id },
+              h('option', { value: '' }, t('noPhoto')),
+              ...names.map((n) => h('option', { value: n, selected: n === current }, n)),
+              current && !names.includes(current)
+                ? h('option', { value: current, selected: true }, t('photoGone', { name: current }))
+                : null,
+            )
+          );
+          const preview = /** @type {HTMLImageElement} */ (
+            h('img', { class: 'a-photo', alt: '', hidden: true })
+          );
+          const show = () => {
+            const p = photos[select.value];
+            preview.hidden = !p;
+            if (p) preview.src = `/media/${encodeURIComponent(d.cafe)}/items/${p.thumb}`;
+          };
+          select.addEventListener('change', show);
+          show();
+          selects[name] = select;
+          return h(
+            'div',
+            { class: 'a-stack a-field' },
+            h('label', { class: 'a-label', for: id }, pick(f['x-labels']) || name),
+            select,
+            preview,
+            f['x-help'] ? h('p', { class: 'a-muted' }, pick(f['x-help'])) : null,
+            names.length ? null : h('p', { class: 'a-muted' }, t('noPhotos')),
+          );
+        });
       /** @type {Record<string, HTMLInputElement[]>} */
       const boxes = {};
       const sets = Object.entries(m.fields)
@@ -612,6 +685,7 @@ export function menuView(body, d) {
         { class: 'a-stack a-variantedit', 'data-module': key },
         h('h4', { class: 'a-subtitle' }, pick(m.title) || key),
         ...sets,
+        ...pickers,
         h(
           'button',
           {
@@ -622,14 +696,7 @@ export function menuView(body, d) {
                 {
                   op: 'item.update',
                   id: it.id,
-                  ext: {
-                    [key]: Object.fromEntries(
-                      Object.entries(boxes).map(([name, list]) => [
-                        name,
-                        list.filter((b) => b.checked).map((b) => b.value),
-                      ]),
-                    ),
-                  },
+                  ext: { [key]: moduleValue(boxes, selects) },
                 },
                 mNote,
               ),
@@ -808,6 +875,14 @@ export function menuView(body, d) {
     };
     /** @param {any} c */
     const line = (c) => {
+      // Modules' item data (#29): which modules changed, by their names.
+      if (c.field === 'ext') {
+        const keys = [...new Set([...Object.keys(c.before ?? {}), ...Object.keys(c.after ?? {})])];
+        const changed = keys.filter(
+          (k) => JSON.stringify(c.before?.[k]) !== JSON.stringify(c.after?.[k]),
+        );
+        return `${t(`e_${c.entity}`)} · ${changed.map((k) => pick(itemFields[k]?.title) || k).join(', ')}`;
+      }
       const what = `${t(`e_${c.entity}`)} · ${t(`f_${c.field}`, { v: String(c.after) })}`;
       if (c.field === 'price')
         return `${what} : ${formatPrice(c.before)} → ${formatPrice(c.after)}`;
@@ -866,6 +941,7 @@ export function menuView(body, d) {
     const editor = ['manager', 'maintainer', 'admin'].includes(res.data.role);
     langs = res.data.languages?.length ? res.data.languages : ['fr'];
     itemFields = res.data.itemFields ?? {};
+    photos = res.data.photos ?? {};
     const v = editor ? await d.api(`/menu/versions?cafe=${encodeURIComponent(d.cafe)}`) : null;
     body.replaceChildren(
       h('p', { class: 'a-muted' }, editor ? t('intro') : t('staffIntro')),

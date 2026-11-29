@@ -14,6 +14,7 @@
  * Roles are checked on every call (ADR-0006): staff may change order status and sold-out;
  * prices need a manager or Admin. Every query names the café (café scope).
  */
+import { cafePhotos } from './photos.js';
 import { json, problem } from './http.js';
 import { currentAccount, roleIn, sameOrigin } from './auth.js';
 import { resolveCafe, clearCaches, forgetCafe } from './cafes.js';
@@ -278,6 +279,10 @@ export async function handleAdmin(request, env, route, now = new Date()) {
           )
           .map(([key, m]) => [key, { title: m.title, fields: m.itemFields }]),
       ),
+      // The café's published photos, when the photos module is on (#29, M-08).
+      ...(cafe.config.modules?.photos?.enabled === true
+        ? { photos: await cafePhotos(env.ASSETS, cafe.slug, new URL(request.url).origin) }
+        : {}),
     });
   }
 
