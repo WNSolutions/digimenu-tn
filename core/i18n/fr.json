@@ -86,6 +86,8 @@
   "checkout.err.table": "Ce QR code n'est plus valable. Montrez votre liste au serveur.",
   "checkout.err.closed": "Le café ne prend pas de commandes en ce moment. Montrez votre liste au serveur.",
   "checkout.err.paused": "Les commandes viennent d'être mises en pause. Montrez votre liste au serveur.",
+  "checkout.err.choice": "Faites un choix ci-dessus, puis envoyez.",
+  "checkout.err.module": "Un choix n'est plus proposé par le café. Vérifiez et réessayez, ou montrez votre liste au serveur.",
   "checkout.err.details": "Entrez votre prénom et un numéro de téléphone valable.",
   "checkout.err.notice": "La notice de confidentialité a changé. Rechargez la page pour la lire.",
   "checkout.err.busy": "Trop de commandes depuis cette table. Patientez un moment ou appelez le serveur.",

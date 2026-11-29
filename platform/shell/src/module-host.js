@@ -4,6 +4,11 @@
  * café switched on. A module's `server.js` gets everything it may use in `api` (scoped to one
  * café and one module) and imports nothing from the platform.
  *
+ *   order.validate       before a new order is stored (#29): checks the module's checkout
+ *                        input and gives what to keep with the order (`orders.ext.<key>`).
+ *                        Fail-closed: a refusal, or an error, refuses the order.
+ *   orderCard            what staff read on the order card from `orders.ext.<key>`, in French
+ *                        and Arabic (#29). Pure; a module that throws shows nothing.
  *   order.afterStore     after an order is stored, and again when the phone retries the same
  *                        order (so it must be idempotent). Its answer reaches the phone in
  *                        `order.modules.<key>`. Fail-open: a module that throws is logged and
@@ -78,6 +83,9 @@ import { missingNeeds } from './module-needs.js';
  * @typedef {object} ServerModule
  * @property {string[]} [needs]    from the manifest (settings.needs), added by the registry tool
  * @property {string[]} [events]   from the manifest (analyticsEvents), added by the registry tool
+ * @property {(api: ServerApi, c: { input: unknown, order: { type: string, total: number } }) =>
+ *   Promise<{ ext?: unknown } | { refuse: string }>} [validate]
+ * @property {(c: { ext: unknown, settings: any }) => { fr: string, ar: string } | null} [orderCard]
  * @property {(api: ServerApi, event: StoredOrderEvent) => Promise<unknown>} [afterStore]
  * @property {(api: ServerApi, event: StatusEvent) => Promise<void>} [statusChanged]
  * @property {Record<string, (api: ServerApi, body: any) => Promise<RouteAnswer>>} [routes]
@@ -216,6 +224,62 @@ export async function runCustomerErase(env, customerId, now, registry = SERVER_M
   for (const [key, mod] of Object.entries(registry)) {
     if (!mod.customer) continue;
     out[key] = await mod.customer.erase(await serverApi(env, NO_CAFE, key, now), { customerId });
+  }
+  return out;
+}
+
+/**
+ * Runs `validate` of every enabled module before a new order is stored. Fail-closed.
+ * @param {HostEnv} env
+ * @param {Cafe} cafe
+ * @param {{ type: string, total: number }} order
+ * @param {Record<string, unknown>} inputs   the checkout's input per module
+ * @param {Date} now
+ * @param {Record<string, ServerModule>} [registry]
+ * @returns {Promise<{ ext: Record<string, unknown> } | { refused: string, code: string }>}
+ */
+export async function runValidate(env, cafe, order, inputs, now, registry = SERVER_MODULES) {
+  /** @type {Record<string, unknown>} */
+  const ext = {};
+  for (const [key, mod] of serverModules(cafe.config, registry)) {
+    if (!mod.validate) continue;
+    /** @type {{ ext?: unknown } | { refuse: string }} */
+    let answer;
+    try {
+      answer = await mod.validate(await serverApi(env, cafe, key, now, mod.events), {
+        input: inputs?.[key] ?? null,
+        order,
+      });
+    } catch (err) {
+      console.error(`module ${key}: validate failed`, err instanceof Error ? err.message : err);
+      return { refused: key, code: 'module_failed' };
+    }
+    if (answer && 'refuse' in answer) return { refused: key, code: String(answer.refuse) };
+    if (answer?.ext !== undefined && answer.ext !== null) ext[key] = answer.ext;
+  }
+  return { ext };
+}
+
+/**
+ * What staff read on an order card from its modules' data (#29): one line per module, in French
+ * and Arabic. Modules switched off since still show what the order carries.
+ * @param {any} config
+ * @param {Record<string, unknown>} ext   the order's `ext`
+ * @param {Record<string, ServerModule>} [registry]
+ * @returns {{ key: string, text: { fr: string, ar: string } }[]}
+ */
+export function orderCards(config, ext, registry = SERVER_MODULES) {
+  const out = [];
+  for (const [key, data] of Object.entries(ext ?? {})) {
+    const mod = Object.hasOwn(registry, key) ? registry[key] : null;
+    if (!mod?.orderCard) continue;
+    try {
+      const text = mod.orderCard({ ext: data, settings: config?.modules?.[key]?.settings ?? {} });
+      if (text?.fr)
+        out.push({ key, text: { fr: String(text.fr), ar: String(text.ar ?? text.fr) } });
+    } catch (err) {
+      console.error(`module ${key}: orderCard failed`, err instanceof Error ? err.message : err);
+    }
   }
   return out;
 }

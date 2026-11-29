@@ -241,3 +241,49 @@ test('the phone checks its order status with its client key only', async () => {
   );
   assert.equal(other.status, 404);
 });
+
+test('payment choice (#29): checked against what the café accepts, kept with the order, shown to staff', async () => {
+  const { DB, env } = setup();
+  const v = await variants(DB);
+  const { orderCards } = await import('../../platform/shell/src/module-host.js');
+  // The demo café accepts cash and card; the choice is optional.
+  const card = await order(env, { ...base(v), modules: { payment_choice: { method: 'card' } } });
+  assert.equal(card.status, 201);
+  const none = await order(env, base(v));
+  assert.equal(none.status, 201, 'optional: no answer is fine');
+  const mobile = await order(env, {
+    ...base(v),
+    modules: { payment_choice: { method: 'mobile' } },
+  });
+  assert.equal(mobile.status, 422);
+  assert.deepEqual(await mobile.json(), {
+    error: 'module',
+    module: 'payment_choice',
+    code: 'payment_method',
+  });
+  const rows = (await DB.prepare('SELECT number, ext FROM orders ORDER BY number').all()).results;
+  assert.deepEqual(
+    rows.map((r) => [r.number, JSON.parse(String(r.ext))]),
+    [
+      ['A1', { payment_choice: { method: 'card' } }],
+      ['A2', {}],
+    ],
+    'the refused order was not stored',
+  );
+  assert.deepEqual(orderCards({}, { payment_choice: { method: 'card' } }), [
+    {
+      key: 'payment_choice',
+      text: { fr: 'Paiement : carte bancaire', ar: 'الدفع: بطاقة بنكية' },
+    },
+  ]);
+  assert.deepEqual(orderCards({}, { payment_choice: { method: 'bitcoin' } }), []);
+  assert.deepEqual(orderCards({}, { unknown_module: {} }), []);
+
+  // Required by the café: no answer refuses the order.
+  DB.exec(
+    `UPDATE config_versions SET body = json_set(body, '$.modules.payment_choice.settings.required', json('true')) WHERE cafe_id = 'cafe-demo';`,
+  );
+  clearCaches();
+  const missing = await order(env, base(v));
+  assert.equal((await missing.json()).code, 'payment_required');
+});

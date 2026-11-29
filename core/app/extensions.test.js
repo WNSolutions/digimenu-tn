@@ -140,6 +140,34 @@ test('checkout fields: consents only for purposes the notice has a text for', ()
   ]);
 });
 
+test('checkout fields: a choice needs a name, a question and two answers with text', () => {
+  const registry = createRegistry(() => {});
+  const two = [
+    { value: 'cash', label: 'Espèces' },
+    { value: 'card', label: 'Carte bancaire' },
+  ];
+  registry.add({ key: 'm' }, (api) => {
+    api.contribute('checkout.fields', () => ({
+      fields: /** @type {any[]} */ ([
+        { kind: 'choice', name: 'method', legend: 'Vous paierez comment ?', options: two },
+        { kind: 'choice', name: 'Bad name', legend: 'x', options: two },
+        { kind: 'choice', name: 'one', legend: 'x', options: [two[0]] },
+        {
+          kind: 'choice',
+          name: 'blank',
+          legend: 'x',
+          options: [two[0], { value: 'b', label: '' }],
+        },
+        { kind: 'choice', name: 'nolegend', options: two },
+      ]),
+    }));
+  });
+  const ctx = /** @type {const} */ ({ type: 'takeaway', lang: 'fr', table: null });
+  assert.deepEqual(registry.checkoutFields(ctx, [])[0].fields, [
+    { kind: 'choice', name: 'method', legend: 'Vous paierez comment ?', options: two },
+  ]);
+});
+
 test("post-order blocks get the module's own server answer; storage and calls are scoped", async () => {
   /** @type {Map<string, string>} */
   const map = new Map();

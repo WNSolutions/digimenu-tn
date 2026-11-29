@@ -86,6 +86,8 @@
   "checkout.err.table": "This QR code is no longer valid. Show your list to the waiter.",
   "checkout.err.closed": "The café is not taking orders right now. Show your list to the waiter.",
   "checkout.err.paused": "Ordering has just been paused. Show your list to the waiter.",
+  "checkout.err.choice": "Make a choice above, then send.",
+  "checkout.err.module": "One choice is no longer offered by the café. Check and try again, or show your list to the waiter.",
   "checkout.err.details": "Enter your first name and a valid phone number.",
   "checkout.err.notice": "The privacy notice has changed. Reload the page to read it.",
   "checkout.err.busy": "Too many orders from this table. Wait a moment or call the waiter.",

@@ -145,6 +145,19 @@ test('register contributes the main button in the customer language, message in 
   // Same list, same reference; an empty list has no button.
   assert.equal(fns[0](context({ lang: 'ar' })).href, action.href);
   assert.equal(fns[0](context({ checked: { count: 0, total: 0, flagged: 0, lines: [] } })), null);
+
+  // Once stored: the number of the day, and other modules' lines such as the payment (#29).
+  const done = action.complete({
+    number: 'A12',
+    table: '5',
+    lines: [{ qty: 1, name: { fr: 'Express' }, total: 1500 }],
+    note: '',
+    total: 1500,
+    cards: [{ text: { fr: 'Paiement : carte bancaire', ar: 'الدفع: بطاقة بنكية' } }],
+  });
+  const sent = decodeURIComponent(done.href.split('?text=')[1]);
+  assert.match(sent, /A12/);
+  assert.match(sent, /Total.*\n?Paiement : carte bancaire/s);
 });
 
 test('the three text files have the same keys', () => {

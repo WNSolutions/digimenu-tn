@@ -272,6 +272,81 @@ export const MODULE_CATALOG = {
     },
     "itemFields": {}
   },
+  "payment_choice": {
+    "id": "M-04",
+    "title": {
+      "fr": "Choix du paiement",
+      "ar": "اختيار طريقة الدفع",
+      "en": "Payment choice"
+    },
+    "summary": {
+      "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que le café accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
+      "ar": "عند الطلب، يحدّد الحريف كيف سيدفع في المقهى: نقدًا أو بالبطاقة أو بالدفع عبر الهاتف، من بين ما يقبله المقهى. يقرأه العاملون على الطلب. لا دفع عبر الإنترنت.",
+      "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the café accepts. Staff read it on the order. No online payment."
+    },
+    "version": "0.1.0",
+    "stability": "experimental",
+    "requires": [],
+    "requiresAnyOf": [],
+    "conflicts": [],
+    "needs": [],
+    "paid": false,
+    "client": true,
+    "customerRecords": "none",
+    "settings": {
+      "methods": {
+        "x-labels": {
+          "fr": "Moyens de paiement acceptés",
+          "ar": "طرق الدفع المقبولة"
+        },
+        "x-help": {
+          "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
+          "ar": "ما يقبله المقهى فعلًا، عند الصندوق أو على الطاولة. يختار الحريف من بينها. إذا اخترت طريقة واحدة فقط، لا يُطرح السؤال."
+        },
+        "type": "array",
+        "uniqueItems": true,
+        "maxItems": 3,
+        "items": {
+          "enum": [
+            "cash",
+            "card",
+            "mobile"
+          ]
+        },
+        "default": [
+          "cash",
+          "card"
+        ],
+        "x-enumLabels": {
+          "cash": {
+            "fr": "Espèces",
+            "ar": "نقدًا"
+          },
+          "card": {
+            "fr": "Carte bancaire",
+            "ar": "بطاقة بنكية"
+          },
+          "mobile": {
+            "fr": "Paiement mobile",
+            "ar": "الدفع عبر الهاتف"
+          }
+        }
+      },
+      "required": {
+        "x-labels": {
+          "fr": "Choix obligatoire",
+          "ar": "الاختيار إجباري"
+        },
+        "x-help": {
+          "fr": "Coché : le client doit choisir avant d’envoyer. Sinon, il peut ne rien choisir.",
+          "ar": "إذا كان مفعّلًا: على الحريف أن يختار قبل الإرسال. وإلا يمكنه ألّا يختار."
+        },
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "itemFields": {}
+  },
   "whatsapp_handoff": {
     "id": "M-03",
     "title": {

@@ -486,6 +486,56 @@ export function infoView(body, d) {
         .filter(Boolean)
         .join(' ');
       const value = m.values[name];
+      // A list from a fixed set (#29, e.g. the ways a café accepts payment): one box per choice.
+      // Nothing ticked is saved as an empty list, not as "back to the default".
+      if (schema.type === 'array' && Array.isArray(schema.items?.enum)) {
+        const have = new Set(Array.isArray(value) ? value : (schema.default ?? []));
+        /** @type {HTMLInputElement[]} */
+        const boxes = schema.items.enum.map(
+          (/** @type {string} */ o) =>
+            /** @type {HTMLInputElement} */ (
+              h('input', { type: 'checkbox', value: o, checked: have.has(o) })
+            ),
+        );
+        settingReaders.push(() => [
+          m.key,
+          name,
+          boxes.filter((b) => b.checked).map((b) => b.value),
+        ]);
+        return h(
+          'fieldset',
+          { class: 'a-stack a-choices a-field' },
+          h('legend', { class: 'a-label' }, label),
+          help ? h('p', { class: 'a-muted a-help' }, help) : null,
+          ...boxes.map((b) =>
+            h(
+              'label',
+              { class: 'a-check' },
+              b,
+              pick(schema['x-enumLabels']?.[b.value], lang) || b.value,
+            ),
+          ),
+          slot(field),
+        );
+      }
+      // Yes or no: one box.
+      if (schema.type === 'boolean') {
+        const box = /** @type {HTMLInputElement} */ (
+          h('input', {
+            type: 'checkbox',
+            id: id(field),
+            checked: typeof value === 'boolean' ? value : schema.default === true,
+          })
+        );
+        settingReaders.push(() => [m.key, name, box.checked]);
+        return h(
+          'div',
+          { class: 'a-stack a-field' },
+          h('label', { class: 'a-check', for: box.id }, box, label),
+          help ? h('p', { class: 'a-muted a-help' }, help) : null,
+          slot(field),
+        );
+      }
       if (schema.enum) {
         const i = id(field);
         const select = /** @type {HTMLSelectElement} */ (

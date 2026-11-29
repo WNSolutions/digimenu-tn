@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/WNSolutions/digimenu-tn/modules/payment_choice/settings.schema.json",
+  "title": "payment_choice settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "x-labels": { "fr": "Moyens de paiement acceptés", "ar": "طرق الدفع المقبولة" },
+      "x-help": {
+        "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
+        "ar": "ما يقبله المقهى فعلًا، عند الصندوق أو على الطاولة. يختار الحريف من بينها. إذا اخترت طريقة واحدة فقط، لا يُطرح السؤال."
+      },
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 3,
+      "items": { "enum": ["cash", "card", "mobile"] },
+      "default": ["cash", "card"],
+      "x-enumLabels": {
+        "cash": { "fr": "Espèces", "ar": "نقدًا" },
+        "card": { "fr": "Carte bancaire", "ar": "بطاقة بنكية" },
+        "mobile": { "fr": "Paiement mobile", "ar": "الدفع عبر الهاتف" }
+      }
+    },
+    "required": {
+      "x-labels": { "fr": "Choix obligatoire", "ar": "الاختيار إجباري" },
+      "x-help": {
+        "fr": "Coché : le client doit choisir avant d’envoyer. Sinon, il peut ne rien choisir.",
+        "ar": "إذا كان مفعّلًا: على الحريف أن يختار قبل الإرسال. وإلا يمكنه ألّا يختار."
+      },
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

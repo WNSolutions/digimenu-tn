@@ -37,6 +37,8 @@ export function makeRef(random = (n) => crypto.getRandomValues(new Uint8Array(n)
  * @property {string} note
  * @property {number} total
  * @property {Lang} customerLang
+ * @property {{ text: { fr: string, ar: string } }[]} [cards]   other modules' lines on the order,
+ *   e.g. "Paiement : carte bancaire" (#29), from the server's answer
  */
 
 /**
@@ -63,6 +65,7 @@ export function composeMessage(m, o) {
   out.push('');
   if (m.note) out.push(t('msg.orderNote', { note: m.note }));
   out.push(t('msg.total', { total: price(m.total) }));
+  for (const c of m.cards ?? []) out.push(lang === 'ar' ? c.text.ar : c.text.fr);
   if (m.customerLang !== lang)
     out.push(t('msg.customerLang', { lang: t(`lang.${m.customerLang}`) }));
   out.push('', t('msg.footer'));
@@ -155,6 +158,7 @@ export default function register(api) {
               note: order.note,
               total: order.total,
               customerLang: c.lang,
+              cards: /** @type {any} */ (order).cards,
             },
             o,
           ),

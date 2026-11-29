@@ -1033,6 +1033,10 @@ function orderCard(o, isNew) {
       ),
     ),
     o.note ? h('p', { class: 'a-note' }, o.note) : null,
+    // Modules' lines, e.g. "Paiement : carte" (#29).
+    ...(o.cards ?? []).map((/** @type {any} */ c) =>
+      h('p', { class: 'a-order-extra', 'data-module': c.key }, pick(c.text)),
+    ),
     h(
       'div',
       { class: 'a-row a-spread' },

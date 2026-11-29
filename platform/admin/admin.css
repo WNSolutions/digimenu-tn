@@ -869,3 +869,9 @@ input {
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* A module's line on an order card, e.g. "Paiement : carte" (#29). */
+.a-order-extra {
+  margin: 0;
+  font-weight: 600;
+}

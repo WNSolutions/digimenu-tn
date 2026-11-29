@@ -11,15 +11,25 @@ import { setQty, setListNote, checkList, NOTE_MAX, DEFAULT_MAX_QTY, emptyList } 
 import { indexSnapshot } from '../menu/snapshot.js';
 import { langParts } from './context.js';
 import { formatClock, openStatus } from '../hours.js';
-import { openCheckout } from './checkout.js';
+import { renderBlocks } from './blocks.js';
+import { saveTracked } from './order-store.js';
 
 /** @typedef {import('./context.js').Ctx} Ctx */
 /** @typedef {import('../list.js').CheckedLine} CheckedLine */
+
+/** Checkout's file, asked for once (again after a failure); loading starts with the list. */
+let checkoutFile = /** @type {Promise<typeof import('./checkout.js')> | null} */ (null);
+const checkout = () =>
+  (checkoutFile ??= import('./checkout.js').catch((err) => {
+    checkoutFile = null;
+    throw err;
+  }));
 
 /**
  * @param {Ctx} ctx
  */
 export function openListSheet(ctx) {
+  checkout().catch(() => {});
   const { t } = ctx;
   const maxQty = ctx.boot.cafe.maxQtyPerLine || DEFAULT_MAX_QTY;
   /** @type {Map<string, { line: import('../list.js').Line, name: string }>} */
@@ -216,7 +226,26 @@ export function openListSheet(ctx) {
         h('p', { class: 'dm-actions-note' }, channel.note ?? ''),
         h(
           'button',
-          { type: 'button', class: 'dm-prominent', onclick: () => openCheckout(ctx, channel) },
+          {
+            type: 'button',
+            class: 'dm-prominent',
+            // Checkout is a file of its own (#29); if it cannot load, the waiter takes the order.
+            onclick: () =>
+              checkout()
+                .then((m) =>
+                  m.openCheckout(ctx, channel, {
+                    h,
+                    icon,
+                    bdi,
+                    openSheet,
+                    openWaiter,
+                    emptyList,
+                    renderBlocks,
+                    saveTracked,
+                  }),
+                )
+                .catch(() => openWaiter(ctx)),
+          },
           channel.icon ? icon(channel.icon) : null,
           channel.label,
         ),
