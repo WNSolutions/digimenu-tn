@@ -344,7 +344,7 @@ async function withModules(env, cafe, order, body, isNew, now) {
  */
 async function findByClientKey(env, cafe, clientKey) {
   const row = await env.DB.prepare(
-    `SELECT id, number, status, type, total, lines, note, table_label, customer_id, ext FROM orders WHERE cafe_id = ?1 AND client_key = ?2`,
+    `SELECT id, number, status, type, total, lines, note, table_label, customer_id, ext, reject_reason FROM orders WHERE cafe_id = ?1 AND client_key = ?2`,
   )
     .bind(cafe.id, clientKey)
     .first();
@@ -359,6 +359,7 @@ async function findByClientKey(env, cafe, clientKey) {
     note: String(row.note),
     table: row.table_label === null ? null : String(row.table_label),
     customerId: row.customer_id === null ? null : String(row.customer_id),
+    ...(row.reject_reason ? { rejectReason: String(row.reject_reason) } : {}),
     ...cardsOf(cafe.config, JSON.parse(String(row.ext ?? '{}'))),
   };
 }
@@ -387,5 +388,7 @@ export async function handleOrderStatus(request, env, now = new Date()) {
   if (!cafe) return problem(404, 'unknown_cafe');
   const order = await findByClientKey(env, cafe, key);
   if (!order) return problem(404, 'unknown_order');
-  return json(200, { number: order.number, status: order.status });
+  // Why it was refused, when staff said (#15).
+  const reason = order.status === 'rejected' ? order.rejectReason : null;
+  return json(200, { number: order.number, status: order.status, ...(reason ? { reason } : {}) });
 }

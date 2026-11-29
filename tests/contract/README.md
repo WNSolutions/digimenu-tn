@@ -2,7 +2,7 @@
 
 **Contract tests**: rules that keep modules, the core and the platform honest with each other.
 
-**Status:** Planned — first tests with the module registry (Sprint 1); role tests with accounts (Sprint 2).
+**Status:** In progress. Built: **no café-specific code** ([`no-cafe-code.test.js`](no-cafe-code.test.js); the private deploy repository runs it with its cafés' slugs in `CAFE_SLUGS`). Covered elsewhere for now: manifests and text keys by the module registry's tests (`tools/modules/`), roles × permissions by `tests/platform/accounts-roles.test.js`.
 
 ## What lives here
 
