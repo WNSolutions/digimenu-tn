@@ -22,6 +22,7 @@ import { loadKeys, open } from './crypto.js';
 import { notifyHub } from './cafe-hub.js';
 import { menuSource, publishChange } from './menu-publish.js';
 import { MODULE_CATALOG } from './module-catalog.js';
+import { orderCards } from './module-host.js';
 import { ulid } from './ids.js';
 import { runStatusChanged, handleStaffModuleRoute, serverModules } from './module-host.js';
 
@@ -104,7 +105,7 @@ export async function handleAdmin(request, env, route, now = new Date()) {
     const since = url.searchParams.get('since');
     const rows = (
       await env.DB.prepare(
-        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, u.display_name AS handled_by
+        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, o.ext, u.display_name AS handled_by
            FROM orders o LEFT JOIN users u ON u.id = o.handled_by
           WHERE o.cafe_id = ?1 AND o.day = ?2 ${role === 'maintainer' ? 'AND o.is_test = 1' : ''} ${since ? 'AND (o.created_at > ?3 OR o.accepted_at > ?3 OR o.closed_at > ?3)' : ''}
           ORDER BY o.created_at DESC LIMIT 200`,
@@ -144,6 +145,8 @@ export async function handleAdmin(request, env, route, now = new Date()) {
         rejectReason: r.reject_reason,
         // Staff first names only ("Acceptée par Sami"), on every device (#16).
         handledBy: r.handled_by === null ? null : String(r.handled_by),
+        // Modules' lines for the card, e.g. "Paiement : carte" (#29).
+        cards: orderCards(cafe.config, JSON.parse(String(r.ext ?? '{}'))),
       });
     }
     const pause = await env.DB.prepare('SELECT ordering_paused_at FROM cafes WHERE id = ?1')

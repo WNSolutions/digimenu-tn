@@ -127,8 +127,12 @@ export const CLIENT_POINTS = /** @type {const} */ ([
  * privacy notice's own text for that purpose (never the module's), unticked; the core sends
  * `consents[purpose] = true` only when ticked. `input` is sent to the module's server hook.
  * @typedef {{ type: 'dine_in' | 'takeaway', lang: Lang, table: string | null }} CheckoutContext
+ * A `choice` asks for one answer among a few (radio buttons, none chosen first); the answer is
+ * sent in the module's input under `name` (#29).
  * @typedef {{ kind: 'consent', purpose: 'loyalty' | 'marketing', note?: string }
- *   | { kind: 'info', text: string }} CheckoutField
+ *   | { kind: 'info', text: string }
+ *   | { kind: 'choice', name: string, legend: string, required?: boolean,
+ *       options: { value: string, label: string }[] }} CheckoutField
  * @typedef {{ fields: CheckoutField[], input?: unknown }} CheckoutContribution
  */
 
@@ -417,7 +421,16 @@ export function createRegistry(report = (message, err) => console.error(message,
           const fields = c.fields.filter(
             (f) =>
               (f?.kind === 'consent' && purposes.includes(f.purpose)) ||
-              (f?.kind === 'info' && typeof f.text === 'string' && f.text.trim() !== ''),
+              (f?.kind === 'info' && typeof f.text === 'string' && f.text.trim() !== '') ||
+              // A choice (#29): a name, a question and at least two answers with text.
+              (f?.kind === 'choice' &&
+                /^[a-z][a-zA-Z0-9_]{0,30}$/.test(f.name) &&
+                typeof f.legend === 'string' &&
+                Array.isArray(f.options) &&
+                f.options.length > 1 &&
+                f.options.every(
+                  (o) => typeof o?.value === 'string' && typeof o.label === 'string' && o.label,
+                )),
           );
           out.push({ key, fields, ...(c.input !== undefined ? { input: c.input } : {}) });
         } catch (err) {

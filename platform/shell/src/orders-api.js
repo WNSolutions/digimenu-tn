@@ -20,7 +20,7 @@ import { lineTotal, sum } from '../../../core/money.js';
 import { cleanNote, NOTE_MAX } from '../../../core/list.js';
 import { notifyHub } from './cafe-hub.js';
 import { openStatus } from '../../../core/hours.js';
-import { runAfterStore } from './module-host.js';
+import { runValidate, orderCards, runAfterStore } from './module-host.js';
 
 const MAX_BODY = 16_384;
 const MAX_LINES = 50;
@@ -118,7 +118,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   const config = /** @type {any} */ (cafe.config);
 
   // Idempotency first: a retry of a stored order gets the same answer, whatever changed since.
-  const existing = await findByClientKey(env, cafe.id, body.clientKey);
+  const existing = await findByClientKey(env, cafe, body.clientKey);
   if (existing) return json(200, await withModules(env, cafe, existing, body, false, now));
   // Staff paused new orders in a rush (#29): the list goes to the waiter instead.
   if (cafe.orderingPausedAt) return problem(409, 'ordering_paused');
@@ -175,6 +175,17 @@ export async function handleCreateOrder(request, env, now = new Date()) {
     return problem(422, 'customer_details');
   }
 
+  // Modules check their checkout input and say what to keep with the order (#29). Fail-closed.
+  const checked = await runValidate(
+    env,
+    cafe,
+    { type, total: priced.total },
+    body.modules && typeof body.modules === 'object' ? body.modules : {},
+    now,
+  );
+  if ('refused' in checked)
+    return json(422, { error: 'module', module: checked.refused, code: checked.code });
+
   const lang = ['fr', 'ar', 'en'].includes(String(body.lang)) ? String(body.lang) : 'fr';
   const at = isoNow(now);
   const { day } = localDayHour(now, config.timeZone);
@@ -219,9 +230,9 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   writes.push(
     env.DB.prepare(
       `INSERT INTO orders (id, cafe_id, client_key, day, number, type, channel, status, table_label, lines, note, total,
-                           customer_id, contact_ct, lang, release, menu_rev, is_test, created_at)
+                           customer_id, contact_ct, lang, release, menu_rev, is_test, created_at, ext)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12,
-               (SELECT id FROM customers WHERE phone_idx = ?13), ?14, ?15, ?16, ?17, ?18, ?19)`,
+               (SELECT id FROM customers WHERE phone_idx = ?13), ?14, ?15, ?16, ?17, ?18, ?19, ?20)`,
     ).bind(
       orderId,
       cafe.id,
@@ -242,6 +253,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
       cafe.menuRev,
       cafe.status === 'demo',
       at,
+      JSON.stringify(checked.ext),
     ),
   );
 
@@ -268,7 +280,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
     await env.DB.batch(writes);
   } catch (err) {
     // Two taps raced: the other one stored the order.
-    const raced = await findByClientKey(env, cafe.id, body.clientKey);
+    const raced = await findByClientKey(env, cafe, body.clientKey);
     if (raced) return json(200, await withModules(env, cafe, raced, body, false, now));
     throw err;
   }
@@ -285,6 +297,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
     note,
     table: tableLabel,
     customerId: customer ? String(customer.id) : null,
+    ...cardsOf(config, checked.ext),
   };
   // Every staff device of the café hears about it at once (café hub; never fails the order).
   await notifyHub(env, cafe.id, { type: 'order', id: orderId, number });
@@ -326,14 +339,14 @@ async function withModules(env, cafe, order, body, isNew, now) {
 
 /**
  * @param {OrdersEnv} env
- * @param {string} cafeId
+ * @param {{ id: string, config: any }} cafe
  * @param {string} clientKey
  */
-async function findByClientKey(env, cafeId, clientKey) {
+async function findByClientKey(env, cafe, clientKey) {
   const row = await env.DB.prepare(
-    `SELECT id, number, status, type, total, lines, note, table_label, customer_id FROM orders WHERE cafe_id = ?1 AND client_key = ?2`,
+    `SELECT id, number, status, type, total, lines, note, table_label, customer_id, ext FROM orders WHERE cafe_id = ?1 AND client_key = ?2`,
   )
-    .bind(cafeId, clientKey)
+    .bind(cafe.id, clientKey)
     .first();
   if (!row) return null;
   return {
@@ -346,7 +359,19 @@ async function findByClientKey(env, cafeId, clientKey) {
     note: String(row.note),
     table: row.table_label === null ? null : String(row.table_label),
     customerId: row.customer_id === null ? null : String(row.customer_id),
+    ...cardsOf(cafe.config, JSON.parse(String(row.ext ?? '{}'))),
   };
+}
+
+/**
+ * The modules' lines of an order (e.g. "Paiement : carte bancaire"), in the answer to the phone,
+ * so a WhatsApp message carries them too (#29). Nothing when there are none.
+ * @param {any} config
+ * @param {Record<string, unknown>} ext
+ */
+function cardsOf(config, ext) {
+  const cards = orderCards(config, ext);
+  return cards.length ? { cards } : {};
 }
 
 /**
@@ -360,7 +385,7 @@ export async function handleOrderStatus(request, env, now = new Date()) {
   if (!CLIENT_KEY.test(key)) return problem(400, 'bad_request');
   const cafe = await resolveCafe(env.DB, url.searchParams.get('cafe') ?? '', now.getTime());
   if (!cafe) return problem(404, 'unknown_cafe');
-  const order = await findByClientKey(env, cafe.id, key);
+  const order = await findByClientKey(env, cafe, key);
   if (!order) return problem(404, 'unknown_order');
   return json(200, { number: order.number, status: order.status });
 }

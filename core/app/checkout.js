@@ -5,16 +5,25 @@
  * first; only then does the channel's next step appear (e.g. "Ouvrir WhatsApp" with the order
  * number, D-063). Nothing is sent later behind the customer's back: a failure says so and
  * offers "Montrer au serveur".
+ *
+ * Its own file, loaded when the customer taps the channel's button (the list sheet starts
+ * loading it when it opens): outside the core's 20 KB budget (#29). It imports nothing; the
+ * core passes what it needs (`kit`), so no code is shared between files.
  */
-import { saveTracked } from './order-store.js';
-import { h, icon, bdi } from './dom.js';
-import { openSheet } from './sheet.js';
-import { openWaiter } from './list-view.js';
-import { emptyList } from '../list.js';
-import { renderBlocks } from './blocks.js';
 
 /** @typedef {import('./context.js').Ctx} Ctx */
 /** @typedef {import('./extensions.js').ListAction & { key: string }} Channel */
+/**
+ * @typedef {object} CheckoutKit
+ * @property {typeof import('./dom.js').h} h
+ * @property {typeof import('./dom.js').icon} icon
+ * @property {typeof import('./dom.js').bdi} bdi
+ * @property {typeof import('./sheet.js').openSheet} openSheet
+ * @property {(ctx: Ctx) => void} openWaiter
+ * @property {typeof import('../list.js').emptyList} emptyList
+ * @property {typeof import('./blocks.js').renderBlocks} renderBlocks
+ * @property {typeof import('./order-store.js').saveTracked} saveTracked
+ */
 
 const DETAILS_KEY = 'dm:details';
 
@@ -57,13 +66,16 @@ const ERRORS = /** @type {Record<string, string>} */ ({
   too_many_orders: 'checkout.err.busy',
   ordering_off: 'checkout.err.off',
   ordering_paused: 'checkout.err.paused',
+  module: 'checkout.err.module',
 });
 
 /**
  * @param {Ctx} ctx
  * @param {Channel} channel
+ * @param {CheckoutKit} kit
  */
-export function openCheckout(ctx, channel) {
+export function openCheckout(ctx, channel, kit) {
+  const { h, icon, bdi, openSheet, openWaiter, emptyList, renderBlocks, saveTracked } = kit;
   const { t } = ctx;
   const boot = ctx.boot;
   const type = boot.table?.valid ? 'dine_in' : 'takeaway';
@@ -177,10 +189,43 @@ export function openCheckout(ctx, channel) {
   );
   /** @type {Map<string, HTMLInputElement>} */
   const moduleConsents = new Map();
+  /** A module's choices (#29): one answer each, sent in its input under the field's name. */
+  /** @type {{ key: string, name: string, required: boolean, radios: HTMLInputElement[] }[]} */
+  const choices = [];
   for (const c of extra) {
     for (const f of c.fields) {
       if (f.kind === 'info') {
         fields.push(h('p', { class: 'dm-checkout-info' }, f.text));
+        continue;
+      }
+      if (f.kind === 'choice') {
+        const group = `co-${c.key}-${f.name}`;
+        const radios = f.options.map(
+          (o, i) =>
+            /** @type {HTMLInputElement} */ (
+              h('input', { type: 'radio', name: group, id: `${group}-${i}`, value: o.value })
+            ),
+        );
+        choices.push({ key: c.key, name: f.name, required: f.required === true, radios });
+        fields.push(
+          h(
+            'fieldset',
+            { class: 'dm-field dm-choice' },
+            h(
+              'legend',
+              { class: 'dm-field-label' },
+              f.legend + (f.required ? '' : ` (${t('checkout.optional')})`),
+            ),
+            ...f.options.map((o, i) =>
+              h(
+                'label',
+                { class: 'dm-check', for: `${group}-${i}` },
+                radios[i],
+                h('span', null, o.label),
+              ),
+            ),
+          ),
+        );
         continue;
       }
       if (moduleConsents.has(f.purpose)) continue;
@@ -257,6 +302,14 @@ export function openCheckout(ctx, channel) {
     if (send.disabled) return;
     const details = { firstName: firstName.value.trim(), phone: phone.value.trim() };
     if (required && (!details.firstName || !details.phone)) return fail('checkout.err.details');
+    for (const c of choices) {
+      const value = c.radios.find((r) => r.checked)?.value;
+      if (!value && c.required) return fail('checkout.err.choice');
+      const own = /** @type {Record<string, unknown>} */ (
+        moduleInputs[c.key] && typeof moduleInputs[c.key] === 'object' ? moduleInputs[c.key] : {}
+      );
+      moduleInputs[c.key] = { ...own, ...(value ? { [c.name]: value } : {}) };
+    }
     send.disabled = true;
     send.replaceChildren(t('checkout.sending'));
     error.hidden = true;

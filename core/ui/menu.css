@@ -1597,6 +1597,17 @@ a.dm-prominent {
   outline-offset: 0;
 }
 
+/* A module's choice at checkout, e.g. how the customer will pay (#29). */
+.dm-choice {
+  margin: var(--dm-space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.dm-choice .dm-check {
+  margin-top: var(--dm-space-2);
+}
+
 .dm-check {
   display: flex;
   align-items: flex-start;

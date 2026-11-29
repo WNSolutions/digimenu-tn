@@ -173,6 +173,19 @@ test('module settings follow their schema; only what changed is recorded', () =>
   assert.ok(settingOk({ enum: ['default', 'fr'] }, 'fr'));
   assert.ok(!settingOk({ type: 'integer', minimum: 0 }, 2.5));
 
+  // A list from a fixed set and a yes/no (payment_choice, #29): nothing ticked stays an empty
+  // list (the question is then not asked), not the default.
+  const pay = editInfo(demo, { settings: { payment_choice: { methods: [], required: true } } });
+  assert.deepEqual(pay.problems, []);
+  assert.deepEqual(pay.next.modules.payment_choice.settings, { methods: [], required: true });
+  const payBad = editInfo(demo, {
+    settings: { payment_choice: { methods: ['cash', 'cheque'], required: 'yes' } },
+  });
+  assert.deepEqual(
+    payBad.problems.map((p) => p.field),
+    ['settings.payment_choice.methods', 'settings.payment_choice.required'],
+  );
+
   // Sending the same values again changes nothing.
   assert.deepEqual(editInfo(demo, { info: { address: demo.info.address } }).fields, []);
 });

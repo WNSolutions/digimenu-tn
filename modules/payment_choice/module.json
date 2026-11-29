@@ -1,0 +1,48 @@
+{
+  "$schema": "../../core/schemas/module.schema.json",
+  "key": "payment_choice",
+  "id": "M-04",
+  "title": {
+    "fr": "Choix du paiement",
+    "ar": "اختيار طريقة الدفع",
+    "en": "Payment choice"
+  },
+  "summary": {
+    "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que le café accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
+    "ar": "عند الطلب، يحدّد الحريف كيف سيدفع في المقهى: نقدًا أو بالبطاقة أو بالدفع عبر الهاتف، من بين ما يقبله المقهى. يقرأه العاملون على الطلب. لا دفع عبر الإنترنت.",
+    "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the café accepts. Staff read it on the order. No online payment."
+  },
+  "version": "0.1.0",
+  "stability": "experimental",
+  "platformApi": 1,
+  "coreApi": "^0.1",
+  "requires": [],
+  "conflicts": [],
+  "texts": {
+    "fr": "i18n/fr.json",
+    "ar": "i18n/ar.json",
+    "en": "i18n/en.json"
+  },
+  "settings": {
+    "schema": "settings.schema.json",
+    "version": 1
+  },
+  "extends": {
+    "client": ["checkout.fields"],
+    "staff": ["staff.orderCardBlock"],
+    "server": ["order.validate"]
+  },
+  "data": {
+    "orderExt": ["method"],
+    "itemExt": [],
+    "records": [],
+    "personalFields": []
+  },
+  "customerRecords": {
+    "access": "none"
+  },
+  "analyticsEvents": [],
+  "tests": "tests/",
+  "guide": "GUIDE.md",
+  "changelog": "CHANGELOG.md"
+}
