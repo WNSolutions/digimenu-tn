@@ -299,3 +299,93 @@ test('an account with no role in the café sees nothing', async () => {
   assert.equal((await s.call('/admin/api/orders?cafe=demo')).status, 403);
   assert.equal((await s.call('/admin/api/menu?cafe=demo')).status, 403);
 });
+
+test('refusing with a reason (#15): one of the fixed reasons, and the customer reads it', async () => {
+  const s = setup();
+  const { handleCreateOrder, handleOrderStatus } =
+    await import('../../platform/shell/src/orders-api.js');
+  const { handleAdmin } = await import('../../platform/shell/src/admin-api.js');
+  const NOW = new Date('2026-11-25T10:30:00Z');
+  const v = await s.DB.prepare(
+    "SELECT v.id FROM variants v JOIN items i ON i.id = v.item_id WHERE json_extract(i.name, '$.fr') = 'Express'",
+  ).first();
+  /** @param {string} clientKey */
+  const send = (clientKey) =>
+    handleCreateOrder(
+      new Request('https://x/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          cafe: 'demo',
+          clientKey,
+          type: 'dine_in',
+          channel: 'send_order',
+          table: '5',
+          code: '7QF3K9',
+          lines: [{ variantId: v?.id, qty: 1 }],
+          customer: { firstName: 'Sami', phone: '22333444' },
+          consents: { orderUpdates: true },
+          noticeVersion: 1,
+          lang: 'fr',
+        }),
+      }),
+      s.env,
+      NOW,
+    );
+  assert.equal((await send('staff-test-key-000000011')).status, 201);
+  assert.equal((await send('staff-test-key-000000012')).status, 201);
+  await s.setPassword('amel', 'ABCDEFGH34', 'correct horse battery');
+  const cookie = String((await s.signIn('amel', 'correct horse battery')).set).split(';')[0];
+  const orders = (
+    await (
+      await handleAdmin(
+        new Request(`${ORIGIN}/admin/api/orders?cafe=demo`, { headers: { cookie } }),
+        s.env,
+        'orders',
+        NOW,
+      )
+    ).json()
+  ).orders;
+  /** @param {any} body */
+  const post = (body) =>
+    handleAdmin(
+      new Request(`${ORIGIN}/admin/api/orders/status`, {
+        method: 'POST',
+        headers: { cookie, origin: ORIGIN, 'content-type': 'application/json' },
+        body: JSON.stringify({ cafe: 'demo', status: 'rejected', ...body }),
+      }),
+      s.env,
+      'orders/status',
+      NOW,
+    );
+  /** @param {string} n */
+  const idOf = (n) => orders.find((/** @type {any} */ o) => o.number === n).id;
+  const [first, second] = [idOf('A1'), idOf('A2')];
+  assert.equal((await post({ id: first, reason: 'sold_out' })).status, 200);
+  assert.equal(
+    (await post({ id: second, reason: 'Le client est impoli, 22 333 444' })).status,
+    200,
+  );
+  const rows = (
+    await s.DB.prepare('SELECT client_key, reject_reason FROM orders ORDER BY client_key').all()
+  ).results;
+  assert.deepEqual(
+    rows.map((r) => r.reject_reason),
+    ['sold_out', null],
+    'free text is never stored',
+  );
+  /** @param {string} key */
+  const status = async (key) =>
+    (
+      await handleOrderStatus(
+        new Request(`https://x/api/orders/status?cafe=demo&key=${key}`),
+        s.env,
+        NOW,
+      )
+    ).json();
+  assert.deepEqual(await status('staff-test-key-000000011'), {
+    number: 'A1',
+    status: 'rejected',
+    reason: 'sold_out',
+  });
+  assert.deepEqual(await status('staff-test-key-000000012'), { number: 'A2', status: 'rejected' });
+});

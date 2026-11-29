@@ -184,3 +184,54 @@ test('seeding again with --replace refreshes the menu and keeps the café row an
   ).first();
   assert.equal(counted?.n, 1);
 });
+
+test('fixtures all-on and all-off (MOD-03): off loads exactly what the core alone loads', async () => {
+  const { DB, call } = setup();
+  const catalog = (await import('../../platform/shell/src/module-catalog.js')).MODULE_CATALOG;
+  const info = JSON.parse(readFileSync(path.join(root, 'cafes/demo/info.json'), 'utf8'));
+  /** The demo café's configuration with its modules set as given. @param {any} modules */
+  const boot = async (modules) => {
+    DB.exec(
+      `UPDATE config_versions SET body = json_set(body, '$.modules', json('${JSON.stringify(modules).replaceAll("'", "''")}')) WHERE cafe_id = 'cafe-demo';`,
+    );
+    clearCaches();
+    return /** @type {any} */ (await (await call('/api/boot?cafe=demo&t=5&k=7QF3K9')).json());
+  };
+  // all-on: every module in the catalogue, with the demo's settings (which fill what each needs).
+  const allOn = await boot(
+    Object.fromEntries(
+      Object.keys(catalog).map((k) => [k, { ...(info.modules[k] ?? {}), enabled: true }]),
+    ),
+  );
+  const withCode = Object.entries(catalog)
+    .filter(([, m]) => /** @type {any} */ (m).client)
+    .map(([k]) => k)
+    .sort();
+  assert.deepEqual(allOn.modules.map((/** @type {any} */ m) => m.key).sort(), withCode);
+  // all-off: every module switched off; core only: no modules at all.
+  const allOff = await boot(
+    Object.fromEntries(Object.keys(catalog).map((k) => [k, { enabled: false }])),
+  );
+  const coreOnly = await boot({});
+  assert.deepEqual(allOff.modules, []);
+  assert.deepEqual(coreOnly.modules, []);
+  assert.deepEqual(allOff.release, coreOnly.release, 'the same files to load');
+  const size = (/** @type {any} */ b) => Buffer.byteLength(JSON.stringify(b));
+  assert.ok(
+    Math.abs(size(allOff) - size(coreOnly)) <= 2048,
+    `within 2 KB: ${size(allOff)} vs ${size(coreOnly)}`,
+  );
+  // Item data of a switched-off module stays stored, and never reaches the page.
+  const exts = (/** @type {any} */ b) =>
+    b.menu.categories.flatMap((/** @type {any} */ c) =>
+      c.groups.flatMap((/** @type {any} */ g) =>
+        g.items.filter((/** @type {any} */ it) => it.ext).map((/** @type {any} */ it) => it.ext),
+      ),
+    );
+  assert.ok(
+    exts(allOn).some((/** @type {any} */ e) => e.photos),
+    'the demo has photos',
+  );
+  assert.deepEqual(exts(allOff), [], 'no trace when off');
+  assert.ok(size(allOn) > size(allOff));
+});

@@ -153,6 +153,41 @@ export function themeInfo(config, dark) {
   };
 }
 
+/** Menus as customers get them, per published menu and set of modules switched on. */
+const shown = new WeakMap();
+
+/**
+ * The menu with each item's module data kept only for the modules switched on (MOD-03: a module
+ * that is off leaves no trace on the customer's page). The stored menu keeps everything, ready
+ * if the module is switched on again. Built once per published menu and set of modules.
+ * @param {any} menu
+ * @param {string[]} keys
+ */
+export function menuFor(menu, keys) {
+  if (!menu?.categories) return menu;
+  const id = keys.slice().sort().join(',');
+  const byKeys = shown.get(menu) ?? new Map();
+  shown.set(menu, byKeys);
+  const hit = byKeys.get(id);
+  if (hit) return hit;
+  const on = new Set(keys);
+  const item = (/** @type {any} */ it) => {
+    if (!it.ext) return it;
+    const { ext, ...rest } = it;
+    const kept = Object.entries(ext).filter(([k]) => on.has(k));
+    return kept.length ? { ...rest, ext: Object.fromEntries(kept) } : rest;
+  };
+  const out = {
+    ...menu,
+    categories: menu.categories.map((/** @type {any} */ c) => ({
+      ...c,
+      groups: c.groups.map((/** @type {any} */ g) => ({ ...g, items: g.items.map(item) })),
+    })),
+  };
+  byKeys.set(id, out);
+  return out;
+}
+
 /**
  * @param {object} input
  * @param {CafeConfig} input.config
@@ -197,7 +232,10 @@ export function bootBody({
       ...(config.menu?.prices === 'short' ? { prices: 'short' } : {}),
     },
     table,
-    menu,
+    menu: menuFor(
+      menu,
+      modules.map((m) => m.key),
+    ),
     modules,
     ordering: { ...orderingInfo(config), ...(paused ? { paused: true } : {}) },
     privacy,

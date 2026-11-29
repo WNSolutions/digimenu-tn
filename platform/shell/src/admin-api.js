@@ -3,7 +3,7 @@
  * Staff and manager API under /admin/api/ (admin host only in production).
  *
  *   GET  /admin/api/orders?cafe=<slug>[&since=<iso>]   today's orders for the staff screen
- *   POST /admin/api/orders/status                      { cafe, id, status, reason? }
+ *   POST /admin/api/orders/status                      { cafe, id, status, reason? } (reason: REJECT_REASONS)
  *   GET  /admin/api/menu?cafe=<slug>                   the menu tree for the editor
  *   POST /admin/api/menu/variant                       { cafe, id, price?, available? }
  *   POST /admin/api/menu/item                          { cafe, id, available }
@@ -81,6 +81,9 @@ async function readBody(request) {
     return null;
   }
 }
+
+/** Why staff refuse an order (#15), shown to the customer in Ma commande. */
+export const REJECT_REASONS = ['sold_out', 'kitchen_closed', 'duplicate', 'other'];
 
 /**
  * @param {Request} request
@@ -175,7 +178,11 @@ export async function handleAdmin(request, env, route, now = new Date()) {
     if (!(TRANSITIONS[String(row.status)] ?? []).includes(next))
       return problem(409, 'bad_transition');
     const at = isoNow(now);
-    const reason = next === 'rejected' ? String(input?.reason ?? '').slice(0, 120) : null;
+    // A reason from the fixed list (#15): the customer reads it in their language.
+    const reason =
+      next === 'rejected' && REJECT_REASONS.includes(String(input?.reason))
+        ? String(input.reason)
+        : null;
     const done = await env.DB.prepare(
       `UPDATE orders SET status = ?1,
               accepted_at = CASE WHEN ?1 = 'accepted' THEN ?2 ELSE accepted_at END,

@@ -23,6 +23,7 @@ export const KNOWN = ['received', 'handoff', 'accepted', 'ready', 'unconfirmed',
  * @property {number} at        when it was sent (ms)
  * @property {string} status
  * @property {number} [checked] when its status was last asked (ms)
+ * @property {string} [reason]   why staff refused it (#15): sold_out, kitchen_closed, duplicate, other
  */
 
 /** @param {string} cafe */
@@ -53,6 +54,9 @@ export function loadTracked(storage, cafe, now) {
       at: t.at,
       status: KNOWN.includes(t.status) ? t.status : 'received',
       ...(typeof t.checked === 'number' && t.checked >= t.at ? { checked: t.checked } : {}),
+      ...(typeof t.reason === 'string' && /^[a-z_]{1,20}$/.test(t.reason)
+        ? { reason: t.reason }
+        : {}),
     };
   } catch {
     return null;

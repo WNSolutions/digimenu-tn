@@ -51,6 +51,8 @@ const TAP_GAP_MS = 5_000;
 export function followOrder(ctx, slot, tracked, kit, io = {}) {
   const { h, bdi, openSheet, renderBlocks, formatClock } = kit;
   const { saveTracked, nextCheck, FINAL, KNOWN, KEEP_MS } = kit.store;
+  /** Why staff may refuse an order (#15); the server sends one of these or nothing. */
+  const REASONS = ['sold_out', 'kitchen_closed', 'duplicate', 'other'];
   /** The order texts in the page's language; the core's own for the sheet's buttons. */
   const t = kit.translator(ORDER_TEXT[ctx.lang] ?? fr, fr);
   const storage = io.storage === undefined ? (ctx.storage ?? null) : io.storage;
@@ -123,6 +125,9 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
         checked: clock(),
         ...(typeof data.status === 'string' && KNOWN.includes(data.status)
           ? { status: data.status }
+          : {}),
+        ...(typeof data.reason === 'string' && REASONS.includes(data.reason)
+          ? { reason: data.reason }
           : {}),
       };
       saveTracked(storage, cafe, current);
@@ -240,6 +245,10 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
           bdi(current.number, 'dm-ticket-number'),
           h('p', { class: 'dm-done-title' }, t(`order.s.${current.status}`)),
           h('p', { class: 'dm-actions-note' }, t(`order.help.${current.status}`)),
+          // Why staff refused it, when they said (#15); "other" adds nothing.
+          current.status === 'rejected' && current.reason && current.reason !== 'other'
+            ? h('p', { class: 'dm-actions-note' }, t(`order.reason.${current.reason}`))
+            : null,
         ),
         ...blocks,
         ...refresh,

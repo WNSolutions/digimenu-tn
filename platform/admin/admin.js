@@ -68,6 +68,12 @@ const TEXT = {
     notReceived: 'Pas reçue',
     accept: 'Accepter',
     reject: 'Refuser',
+    rejectWhy: 'Pourquoi refuser ?',
+    r_sold_out: 'Article épuisé',
+    r_kitchen_closed: 'Cuisine fermée',
+    r_duplicate: 'Commande en double',
+    r_other: 'Autre raison',
+    cancel: 'Annuler',
     ready: 'Prête',
     served: 'Servie',
     st_received: 'Nouvelle',
@@ -135,6 +141,12 @@ const TEXT = {
     notReceived: 'لم تصل',
     accept: 'قبول',
     reject: 'رفض',
+    rejectWhy: 'لماذا الرفض؟',
+    r_sold_out: 'صنف نفد',
+    r_kitchen_closed: 'المطبخ مغلق',
+    r_duplicate: 'طلب مكرّر',
+    r_other: 'سبب آخر',
+    cancel: 'إلغاء',
     ready: 'جاهزة',
     served: 'قُدّمت',
     st_received: 'جديدة',
@@ -958,8 +970,8 @@ function orderCard(o, isNew) {
     hour12: false,
     numberingSystem: 'latn',
   });
-  /** @param {string} status @param {string} label @param {string} [cls] */
-  const act = (status, label, cls = 'a-btn') =>
+  /** @param {string} status @param {string} label @param {string} [cls] @param {string} [reason] */
+  const act = (status, label, cls = 'a-btn', reason = undefined) =>
     h(
       'button',
       {
@@ -967,12 +979,30 @@ function orderCard(o, isNew) {
         class: cls,
         onclick: async (/** @type {Event} */ e) => {
           /** @type {HTMLButtonElement} */ (e.currentTarget).disabled = true;
-          await api('/orders/status', { cafe: state.cafe, id: o.id, status });
+          await api('/orders/status', { cafe: state.cafe, id: o.id, status, reason });
           render();
         },
       },
       label,
     );
+  // Refusing (#15): one tap on the reason the customer will read in their language.
+  const why = h(
+    'div',
+    { class: 'a-stack a-reject', hidden: true },
+    h('strong', null, t('rejectWhy')),
+    h(
+      'div',
+      { class: 'a-row' },
+      ...['sold_out', 'kitchen_closed', 'duplicate', 'other'].map((r) =>
+        act('rejected', t(`r_${r}`), 'a-btn a-btn--danger', r),
+      ),
+      h(
+        'button',
+        { type: 'button', class: 'a-btn', onclick: () => (why.hidden = true) },
+        t('cancel'),
+      ),
+    ),
+  );
   /** @type {Record<string, Node[]>} */
   const actions = {
     handoff: [
@@ -981,7 +1011,11 @@ function orderCard(o, isNew) {
     ],
     received: [
       act('accepted', t('accept'), 'a-btn a-btn--main'),
-      act('rejected', t('reject'), 'a-btn a-btn--danger'),
+      h(
+        'button',
+        { type: 'button', class: 'a-btn a-btn--danger', onclick: () => (why.hidden = false) },
+        t('reject'),
+      ),
     ],
     accepted: [act('ready', t('ready')), act('served', t('served'), 'a-btn a-btn--main')],
     ready: [act('served', t('served'), 'a-btn a-btn--main')],
@@ -1043,6 +1077,10 @@ function orderCard(o, isNew) {
       h('strong', null, `${t('total')} ${formatPrice(o.total)}`),
       h('div', { class: 'a-row' }, ...(actions[o.status] ?? [])),
     ),
+    o.status === 'received' ? why : null,
+    o.status === 'rejected' && o.rejectReason && t(`r_${o.rejectReason}`) !== `r_${o.rejectReason}`
+      ? h('p', { class: 'a-muted' }, t(`r_${o.rejectReason}`))
+      : null,
   );
 }
 

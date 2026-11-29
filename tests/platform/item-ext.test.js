@@ -53,7 +53,10 @@ async function setup() {
             platformApi: 1,
             entry: '/r/0.1.0/app.js',
             css: '/r/0.1.0/app.css',
-            modules: {},
+            modules: {
+              dietary_tags: { entry: '/r/0.1.0/m/dietary_tags.js' },
+              photos: { entry: '/r/0.1.0/m/photos.js' },
+            },
           });
         if (p === '/media/demo/photos.json') return Response.json(PHOTOS);
         // The asset layer answers anything else with the boot page (single-page application).
