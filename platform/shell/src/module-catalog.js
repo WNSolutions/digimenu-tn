@@ -347,6 +347,44 @@ export const MODULE_CATALOG = {
     },
     "itemFields": {}
   },
+  "photos": {
+    "id": "M-08",
+    "title": {
+      "fr": "Photos des articles",
+      "ar": "صور الأصناف",
+      "en": "Item photos"
+    },
+    "summary": {
+      "fr": "Une petite photo à côté des articles choisis, et une plus grande dans leur fiche. Chargées seulement à l’approche de l’écran, jamais en mode économie de données sans le demander.",
+      "ar": "صورة صغيرة بجانب الأصناف المختارة، وأكبر في بطاقتها. لا تُحمَّل إلا عند الاقتراب منها، ولا تُحمَّل أبدًا في وضع توفير البيانات دون طلب.",
+      "en": "A small photo beside chosen items, and a larger one in their sheet. Loaded only as they come near the screen, never in data-saving mode unless asked."
+    },
+    "version": "0.1.0",
+    "stability": "experimental",
+    "requires": [],
+    "requiresAnyOf": [],
+    "conflicts": [],
+    "needs": [],
+    "paid": false,
+    "client": true,
+    "customerRecords": "none",
+    "settings": {},
+    "itemFields": {
+      "photo": {
+        "x-labels": {
+          "fr": "Photo",
+          "ar": "الصورة"
+        },
+        "x-help": {
+          "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
+          "ar": "إحدى صور المقهى المنشورة على الموقع. فقط بموافقة المقهى الكتابية، ودون أشخاص يمكن التعرّف عليهم."
+        },
+        "x-source": "photos",
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"
+      }
+    }
+  },
   "whatsapp_handoff": {
     "id": "M-03",
     "title": {

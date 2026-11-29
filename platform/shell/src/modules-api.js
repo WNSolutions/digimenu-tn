@@ -68,6 +68,8 @@ import { activeVersion, writeVersion } from './config-versions.js';
  * @property {Record<string, string>} [x-help]     one line of help for staff (fr, ar)
  * @property {'money'} [x-format]                  an amount in millimes, edited in DT
  * @property {Record<string, Record<string, string>>} [x-enumLabels]   a name for each choice
+ * @property {'photos'} [x-source]   chosen among the café's published photos (#29, M-08); the
+ *   server checks the café has it
  * @property {number} [maxLength]
  * @property {number} [minLength]
  * @property {string} [pattern]

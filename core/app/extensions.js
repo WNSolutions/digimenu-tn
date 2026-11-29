@@ -20,7 +20,8 @@
  *   footer.link      one link in the menu's footer, e.g. "Laisser un avis Google" (#26)
  *   menu.itemBadge   small labels on an item (icon + text), from its `ext.<module>` data (#29)
  *   menu.itemDetail  blocks in the item sheet, from the same data (#29)
- * The two item points are drawn by core/app/item-extras.js, a file loaded only when a module
+ *   menu.itemMedia   the name of the item's photo among the café's published ones (#29, M-08)
+ * The item points are drawn by core/app/item-extras.js, a file loaded only when a module
  * contributes to them (outside the core's size budget).
  */
 import { translator, pick } from '../i18n.js';
@@ -39,6 +40,7 @@ export const CLIENT_POINTS = /** @type {const} */ ([
   'footer.link',
   'menu.itemBadge',
   'menu.itemDetail',
+  'menu.itemMedia',
 ]);
 /** @typedef {typeof CLIENT_POINTS[number]} ClientPoint */
 
@@ -172,6 +174,11 @@ export const CLIENT_POINTS = /** @type {const} */ ([
  * A label on an item: text always; an icon as SVG path data (24 × 24), optional.
  * @typedef {{ text: string, icon?: { paths: string[] } }} ItemBadge
  */
+/**
+ * A photo for an item (#29, M-08): the name of one of the café's published photos. The core
+ * builds `/media/<café>/items/<photo>.thumb.webp` and `<photo>.webp` from it.
+ * @typedef {{ photo: string }} ItemMedia
+ */
 
 /**
  * What a module receives in `register(api)`.
@@ -194,6 +201,7 @@ export const CLIENT_POINTS = /** @type {const} */ ([
  *   (point: 'orderStatus.block', fn: (c: OrderStatusContext) => Block[] | null): void,
  *   (point: 'menu.itemBadge', fn: (c: ItemContext) => ItemBadge[] | null): void,
  *   (point: 'menu.itemDetail', fn: (c: ItemContext) => Block[] | null): void,
+ *   (point: 'menu.itemMedia', fn: (c: ItemContext) => ItemMedia | null): void,
  *   (point: 'footer.link', fn: (c: { lang: Lang }) => FooterLink | null): void,
  * }} contribute
  */
@@ -241,7 +249,7 @@ export function createRegistry(report = (message, err) => console.error(message,
   /** @type {{ key: string, fn: (c: { lang: Lang }) => FooterLink | null }[]} */
   const footerLinks = [];
   /** Item points (#29), called by item-extras.js with each item's own data. */
-  const itemPoints = { 'menu.itemBadge': [], 'menu.itemDetail': [] };
+  const itemPoints = { 'menu.itemBadge': [], 'menu.itemDetail': [], 'menu.itemMedia': [] };
 
   /** @param {string} key */
   function storageFor(key) {
@@ -295,7 +303,7 @@ export function createRegistry(report = (message, err) => console.error(message,
   }
 
   return {
-    /** @type {Record<'menu.itemBadge' | 'menu.itemDetail', { key: string, fn: Function }[]>} */
+    /** @type {Record<'menu.itemBadge' | 'menu.itemDetail' | 'menu.itemMedia', { key: string, fn: Function }[]>} */
     itemPoints,
     /**
      * Runs a module's `register` with its API. A module that throws adds nothing.

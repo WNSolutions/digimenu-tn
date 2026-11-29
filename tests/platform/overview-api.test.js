@@ -116,6 +116,7 @@ test('each café: release, modules on, last menu change, last visit and last ord
     'google_review',
     'loyalty',
     'payment_choice',
+    'photos',
     'whatsapp_handoff',
   ]);
   assert.equal(

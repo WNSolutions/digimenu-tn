@@ -22,6 +22,15 @@ const ORIGIN = 'https://preview.example';
 const rnd = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64');
 /** @type {Record<string, string>} */
 const CODES = { amel: 'CCCCCCCC34', sami: 'DDDDDDDD34' };
+/** The demo café's photos.json, as the release build writes it. */
+const PHOTOS = {
+  v: 1,
+  photos: {
+    express: { thumb: 'express.thumb.webp', large: 'express.webp', w: 960, h: 540 },
+    croissant: { thumb: 'croissant.thumb.webp', large: 'croissant.webp', w: 960, h: 540 },
+    '../bad': { thumb: 'x.webp', large: 'x.webp', w: 1, h: 1 },
+  },
+};
 
 async function setup() {
   clearCaches();
@@ -36,16 +45,20 @@ async function setup() {
   const env = /** @type {any} */ ({
     DB,
     ASSETS: {
-      fetch: async (/** @type {Request} */ r) =>
-        new URL(r.url).pathname === '/r/0.1.0/manifest.json'
-          ? Response.json({
-              version: '0.1.0',
-              platformApi: 1,
-              entry: '/r/0.1.0/app.js',
-              css: '/r/0.1.0/app.css',
-              modules: {},
-            })
-          : new Response('', { status: 404 }),
+      fetch: async (/** @type {Request} */ r) => {
+        const p = new URL(r.url).pathname;
+        if (p === '/r/0.1.0/manifest.json')
+          return Response.json({
+            version: '0.1.0',
+            platformApi: 1,
+            entry: '/r/0.1.0/app.js',
+            css: '/r/0.1.0/app.css',
+            modules: {},
+          });
+        if (p === '/media/demo/photos.json') return Response.json(PHOTOS);
+        // The asset layer answers anything else with the boot page (single-page application).
+        return new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } });
+      },
     },
     ADMIN_ON_MAIN_HOST: '1',
     AUTH_PEPPER: rnd(),
@@ -135,10 +148,15 @@ test('the Manager ticks tags in the menu editor; customers get them; a version b
   const amel = await s.person('amel');
   const tree = await amel('/admin/api/menu?cafe=demo');
   assert.equal(tree.status, 200);
-  assert.deepEqual(Object.keys(tree.data.itemFields), ['dietary_tags'], 'switched on at the demo');
+  assert.deepEqual(
+    Object.keys(tree.data.itemFields),
+    ['dietary_tags', 'photos'],
+    'switched on at the demo',
+  );
   assert.equal(tree.data.itemFields.dietary_tags.title.fr, 'Allergènes et régimes');
   assert.ok(tree.data.itemFields.dietary_tags.fields.tags.items.enum.includes('sesame'));
-  const first = tree.data.menu.categories[0].groups[0].items[0];
+  // The second item: the first has a photo from the demo's spreadsheet.
+  const first = tree.data.menu.categories[0].groups[0].items[1];
   assert.equal((await s.item(first.id)).ext, undefined);
 
   const saved = await amel('/admin/api/menu/edit', {
@@ -152,7 +170,7 @@ test('the Manager ticks tags in the menu editor; customers get them; a version b
     dietary_tags: { tags: ['vegetarian', 'milk'] },
   });
   const after = (await amel('/admin/api/menu?cafe=demo')).data.menu.categories[0].groups[0]
-    .items[0];
+    .items[1];
   assert.deepEqual(after.ext, { dietary_tags: { tags: ['vegetarian', 'milk'] } });
 
   const refused = await amel('/admin/api/menu/edit', {
@@ -209,5 +227,45 @@ test('a module switched off offers no fields, and its data stays stored for late
   );
   clearCaches();
   const amel = await s.person('amel');
-  assert.deepEqual((await amel('/admin/api/menu?cafe=demo')).data.itemFields, {});
+  assert.deepEqual(Object.keys((await amel('/admin/api/menu?cafe=demo')).data.itemFields), [
+    'photos',
+  ]);
+});
+
+test('photos: the editor offers the café’s published photos; an item names one of them', async () => {
+  const s = await setup();
+  const amel = await s.person('amel');
+  const tree = await amel('/admin/api/menu?cafe=demo');
+  assert.deepEqual(Object.keys(tree.data.photos), ['express', 'croissant'], 'bad entries dropped');
+  assert.equal(tree.data.itemFields.photos.fields.photo['x-source'], 'photos');
+
+  // From the spreadsheet's photo column: the customer's menu carries it.
+  const express = tree.data.menu.categories[0].groups[0].items[0];
+  assert.equal(express.name.fr, 'Express');
+  assert.deepEqual((await s.item(express.id)).ext, { photos: { photo: 'express' } });
+
+  const capucin = tree.data.menu.categories[0].groups[0].items[1];
+  /** @param {any} ext */
+  const save = (ext) =>
+    amel('/admin/api/menu/edit', { cafe: 'demo', op: 'item.update', id: capucin.id, ext });
+  const missing = await save({ photos: { photo: 'capucin' } });
+  assert.deepEqual([missing.status, missing.data.error], [422, 'photo_missing']);
+  const bad = await save({ photos: { photo: '../bad' } });
+  assert.deepEqual([bad.status, bad.data.error], [422, 'photo_missing']);
+  assert.equal((await save({ photos: { photo: 'croissant' } })).status, 200);
+  assert.deepEqual((await s.item(capucin.id)).ext, { photos: { photo: 'croissant' } });
+  assert.equal((await save({ photos: null })).status, 200, 'no photo');
+  assert.equal((await s.item(capucin.id)).ext, undefined);
+});
+
+test('photos: a café without a photo list gets none (the asset layer answers with a page)', async () => {
+  const s = await setup();
+  s.DB.exec(
+    `UPDATE cafes SET slug = 'demo2' WHERE slug = 'demo'; UPDATE config_versions SET body = json_set(body, '$.slug', 'demo2');`,
+  );
+  clearCaches();
+  const amel = await s.person('amel');
+  const tree = await amel('/admin/api/menu?cafe=demo2');
+  assert.equal(tree.status, 200);
+  assert.deepEqual(tree.data.photos, {});
 });

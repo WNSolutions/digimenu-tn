@@ -1,0 +1,44 @@
+{
+  "$schema": "../../core/schemas/module.schema.json",
+  "key": "photos",
+  "id": "M-08",
+  "title": {
+    "fr": "Photos des articles",
+    "ar": "صور الأصناف",
+    "en": "Item photos"
+  },
+  "summary": {
+    "fr": "Une petite photo à côté des articles choisis, et une plus grande dans leur fiche. Chargées seulement à l’approche de l’écran, jamais en mode économie de données sans le demander.",
+    "ar": "صورة صغيرة بجانب الأصناف المختارة، وأكبر في بطاقتها. لا تُحمَّل إلا عند الاقتراب منها، ولا تُحمَّل أبدًا في وضع توفير البيانات دون طلب.",
+    "en": "A small photo beside chosen items, and a larger one in their sheet. Loaded only as they come near the screen, never in data-saving mode unless asked."
+  },
+  "version": "0.1.0",
+  "stability": "experimental",
+  "platformApi": 1,
+  "coreApi": "^0.1",
+  "requires": [],
+  "conflicts": [],
+  "texts": {
+    "fr": "i18n/fr.json",
+    "ar": "i18n/ar.json",
+    "en": "i18n/en.json"
+  },
+  "extends": {
+    "client": ["menu.itemMedia"],
+    "staff": ["admin.itemFields"]
+  },
+  "data": {
+    "orderExt": [],
+    "itemExt": ["photo"],
+    "records": [],
+    "personalFields": []
+  },
+  "itemSchema": "item.schema.json",
+  "customerRecords": {
+    "access": "none"
+  },
+  "analyticsEvents": [],
+  "tests": "tests/",
+  "guide": "GUIDE.md",
+  "changelog": "CHANGELOG.md"
+}

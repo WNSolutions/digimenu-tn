@@ -84,4 +84,38 @@ test('the demo café menu imports cleanly', () => {
   assert.deepEqual(result.skipped, []);
   assert.equal(result.counts.categories, 6);
   assert.ok(result.missing.length > 0, 'the demo keeps a few missing translations on purpose');
+  assert.deepEqual(result.warnings, []);
+  const photos = result.source.categories
+    .flatMap((c) => c.groups.flatMap((g) => g.items))
+    .filter((it) => it.ext)
+    .map((it) => `${it.name.fr}: ${/** @type {any} */ (it.ext).photos.photo}`);
+  assert.deepEqual(photos, [
+    'Express: express',
+    'Cappuccino: cappuccino',
+    'Thé à la menthe: the-menthe',
+    "Jus d'orange pressé: jus-orange",
+    'Croissant: croissant',
+  ]);
+});
+
+test('the photo column: one photo per item, from its first row; a wrong name is reported', () => {
+  const csv = [
+    'category_fr;item_fr;variant_fr;price;available;photo',
+    'Jus;Citronnade;Petit;3,000;oui;Citronnade',
+    'Jus;Citronnade;Grand;4,500;oui;autre',
+    'Jus;Orange;;3,000;oui;Orange Pressée.webp',
+    'Jus;Fraise;;4,500;oui;',
+  ].join('\n');
+  const result = importMenuCsv(csv);
+  assert.deepEqual(result.skipped, []);
+  const items = result.source.categories[0].groups[0].items;
+  assert.deepEqual(items[0].ext, { photos: { photo: 'citronnade' } }, 'lowercased');
+  assert.equal(items[1].ext, undefined);
+  assert.equal(items[2].ext, undefined);
+  assert.deepEqual(
+    result.warnings.map((w) => w.row),
+    [3, 4],
+  );
+  assert.match(result.warnings[0].message, /one photo, the one on its first row/);
+  assert.match(result.warnings[1].message, /"Orange Pressée\.webp" is not a photo name/);
 });

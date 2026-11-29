@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { handle } from './server.js';
+import { enabledModules } from '../../platform/shell/src/boot-body.js';
 
 const get = (/** @type {string} */ path) => handle('GET', new URL(path, 'http://localhost'));
 
@@ -63,10 +64,15 @@ test('enabled modules are listed in the boot answer and served from modules/', a
   assert.equal(wa.entry, '/r/dev/m/whatsapp_handoff/client.js');
   assert.equal(wa.texts.fr['action.label'], 'Commander par WhatsApp');
   assert.equal(boot.release.modules, undefined, 'the module base path stays on the server');
-  assert.equal(
-    boot.modules.some((/** @type {{ key: string }} */ m) => m.key === 'photos'),
-    false,
-    'a switched-off module is not listed (MOD-03)',
+  // A switched-off module is not listed (MOD-03). Every built module is on at the demo, so
+  // the café's configuration switches one off here.
+  const available = { photos: { entry: 'p.js', needs: [] }, loyalty: { entry: 'l.js', needs: [] } };
+  assert.deepEqual(
+    enabledModules(
+      /** @type {any} */ ({ modules: { photos: { enabled: false }, loyalty: { enabled: true } } }),
+      /** @type {any} */ (available),
+    ).map((m) => m.key),
+    ['loyalty'],
   );
   const code = await get('/r/dev/m/whatsapp_handoff/client.js');
   assert.equal(code.status, 200);

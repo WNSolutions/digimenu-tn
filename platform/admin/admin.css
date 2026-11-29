@@ -875,3 +875,11 @@ input {
   margin: 0;
   font-weight: 600;
 }
+
+/* The chosen photo in the menu editor (#29, M-08): the thumbnail customers see in the row. */
+.a-photo {
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--dm-sep);
+  object-fit: cover;
+}

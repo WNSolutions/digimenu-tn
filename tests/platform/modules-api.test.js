@@ -284,7 +284,7 @@ test('who may switch: Managers ask Admin, Staff see nothing, a café being set u
   );
   const unknown = await rami('/admin/api/modules/switch', {
     cafe: 'other',
-    key: 'photos',
+    key: 'reservations',
     on: true,
   });
   assert.equal(unknown.status, 409);
