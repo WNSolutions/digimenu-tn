@@ -219,6 +219,11 @@ test('every role against every capability, as the roles table says (hand-crafted
       { ahmed: 'ok', amel: 'ok', sami: 'ok', mona: 'no', karim: 'no' },
     ],
     [
+      'see the tables and their links (#30)',
+      async (who) => (await s.people[who]('/admin/api/tables?cafe=demo')).status,
+      { ahmed: 'ok', amel: 'ok', sami: 'no', mona: 'ok', karim: 'no' },
+    ],
+    [
       'see the team',
       async (who) => (await s.people[who]('/admin/api/team?cafe=demo')).status,
       { ahmed: 'ok', amel: 'ok', sami: 'no', mona: 'no', karim: 'no' },

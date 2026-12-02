@@ -52,5 +52,9 @@
     "ENVIRONMENT": "REPLACE_ME_ENVIRONMENT",
     // Preview has one workers.dev host, so the staff app lives under /admin there.
     "ADMIN_ON_MAIN_HOST": "REPLACE_ME_ADMIN_ON_MAIN_HOST",
+    // Production's two hosts (ADR-0004), from the deployment: the staff app's host, and the
+    // customers' origin that table links start with. Empty on preview (one host for both).
+    "ADMIN_HOST": "REPLACE_ME_ADMIN_HOST",
+    "PUBLIC_ORIGIN": "REPLACE_ME_PUBLIC_ORIGIN",
   },
 }

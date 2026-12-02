@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tables** tab in the staff app (#30, Manager, Maintainer, Admin): each table's permanent link and its QR code drawn on screen (computed in the browser), to check a table with another phone; the workshop's task 4. Cards to print still come from the card tool, which logs every printed link.
+- Workshop practice cafés (#30, `tools/workshop/`): one fictional café per pair (`atelier-01`…), a copy of the demo with one planted error each (wrong price, missing English name, item in the wrong place) and a Manager account with a one-time code; running it again resets every café between groups (orders and history wiped, passwords erased, new codes). Preview only; each preview deploy moves them with the demo café (`--repin`, and `window.js check --except-demo`).
 - Refusing an order with a reason (#15): **Refuser** on the staff screen shows four reasons, and one tap on the reason refuses the order: Article épuisé, Cuisine fermée, Commande en double, Autre raison. The customer's **Ma commande** says why in their language ("Un article est épuisé."), except for "other". Only these codes are stored, never free text.
 - Contract test **no café-specific code** (MOD-15, `tests/contract/no-cafe-code.test.js`): the runtime code never names a real café. Real slugs are not in this repository, so the private deploy repository runs it with its cafés in `CAFE_SLUGS` before every deploy.
 - Fixtures **all-on** and **all-off** (MOD-03, `tests/platform/boot-api.test.js`): with every module off, the boot answer loads exactly what the core alone loads, within 2 KB.
@@ -91,6 +93,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Menu ids are now per café: two cafés with a category or item of the same name could not both be loaded, since every café shares one id space. The café's slug is part of each imported id (a re-import of the same café's menu keeps its ids).
+- Seeding again with `--replace` also clears the kept trees of earlier menu revisions, so **Versions** can never restore an old session's menu over the next one (it affected the preview's demo after each deploy).
+- The Worker's settings gain `ADMIN_HOST` and `PUBLIC_ORIGIN` (ADR-0004): in production the staff app answers on its own host, and table links start with the customers' domain. Without them the staff app's API would not have answered on production.
 - A release that is not on the site is now read as missing: Cloudflare's asset layer answers a missing manifest with the boot page (status 200), which made the boot answer an error 500 instead of "not published" (503), and would have broken the staff app's version card (#24).
 - `npm run demo` builds again with café themes (the theme font is served by the release site), and measures the core exactly as a release ships it (#26).
 - Café information editor: an amount setting typed in DT (the loyalty minimum) was sent as an object; it now sends the amount, and an ambiguous "4500" is refused rather than guessed (#20).

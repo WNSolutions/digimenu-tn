@@ -87,7 +87,7 @@ export const REJECT_REASONS = ['sold_out', 'kitchen_closed', 'duplicate', 'other
 
 /**
  * @param {Request} request
- * @param {import('./auth.js').AuthEnv & { FIELD_KEY?: string, LOOKUP_KEY?: string }} env
+ * @param {import('./auth.js').AuthEnv & { FIELD_KEY?: string, LOOKUP_KEY?: string, PUBLIC_ORIGIN?: string }} env
  * @param {string} route
  * @param {Date} [now]
  */
@@ -257,6 +257,30 @@ export async function handleAdmin(request, env, route, now = new Date()) {
         )
         .map(([key]) => key),
     });
+  }
+
+  // The café's tables and their permanent links (#30, ADR-0004), for the Tables tab: a Manager,
+  // Maintainer or Admin checks a link or a card on screen. The link's host comes from the
+  // deployment (PUBLIC_ORIGIN), never from code; on the single preview host it is this one.
+  if (route === 'tables' && !write) {
+    if (!['manager', 'maintainer', 'admin'].includes(role)) return problem(403, 'forbidden');
+    const rows = (
+      await env.DB.prepare(
+        'SELECT label, check_code, active FROM tables WHERE cafe_id = ?1 ORDER BY label',
+      )
+        .bind(cafe.id)
+        .all()
+    ).results;
+    const base = String(env.PUBLIC_ORIGIN || new URL(request.url).origin).replace(/\/+$/, '');
+    const tables = rows
+      .map((r) => ({
+        label: String(r.label),
+        active: Number(r.active) === 1,
+        link: `${base}/${cafe.slug}/t/${encodeURIComponent(String(r.label))}?k=${encodeURIComponent(String(r.check_code))}`,
+      }))
+      // 1, 2, … 10, then T1, T2: numbers in order, then the rest.
+      .sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));
+    return json(200, { cafe: cafe.slug, name: cafe.config.names ?? null, tables });
   }
 
   if (route.startsWith('m/') && write) {

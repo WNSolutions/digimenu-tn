@@ -389,3 +389,38 @@ test('refusing with a reason (#15): one of the fixed reasons, and the customer r
   });
   assert.deepEqual(await status('staff-test-key-000000012'), { number: 'A2', status: 'rejected' });
 });
+
+test('tables (#30): each table’s permanent link, for a Manager, Maintainer or Admin only', async () => {
+  const s = setup();
+  const { handleAdmin } = await import('../../platform/shell/src/admin-api.js');
+  await s.setPassword('amel', 'ABCDEFGH34', 'correct horse battery');
+  const staff = String((await s.signIn('amel', 'correct horse battery')).set).split(';')[0];
+  s.clearCookie();
+  await s.setPassword('karim', 'KKKKKKKK34', 'correct horse battery');
+  const manager = String((await s.signIn('karim', 'correct horse battery')).set).split(';')[0];
+  /** @param {string} cookie @param {any} [env] */
+  const tables = async (cookie, env = s.env) => {
+    const res = await handleAdmin(
+      new Request(`${ORIGIN}/admin/api/tables?cafe=demo`, { headers: { cookie } }),
+      env,
+      'tables',
+    );
+    return { status: res.status, data: /** @type {any} */ (await res.json()) };
+  };
+  assert.equal((await tables(staff)).status, 403, 'Staff do not see the codes');
+  const ok = await tables(manager);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(
+    ok.data.tables.map((/** @type {any} */ t) => t.label),
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'T1', 'T2'],
+    'numbers in order, then the rest',
+  );
+  assert.deepEqual(ok.data.tables[4], {
+    label: '5',
+    active: true,
+    link: `${ORIGIN}/demo/t/5?k=7QF3K9`,
+  });
+  // Production: links start with the customers' origin from the deployment, not the admin host.
+  const prod = await tables(manager, { ...s.env, PUBLIC_ORIGIN: 'https://menu.example/' });
+  assert.equal(prod.data.tables[4].link, 'https://menu.example/demo/t/5?k=7QF3K9');
+});

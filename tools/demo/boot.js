@@ -47,7 +47,7 @@ export function loadDemo(dir = DEFAULT_DIR) {
   const menuCsv = readFileSync(new URL('menu.csv', `file://${dir}/`), 'utf8');
   const tablesCsv = readFileSync(new URL('tables.csv', `file://${dir}/`), 'utf8');
 
-  const imported = importMenuCsv(menuCsv, { languages: info.languages.enabled });
+  const imported = importMenuCsv(menuCsv, { languages: info.languages.enabled, cafe: info.slug });
   const { snapshot, problems } = buildSnapshot(imported.source, 1);
   const accent = accentTokens(info.branding);
   const theme = themeTokens(/** @type {any} */ (info.branding));

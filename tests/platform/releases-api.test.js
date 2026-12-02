@@ -578,6 +578,17 @@ test('the window tool: releases on a site, at most 3, stranded cafés, a digest 
     ['demo'],
   );
   assert.deepEqual((await s.DB.prepare(skip).all()).results, []);
+  // --except-demo leaves out every fictional café (the demo and the workshop's practice cafés),
+  // but never a real one.
+  s.DB.exec("UPDATE cafes SET status = 'live' WHERE slug = 'demo'");
+  const demoOnly = strandedQuery(
+    releases.map((r) => r.version),
+    [],
+    true,
+  );
+  assert.equal((await s.DB.prepare(demoOnly).all()).results.length, 1, 'a live café is listed');
+  s.DB.exec("UPDATE cafes SET status = 'demo' WHERE slug = 'demo'");
+  assert.deepEqual((await s.DB.prepare(demoOnly).all()).results, []);
 
   const one = treeDigest(path.join(site, 'r', '0.17.0'));
   assert.match(one, /^[0-9a-f]{64}$/);

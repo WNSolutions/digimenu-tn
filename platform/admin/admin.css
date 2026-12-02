@@ -883,3 +883,44 @@ input {
   border: 1px solid var(--dm-sep);
   object-fit: cover;
 }
+
+/* Tables and their QR codes (#30): a card to check on screen, not to print. */
+a.a-btn {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.a-link {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.a-qrcard {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--dm-sep);
+  background: #fff;
+  color: #000;
+  text-align: center;
+}
+
+.a-qrcard .a-qr {
+  width: min(240px, 70vw);
+  height: auto;
+}
+
+.a-qrcard-name,
+.a-qrcard-table {
+  margin: 0;
+  font-weight: 600;
+}
+
+.a-qrcard-table {
+  font-size: 22px;
+}
