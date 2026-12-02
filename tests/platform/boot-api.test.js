@@ -243,3 +243,21 @@ test('fixtures all-on and all-off (MOD-03): off loads exactly what the core alon
   assert.deepEqual(exts(allOff), [], 'no trace when off');
   assert.ok(size(allOn) > size(allOff));
 });
+
+test('a café configuration written before D-071 never offers Arabic', async () => {
+  const { DB, call } = setup();
+  const row = /** @type {any} */ (
+    await DB.prepare(
+      "SELECT v.cafe_id, v.version_no, v.body FROM config_versions v JOIN cafes c ON c.id = v.cafe_id AND v.version_no = c.active_config_version WHERE c.slug = 'demo'",
+    ).first()
+  );
+  const old = JSON.parse(String(row.body));
+  old.languages = { enabled: ['fr', 'ar', 'en'], default: 'ar' };
+  old.names = { ...old.names, ar: 'x' };
+  await DB.prepare('UPDATE config_versions SET body = ?1 WHERE cafe_id = ?2 AND version_no = ?3')
+    .bind(JSON.stringify(old), row.cafe_id, row.version_no)
+    .run();
+  clearCaches();
+  const boot = await (await call('/api/boot?cafe=demo')).json();
+  assert.deepEqual(boot.cafe.languages, { enabled: ['fr', 'en'], default: 'fr' });
+});

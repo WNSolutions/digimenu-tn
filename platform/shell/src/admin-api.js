@@ -25,6 +25,7 @@ import { menuSource, publishChange } from './menu-publish.js';
 import { MODULE_CATALOG } from './module-catalog.js';
 import { orderCards } from './module-host.js';
 import { ulid } from './ids.js';
+import { cafeLanguages } from '../../../core/i18n.js';
 import { runStatusChanged, handleStaffModuleRoute, serverModules } from './module-host.js';
 
 // Maintainers work on menus and test orders of their assigned cafés, never on real orders or
@@ -299,7 +300,7 @@ export async function handleAdmin(request, env, route, now = new Date()) {
       menu: await menuSource(env.DB, cafe.id),
       rev: cafe.menuRev,
       role,
-      languages: cafe.config.languages?.enabled ?? ['fr'],
+      languages: cafeLanguages(cafe.config.languages).enabled,
       // What the café's switched-on modules store per item, for the item's fields (#29).
       itemFields: Object.fromEntries(
         Object.entries(MODULE_CATALOG)

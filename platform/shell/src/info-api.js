@@ -20,6 +20,7 @@ import { activeVersion, writeVersion } from './config-versions.js';
 import { MODULE_CATALOG } from './module-catalog.js';
 import { accentTokens, themeTokens } from '../../../core/ui/accent.js';
 import { DAYS } from '../../../core/hours.js';
+import { cafeLanguages } from '../../../core/i18n.js';
 import { isoNow } from './clock.js';
 import { ulid } from './ids.js';
 
@@ -103,7 +104,8 @@ export function editInfo(config, input, catalog = MODULE_CATALOG) {
   const problems = [];
   /** @type {Set<string>} */
   const fields = new Set();
-  const langs = config.languages?.enabled ?? ['fr'];
+  /** @type {string[]} */
+  const langs = cafeLanguages(config.languages).enabled;
 
   if (input.info && typeof input.info === 'object') {
     const info = { ...(next.info ?? {}) };
@@ -346,7 +348,7 @@ export async function handleInfo(request, env, route, now = new Date()) {
     return json(200, {
       role,
       version: active.version,
-      languages: c.languages,
+      languages: cafeLanguages(c.languages),
       names: c.names,
       info: c.info ?? {},
       hours: c.hours ?? {},

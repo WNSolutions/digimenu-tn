@@ -5,6 +5,7 @@
  */
 import { missingNeeds } from './module-needs.js';
 import { accentTokens, themeTokens, THEME_FONTS } from '../../../core/ui/accent.js';
+import { cafeLanguages } from '../../../core/i18n.js';
 
 /** @typedef {import('../../../core/app/context.js').Boot} Boot */
 /** @typedef {import('../../../core/app/extensions.js').BootModule} BootModule */
@@ -218,7 +219,7 @@ export function bootBody({
       slug: config.slug,
       name: config.names,
       ...(logo ? { logo } : {}),
-      languages: config.languages,
+      languages: cafeLanguages(config.languages),
       ...(config.hours ? { hours: config.hours } : {}),
       timeZone: config.timeZone ?? 'Africa/Tunis',
       ...withInfo(publicInfo(config)),

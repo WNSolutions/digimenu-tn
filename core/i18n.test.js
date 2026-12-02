@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import {
   translator,
   pick,
+  cafeLanguages,
   chooseLanguage,
   fill,
   isLang,
@@ -100,4 +101,20 @@ test('missingTranslations lists each enabled language without text', () => {
     ['fr', 'en'],
   );
   assert.deepEqual(missing, [{ where: 'item "Bsissa"', lang: 'en' }]);
+});
+
+test('cafeLanguages leaves out a language DigiMenu no longer shows, and is never empty', () => {
+  assert.deepEqual(cafeLanguages({ enabled: ['fr', 'ar', 'en'], default: 'ar' }), {
+    enabled: ['fr', 'en'],
+    default: 'fr',
+  });
+  assert.deepEqual(cafeLanguages({ enabled: ['en', 'fr'], default: 'en' }), {
+    enabled: ['en', 'fr'],
+    default: 'en',
+  });
+  assert.deepEqual(cafeLanguages({ enabled: ['ar'], default: 'ar' }), {
+    enabled: ['fr'],
+    default: 'fr',
+  });
+  assert.deepEqual(cafeLanguages(undefined), { enabled: ['fr'], default: 'fr' });
 });

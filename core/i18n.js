@@ -24,6 +24,20 @@ export function isLang(value) {
 }
 
 /**
+ * The café's languages that DigiMenu shows (D-071, ADR-0015). A café file written before may
+ * still list Arabic: it is left out, so no screen ever offers it. Never empty.
+ * @param {{ enabled?: unknown, default?: unknown } | null | undefined} languages
+ * @returns {{ enabled: Lang[], default: Lang }}
+ */
+export function cafeLanguages(languages) {
+  const listed = Array.isArray(languages?.enabled) ? languages.enabled.filter(isLang) : [];
+  /** @type {Lang[]} */
+  const enabled = listed.length ? [...new Set(listed)] : ['fr'];
+  const wanted = languages?.default;
+  return { enabled, default: isLang(wanted) && enabled.includes(wanted) ? wanted : enabled[0] };
+}
+
+/**
  * Replaces `{name}` placeholders. Unknown placeholders stay visible, so a mistake is noticed.
  * @param {string} template
  * @param {Record<string, string | number>} [vars]
