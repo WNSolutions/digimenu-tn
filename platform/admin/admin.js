@@ -17,6 +17,7 @@ import { overviewView, OVERVIEW_TEXT } from './overview.js';
 import { modulesView, noticeBar, MODULES_TEXT } from './modules.js';
 import { infoView, INFO_TEXT } from './info.js';
 import { menuView } from './menu.js';
+import { tablesView, TABLES_TEXT } from './tables.js';
 import { connectLive } from './live.js';
 
 const API = '/admin/api';
@@ -452,7 +453,7 @@ function setupView() {
  *   alert: number, live: import('./live.js').Live | null, liveCafe: string, panels: { key: string, label: string, render: (root: HTMLElement) => void }[],
  *   cards: import('./visits.js').ModuleCard[], notice: HTMLElement | null,
  *   admin: boolean, cafes: { slug: string, name: any, role: string }[] }}
- *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'account', 'customers' or 'm:<module>';
+ *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'tables', 'account', 'customers' or 'm:<module>';
  *   cards: the switched-on modules' cards on "Visites"
  */
 const state = {
@@ -754,6 +755,9 @@ function topBar() {
         ? tab('info', INFO_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
+        ? tab('tables', TABLES_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        : null,
+      ['manager', 'maintainer', 'admin'].includes(cafeRole())
         ? tab('modules', MODULES_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
         : null,
       state.admin ? tab('customers', CUSTOMER_TEXT[lang].tab) : null,
@@ -794,7 +798,7 @@ async function goCafe(slug, view) {
     (state.view.startsWith('m:') && !state.panels.some((p) => `m:${p.key}` === state.view)) ||
     (['team', 'sales'].includes(state.view) && !['manager', 'admin'].includes(cafeRole())) ||
     (state.view === 'overview' && !state.admin) ||
-    (['visits', 'modules', 'info'].includes(state.view) && !manage)
+    (['visits', 'modules', 'info', 'tables'].includes(state.view) && !manage)
   )
     state.view = 'orders';
   render();
@@ -840,6 +844,8 @@ function render() {
     modulesView(body, teamDeps);
   } else if (state.view === 'info' && ['manager', 'maintainer', 'admin'].includes(cafeRole())) {
     infoView(body, teamDeps);
+  } else if (state.view === 'tables' && ['manager', 'maintainer', 'admin'].includes(cafeRole())) {
+    tablesView(body, teamDeps);
   } else if (state.view === 'customers' && state.admin) {
     customersView(body, {
       h,

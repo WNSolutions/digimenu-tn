@@ -168,6 +168,10 @@ test('seeding again with --replace refreshes the menu and keeps the café row an
   const { call, DB, waits } = setup();
   await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=fr&nv=1');
   await Promise.all(waits);
+  // A tree kept from an earlier session's revision 2.
+  DB.exec(
+    `INSERT INTO menu_sources (cafe_id, rev, source, created_at) VALUES ('cafe-demo', 2, '{"categories":[]}', '2026-11-25T11:00:00Z');`,
+  );
   DB.exec(
     seedSql({
       dir: path.join(root, 'cafes/demo'),
@@ -179,6 +183,10 @@ test('seeding again with --replace refreshes the menu and keeps the café row an
   clearCaches();
   const boot = await (await call('/api/boot?cafe=demo&t=5&k=7QF3K9')).json();
   assert.equal(boot.menu.rev, 1);
+  const stale = await DB.prepare(
+    "SELECT COUNT(*) AS n FROM menu_sources WHERE cafe_id = 'cafe-demo' AND rev > 1",
+  ).first();
+  assert.equal(stale?.n, 0, 'no old revision can be restored over the next one');
   const counted = await DB.prepare(
     "SELECT SUM(value) AS n FROM analytics_counters WHERE cafe_id = 'cafe-demo'",
   ).first();

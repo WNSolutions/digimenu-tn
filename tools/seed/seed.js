@@ -63,7 +63,7 @@ export function seedSql({ dir, release, replace = false, now = new Date().toISOS
   const info = JSON.parse(readFileSync(path.join(dir, 'info.json'), 'utf8'));
   const menuCsv = readFileSync(path.join(dir, 'menu.csv'), 'utf8');
   const tablesCsv = readFileSync(path.join(dir, 'tables.csv'), 'utf8');
-  const imported = importMenuCsv(menuCsv, { languages: info.languages.enabled });
+  const imported = importMenuCsv(menuCsv, { languages: info.languages.enabled, cafe: info.slug });
   if (imported.skipped.length) {
     throw new Error(
       `menu.csv has rows to fix:\n  ${imported.skipped.map((p) => `row ${p.row}: ${p.message}`).join('\n  ')}`,
@@ -88,6 +88,9 @@ export function seedSql({ dir, release, replace = false, now = new Date().toISOS
       'categories',
       'menu_snapshots',
       'menu_changes',
+      // The kept trees of earlier revisions: the menu starts again at revision 1, so an old
+      // "revision 2" would otherwise be restored in place of the next one.
+      'menu_sources',
       'tables',
     ]) {
       lines.push(`DELETE FROM ${t} WHERE cafe_id = ${sql(cafeId)};`);

@@ -116,7 +116,9 @@ function text(r, base) {
 /**
  * Turns the spreadsheet into a menu tree.
  * @param {string} csvText
- * @param {{ languages?: ('fr' | 'ar' | 'en')[] }} [options]
+ * @param {{ languages?: ('fr' | 'ar' | 'en')[], cafe?: string }} [options]  `cafe`: the café's
+ *   slug, so two cafés with the same category or item names get different ids (the database
+ *   keeps one id space for every café)
  * @returns {ImportResult}
  */
 export function importMenuCsv(csvText, options = {}) {
@@ -196,7 +198,10 @@ export function importMenuCsv(csvText, options = {}) {
       });
     }
 
-    const catId = stableId('c-', category.fr.toLowerCase());
+    const catId = stableId(
+      'c-',
+      `${options.cafe ? `${options.cafe}|` : ''}${category.fr.toLowerCase()}`,
+    );
     let cat = cats.get(catId);
     if (!cat) {
       cat = { id: catId, title: category, groups: [] };

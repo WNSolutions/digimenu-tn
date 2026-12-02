@@ -6,7 +6,7 @@
  * puts earlier builds next to the new one). This tool never deploys and never changes a pin.
  *
  *   node tools/release/window.js sql    --site dist/public [--status <version>=<role> ...]
- *   node tools/release/window.js check  --site dist/public [--except <slug> ...]
+ *   node tools/release/window.js check  --site dist/public [--except <slug> ...] [--except-demo]
  *   node tools/release/window.js digest --site dist/public --version <version>
  *
  * `sql` prints the SQL that registers every release on the site in the `releases` table (role
@@ -16,7 +16,8 @@
  *
  * `check` prints the query that lists the cafés pinned to a release that is NOT on the site:
  * the deploy refuses to go on while it returns a row, since those cafés would stop loading.
- * `--except` leaves out a café the deploy re-seeds itself (the demo café).
+ * `--except` leaves out a café the deploy re-seeds itself (the demo café); `--except-demo` leaves
+ * out every fictional café (status demo), which the preview deploy moves itself (#30).
  *
  * `digest` prints one SHA-256 for a release's files (names and contents, in order): the same
  * build gives the same digest, so the deploy can check that what it built from a tag is what
@@ -31,7 +32,7 @@ import { compareVersions, isVersion, LEGACY } from '../../platform/shell/src/rel
 
 const HELP = `Usage:
   node tools/release/window.js sql    --site <dir> [--status <version>=<role> ...] [--now <iso>]
-  node tools/release/window.js check  --site <dir> [--except <slug> ...]
+  node tools/release/window.js check  --site <dir> [--except <slug> ...] [--except-demo]
   node tools/release/window.js digest --site <dir> --version <version>
 `;
 
@@ -98,11 +99,14 @@ export function registerSql(releases, o = {}) {
  * The query listing cafés pinned to a release that is not on the site.
  * @param {string[]} versions
  * @param {string[]} [except]   café slugs to leave out
+ * @param {boolean} [exceptDemo]   leave out every fictional café (status demo: the demo and the
+ *   workshop's practice cafés), which the preview deploy moves to the new release itself
  */
-export function strandedQuery(versions, except = []) {
+export function strandedQuery(versions, except = [], exceptDemo = false) {
   const keep = versions.map(sql).join(', ');
   const skip = except.length ? ` AND slug NOT IN (${except.map(sql).join(', ')})` : '';
-  return `SELECT slug, pinned_release FROM cafes WHERE status != 'closed' AND pinned_release NOT IN (${keep})${skip} ORDER BY slug;`;
+  const demo = exceptDemo ? ` AND status != 'demo'` : '';
+  return `SELECT slug, pinned_release FROM cafes WHERE status != 'closed' AND pinned_release NOT IN (${keep})${skip}${demo} ORDER BY slug;`;
 }
 
 /**
@@ -136,6 +140,7 @@ async function main() {
       site: { type: 'string' },
       status: { type: 'string', multiple: true },
       except: { type: 'string', multiple: true },
+      'except-demo': { type: 'boolean' },
       version: { type: 'string' },
       now: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
@@ -160,6 +165,7 @@ async function main() {
       strandedQuery(
         releases.map((r) => r.version),
         values.except ?? [],
+        values['except-demo'] === true,
       ) + '\n',
     );
     return;

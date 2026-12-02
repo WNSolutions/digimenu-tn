@@ -22,6 +22,16 @@ test('ids are stable: the same names give the same ids on every import', () => {
   assert.notEqual(stableId('i-', 'express'), stableId('i-', 'cappuccino'));
 });
 
+test('two cafés with the same names get different ids (one id space for every café)', () => {
+  const csv = 'category_fr;item_fr;price;available\nCafés;Express;1,500;oui\n';
+  const a = importMenuCsv(csv, { cafe: 'jasmin' }).source.categories[0];
+  const b = importMenuCsv(csv, { cafe: 'atelier-01' }).source.categories[0];
+  assert.notEqual(a.id, b.id);
+  assert.notEqual(a.groups[0].items[0].id, b.groups[0].items[0].id);
+  assert.notEqual(a.groups[0].items[0].variants[0].id, b.groups[0].items[0].variants[0].id);
+  assert.equal(importMenuCsv(csv, { cafe: 'jasmin' }).source.categories[0].id, a.id, 'stable');
+});
+
 test('imports items with sizes and reports missing translations', () => {
   const csv = [
     HEADER,
