@@ -95,11 +95,12 @@ async function setup() {
 }
 
 test('texts keep the café’s languages, need French and stay short', () => {
-  assert.deepEqual(cleanText({ fr: ' Thé ', ar: 'شاي', en: 'Tea', de: 'Tee' }, ['fr', 'ar'], 120), {
+  assert.deepEqual(cleanText({ fr: ' Thé ', ar: 'old', en: 'Tea', de: 'Tee' }, ['fr', 'en'], 120), {
     fr: 'Thé',
-    ar: 'شاي',
+    en: 'Tea',
   });
-  assert.throws(() => cleanText({ ar: 'شاي' }, ['fr', 'ar'], 120), /bad_text/);
+  assert.deepEqual(cleanText({ fr: 'Thé', en: 'Tea' }, ['fr'], 120), { fr: 'Thé' });
+  assert.throws(() => cleanText({ en: 'Tea' }, ['fr', 'en'], 120), /bad_text/);
   assert.throws(() => cleanText({ fr: 'x'.repeat(121) }, ['fr'], 120), /bad_text/);
   assert.equal(cleanText('', ['fr'], 120, true), null);
 });
@@ -109,14 +110,14 @@ test('a Manager builds a category, items and variants from the phone; customers 
   const amel = await s.person('amel');
   const edit = (/** @type {any} */ op) => amel('/admin/api/menu/edit', { cafe: 'demo', ...op });
 
-  const cat = await edit({ op: 'category.add', title: { fr: 'Crêpes', ar: 'كريب', en: 'Crêpes' } });
+  const cat = await edit({ op: 'category.add', title: { fr: 'Crêpes', en: 'Crêpes' } });
   assert.equal(cat.status, 200);
   const menu = (await amel('/admin/api/menu?cafe=demo')).data.menu;
   const group = menu.categories.find((/** @type {any} */ c) => c.id === cat.data.id).groups[0];
   const item = await edit({
     op: 'item.add',
     groupId: group.id,
-    name: { fr: 'Crêpe chocolat', ar: 'كريب شوكولاتة' },
+    name: { fr: 'Crêpe chocolat', en: 'Chocolate crêpe' },
     description: { fr: 'Nutella maison' },
     price: 6500,
     variant: { fr: 'Simple' },
@@ -133,7 +134,7 @@ test('a Manager builds a category, items and variants from the phone; customers 
   const seen = (await s.menu()).categories.find((/** @type {any} */ c) => c.id === cat.data.id);
   assert.equal(seen.title.fr, 'Crêpes');
   const crepe = seen.groups[0].items[0];
-  assert.deepEqual(crepe.name, { fr: 'Crêpe chocolat', ar: 'كريب شوكولاتة' });
+  assert.deepEqual(crepe.name, { fr: 'Crêpe chocolat', en: 'Chocolate crêpe' });
   assert.deepEqual(
     crepe.variants.map((/** @type {any} */ v) => [v.name.fr, v.price]),
     [
@@ -164,7 +165,7 @@ test('a Manager builds a category, items and variants from the phone; customers 
     'bad_price',
   );
   assert.equal(
-    (await edit({ op: 'item.add', groupId: group.id, name: { ar: 'بدون' }, price: 1000 })).data
+    (await edit({ op: 'item.add', groupId: group.id, name: { en: 'No French' }, price: 1000 })).data
       .error,
     'bad_text',
   );

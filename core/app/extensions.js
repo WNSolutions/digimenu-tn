@@ -110,7 +110,6 @@ export const CLIENT_POINTS = /** @type {const} */ ([
  * @property {string} [placeholder]
  * @property {'text' | 'numeric' | 'tel'} [inputmode]
  * @property {number} [maxlength]
- * @property {boolean} [ltr]   digits and codes read left to right in Arabic too
  */
 
 /** @typedef {{ label: string, icon?: string, page: string }} HeaderAction */

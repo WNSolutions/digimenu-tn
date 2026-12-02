@@ -186,7 +186,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   if ('refused' in checked)
     return json(422, { error: 'module', module: checked.refused, code: checked.code });
 
-  const lang = ['fr', 'ar', 'en'].includes(String(body.lang)) ? String(body.lang) : 'fr';
+  const lang = ['fr', 'en'].includes(String(body.lang)) ? String(body.lang) : 'fr';
   const at = isoNow(now);
   const { day } = localDayHour(now, config.timeZone);
   const orderId = ulid(now.getTime());

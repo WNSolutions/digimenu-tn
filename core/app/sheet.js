@@ -20,7 +20,6 @@ import { h, icon, reducedMotion } from './dom.js';
  * @property {Node} [headerExtra]       trailing control in the top bar
  * @property {boolean} [hideTitle]      title for screen readers only
  * @property {string} [lang]
- * @property {'ltr' | 'rtl'} [dir]
  * @property {() => void} [onClose]
  *
  * @typedef {{ dialog: HTMLDialogElement, body: HTMLElement, close: () => void }} Sheet
@@ -86,7 +85,6 @@ export function openSheet(opts) {
       class: `dm-sheet dm-sheet--${size}`,
       'aria-labelledby': `${id}-t`,
       lang: opts.lang,
-      dir: opts.dir,
     },
     h(
       'div',

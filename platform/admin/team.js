@@ -12,7 +12,7 @@
  * a one-time code, shown once, that the person uses in "Première connexion".
  */
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const TEAM_TEXT = {
   fr: {
     tab: 'Équipe',
@@ -75,68 +75,71 @@ export const TEAM_TEXT = {
     who: '{n} · identifiant « {u} »',
     r_admin: 'Admin',
   },
-  ar: {
-    tab: 'الفريق',
-    account: 'حسابي',
-    intro: 'حسابات هذا المقهى. لكل شخص حسابه الخاص: لا تتشاركوا كلمة سرّ.',
-    add: 'إضافة شخص',
-    name: 'الاسم المعروض',
-    username: 'المعرّف (حروف لاتينية صغيرة، بدون فراغ)',
-    role: 'الدور',
-    create: 'إنشاء الحساب',
-    r_staff: 'الفريق (نادل، كونتوار)',
-    r_manager: 'مسؤول',
-    r_maintainer: 'صيانة (متكوّن على DigiMenu)',
-    s_active: 'نشط',
-    s_disabled: 'معطّل',
-    s_code: 'رمز في الانتظار حتى {d}',
-    s_noPassword: 'لا كلمة سرّ بعد',
-    lastSeen: 'آخر ظهور {d}',
-    never: 'لم يتّصل بعد',
-    reset: 'رمز جديد',
-    disable: 'تعطيل',
-    enable: 'إعادة التفعيل',
-    resetAsk: 'لن يتمكّن {n} من الدخول بكلمة سرّه الحالية، وسيُفصل من كل أجهزته. هل تواصل؟',
-    disableAsk: 'سيُفصل {n} من كل أجهزته ولن يتمكّن من الدخول. هل تواصل؟',
-    codeTitle: 'رمز {n}',
+  en: {
+    tab: 'Team',
+    account: 'My account',
+    intro: "This café's accounts. Each person has their own account: do not share a password.",
+    add: 'Add a person',
+    name: 'Name shown',
+    username: 'Username (lower case, no spaces)',
+    role: 'Role',
+    create: 'Create the account',
+    r_staff: 'Staff (waiter, counter)',
+    r_manager: 'Manager',
+    r_maintainer: 'Maintenance (DigiMenu-trained)',
+    s_active: 'Active',
+    s_disabled: 'Disabled',
+    s_code: 'Code waiting until {d}',
+    s_noPassword: 'No password yet',
+    lastSeen: 'Seen on {d}',
+    never: 'Never signed in',
+    reset: 'New code',
+    disable: 'Disable',
+    enable: 'Enable again',
+    resetAsk:
+      '{n} will no longer be able to sign in with their current password, and will be signed out of all their devices. Continue?',
+    disableAsk:
+      '{n} will be signed out of all their devices and will no longer be able to sign in. Continue?',
+    codeTitle: 'Code for {n}',
     codeHelp:
-      'سلّم هذا الرمز إلى {n} يدًا بيد (لا في رسالة عامة). يُستعمل مرة واحدة حتى {d}. يفتح {n} فضاء الفريق، ويختار «أول دخول»، ويكتب المعرّف «{u}» وهذا الرمز، ثم يختار كلمة سرّه.',
-    codeOnce: 'لن يظهر هذا الرمز مرة أخرى.',
-    done: 'تمّ',
-    taken: 'هذا المعرّف مستعمل (في هذا المقهى أو في غيره).',
-    badInput: 'تحقّق من الاسم والمعرّف: من 3 إلى 40 حرفًا، حروف لاتينية صغيرة، أرقام، . _ -',
-    forbidden: 'دورك لا يسمح بهذا الإجراء.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    you: '(أنت)',
-    devices: 'أجهزتي',
-    devicesIntro: 'الأجهزة المتّصلة بحسابك. إن لم تتعرّف على جهاز، افصله وغيّر كلمة سرّك.',
-    thisDevice: 'هذا الجهاز',
-    unknownDevice: 'جهاز غير معروف',
-    since: 'متّصل منذ {d}',
-    seen: 'آخر نشاط {d}',
-    signOutDevice: 'فصل',
-    signOutOthers: 'فصل كل الأجهزة الأخرى',
-    noOthers: 'لا جهاز آخر متّصل.',
-    password: 'تغيير كلمة سرّي',
-    current: 'كلمة السرّ الحالية',
-    newPassword: 'كلمة السرّ الجديدة (10 أحرف على الأقل)',
-    confirm: 'تأكيد كلمة السرّ الجديدة',
-    change: 'تغيير كلمة السرّ',
-    working: 'جارٍ التحقّق…',
-    changed: 'تمّ تغيير كلمة السرّ. ستحتاج أجهزتك الأخرى إلى الدخول من جديد.',
-    wrong: 'كلمة السرّ الحالية غير صحيحة.',
-    short: 'يجب أن تحتوي كلمة السرّ الجديدة على 10 أحرف على الأقل.',
-    mismatch: 'كلمتا السرّ الجديدتان غير متطابقتين.',
-    signOut: 'الخروج',
-    who: '{n} · المعرّف «{u}»',
-    r_admin: 'الإدارة',
+      'Give this code to {n} in person (never in a public message). It works once, until {d}. {n} opens the staff area, chooses “First sign-in”, types the username “{u}” and this code, then chooses their password.',
+    codeOnce: 'This code will not be shown again.',
+    done: 'Noted',
+    taken: 'This username is already taken (in this café or another).',
+    badInput: 'Check the name and username: 3 to 40 characters, lower-case letters, digits, . _ -',
+    forbidden: 'Your role does not allow this action.',
+    error: 'Something went wrong. Try again.',
+    you: '(you)',
+    devices: 'My devices',
+    devicesIntro:
+      'The devices where your account is signed in. If you do not recognise a device, sign it out and change your password.',
+    thisDevice: 'This device',
+    unknownDevice: 'Unknown device',
+    since: 'signed in on {d}',
+    seen: 'last active on {d}',
+    signOutDevice: 'Sign out',
+    signOutOthers: 'Sign out all other devices',
+    noOthers: 'No other device signed in.',
+    password: 'Change my password',
+    current: 'Current password',
+    newPassword: 'New password (at least 10 characters)',
+    confirm: 'Confirm the new password',
+    change: 'Change the password',
+    working: 'Checking…',
+    changed: 'Password changed. Your other devices will have to sign in again.',
+    wrong: 'The current password is wrong.',
+    short: 'The new password must be at least 10 characters.',
+    mismatch: 'The two new passwords do not match.',
+    signOut: 'Sign out',
+    who: '{n} · username “{u}”',
+    r_admin: 'Admin',
   },
 };
 
 /**
  * @typedef {object} TeamDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe          the café shown
  * @property {string} role          the signed-in role in that café
@@ -145,7 +148,7 @@ export const TEAM_TEXT = {
  * @property {() => void} signedOut
  */
 
-/** @param {'fr' | 'ar'} lang */
+/** @param {'fr' | 'en'} lang */
 function texts(lang) {
   return (/** @type {string} */ key, /** @type {Record<string, string>} */ vars = {}) =>
     (TEAM_TEXT[lang][key] ?? TEAM_TEXT.fr[key] ?? key).replace(/\{(\w+)\}/g, (_, k) =>
@@ -153,9 +156,9 @@ function texts(lang) {
     );
 }
 
-/** @param {'fr' | 'ar'} lang @param {string} iso */
+/** @param {'fr' | 'en'} lang @param {string} iso */
 function when(lang, iso) {
-  return new Date(iso).toLocaleString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+  return new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-TN', {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',

@@ -7,12 +7,10 @@ export const MODULE_CATALOG = {
     "id": "M-10",
     "title": {
       "fr": "Allergènes et régimes",
-      "ar": "مسببات الحساسية والأنظمة الغذائية",
       "en": "Allergens and dietary tags"
     },
     "summary": {
       "fr": "Sur chaque article, des étiquettes avec icône : végétarien, vegan, sans gluten, sans lactose, épicé, et les 14 allergènes à déclarer. Avec la mention « Étiquettes fournies par le café : demandez au personnel en cas d’allergie ».",
-      "ar": "على كل صنف علامات بأيقونة: نباتي، نباتي صرف، خالٍ من الغلوتين، خالٍ من اللاكتوز، حار، ومسببات الحساسية الأربع عشرة. مع عبارة «العلامات يقدّمها المقهى: اسأل العاملين في حالة الحساسية».",
       "en": "On each item, labels with an icon: vegetarian, vegan, gluten-free, lactose-free, spicy, and the 14 allergens to declare. With the note “Tags are provided by the café: ask staff about allergies”."
     },
     "version": "0.1.0",
@@ -29,11 +27,11 @@ export const MODULE_CATALOG = {
       "tags": {
         "x-labels": {
           "fr": "Régimes et allergènes",
-          "ar": "الأنظمة الغذائية ومسببات الحساسية"
+          "en": "Diets and allergens"
         },
         "x-help": {
           "fr": "Cochez ce qui s’applique à cet article. Le café en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
-          "ar": "اختر ما ينطبق على هذا الصنف. المقهى مسؤول عن ذلك؛ ويقرأ الحرفاء أيضًا «اسأل العاملين في حالة الحساسية»."
+          "en": "Tick what applies to this item. The café is responsible for it; customers also read “ask the staff if you have an allergy”."
         },
         "type": "array",
         "uniqueItems": true,
@@ -64,79 +62,79 @@ export const MODULE_CATALOG = {
         "x-enumLabels": {
           "vegetarian": {
             "fr": "Végétarien",
-            "ar": "نباتي"
+            "en": "Vegetarian"
           },
           "vegan": {
             "fr": "Vegan",
-            "ar": "نباتي صرف"
+            "en": "Vegan"
           },
           "gluten_free": {
             "fr": "Sans gluten",
-            "ar": "خالٍ من الغلوتين"
+            "en": "Gluten-free"
           },
           "lactose_free": {
             "fr": "Sans lactose",
-            "ar": "خالٍ من اللاكتوز"
+            "en": "Lactose-free"
           },
           "spicy": {
             "fr": "Épicé",
-            "ar": "حار"
+            "en": "Spicy"
           },
           "gluten": {
             "fr": "Contient du gluten",
-            "ar": "يحتوي على الغلوتين"
+            "en": "Contains gluten"
           },
           "crustaceans": {
             "fr": "Contient des crustacés",
-            "ar": "يحتوي على القشريات"
+            "en": "Contains crustaceans"
           },
           "eggs": {
             "fr": "Contient des œufs",
-            "ar": "يحتوي على البيض"
+            "en": "Contains eggs"
           },
           "fish": {
             "fr": "Contient du poisson",
-            "ar": "يحتوي على السمك"
+            "en": "Contains fish"
           },
           "peanuts": {
             "fr": "Contient des arachides",
-            "ar": "يحتوي على الفول السوداني"
+            "en": "Contains peanuts"
           },
           "soy": {
             "fr": "Contient du soja",
-            "ar": "يحتوي على الصويا"
+            "en": "Contains soy"
           },
           "milk": {
             "fr": "Contient du lait",
-            "ar": "يحتوي على الحليب"
+            "en": "Contains milk"
           },
           "nuts": {
             "fr": "Contient des fruits à coque",
-            "ar": "يحتوي على المكسرات"
+            "en": "Contains tree nuts"
           },
           "celery": {
             "fr": "Contient du céleri",
-            "ar": "يحتوي على الكرفس"
+            "en": "Contains celery"
           },
           "mustard": {
             "fr": "Contient de la moutarde",
-            "ar": "يحتوي على الخردل"
+            "en": "Contains mustard"
           },
           "sesame": {
             "fr": "Contient du sésame",
-            "ar": "يحتوي على السمسم"
+            "en": "Contains sesame"
           },
           "sulphites": {
             "fr": "Contient des sulfites",
-            "ar": "يحتوي على الكبريتيت"
+            "en": "Contains sulphites"
           },
           "lupin": {
             "fr": "Contient du lupin",
-            "ar": "يحتوي على الترمس"
+            "en": "Contains lupin"
           },
           "molluscs": {
             "fr": "Contient des mollusques",
-            "ar": "يحتوي على الرخويات"
+            "en": "Contains molluscs"
           }
         }
       }
@@ -146,12 +144,10 @@ export const MODULE_CATALOG = {
     "id": "M-14",
     "title": {
       "fr": "Avis Google",
-      "ar": "تقييم Google",
       "en": "Google review"
     },
     "summary": {
       "fr": "La même invitation à laisser un avis Google pour chaque client, une fois la commande servie, et un lien toujours présent en bas du menu.",
-      "ar": "نفس الدعوة لترك تقييم على Google لكل حريف بعد تقديم الطلب، ورابط دائم أسفل القائمة.",
       "en": "The same Google review invitation for every customer once the order is served, and a link always there at the bottom of the menu."
     },
     "version": "0.1.0",
@@ -169,11 +165,11 @@ export const MODULE_CATALOG = {
       "reviewUrl": {
         "x-labels": {
           "fr": "Lien des avis Google",
-          "ar": "رابط تقييمات Google"
+          "en": "Google reviews link"
         },
         "x-help": {
           "fr": "Sur la fiche Google du café : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
-          "ar": "من صفحة المقهى على Google: «طلب مراجعات» ثم انسخ الرابط (https://g.page/r/…/review)."
+          "en": "On the café's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
         },
         "type": "string",
         "maxLength": 300,
@@ -187,12 +183,10 @@ export const MODULE_CATALOG = {
     "id": "M-15",
     "title": {
       "fr": "Carte de fidélité",
-      "ar": "بطاقة الوفاء",
       "en": "Loyalty card"
     },
     "summary": {
       "fr": "Le client rejoint la fidélité en commandant : un tampon par commande confirmée par le personnel, une récompense au bout du compte.",
-      "ar": "ينضم الحريف إلى برنامج الوفاء عند الطلب: طابع عن كل طلب يؤكده العاملون، ومكافأة عند اكتمال البطاقة.",
       "en": "Customers join when they order: one stamp per order staff confirm, and a reward when the card is full."
     },
     "version": "0.2.0",
@@ -208,11 +202,11 @@ export const MODULE_CATALOG = {
       "stampsNeeded": {
         "x-labels": {
           "fr": "Tampons pour une récompense",
-          "ar": "عدد الأختام لمكافأة"
+          "en": "Stamps for a reward"
         },
         "x-help": {
           "fr": "Un changement compte pour les nouveaux tampons ; ceux déjà donnés restent.",
-          "ar": "التغيير يخص الأختام الجديدة فقط؛ الأختام السابقة تبقى."
+          "en": "A change applies to new stamps; those already given stay."
         },
         "type": "integer",
         "minimum": 2,
@@ -223,25 +217,20 @@ export const MODULE_CATALOG = {
       "reward": {
         "x-labels": {
           "fr": "Récompense",
-          "ar": "المكافأة"
+          "en": "Reward"
         },
         "x-help": {
           "fr": "Telle que les clients la lisent, par exemple « 1 café offert ».",
-          "ar": "كما يقرؤها الحرفاء، مثلًا «قهوة مجانية»."
+          "en": "As customers read it, for example “1 free coffee”."
         },
         "type": "object",
         "additionalProperties": false,
         "required": [
           "fr"
         ],
-        "description": "The reward, as customers and staff read it. French required; Arabic and English fall back to French.",
+        "description": "The reward, as customers and staff read it. French required; English falls back to French.",
         "properties": {
           "fr": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 60
-          },
-          "ar": {
             "type": "string",
             "minLength": 2,
             "maxLength": 60
@@ -256,11 +245,11 @@ export const MODULE_CATALOG = {
       "minOrderTotal": {
         "x-labels": {
           "fr": "Commande minimum pour un tampon",
-          "ar": "أدنى مبلغ طلب لختم"
+          "en": "Minimum order for a stamp"
         },
         "x-help": {
           "fr": "En DT ; 0 = chaque commande.",
-          "ar": "بالدينار؛ 0 = كل طلب."
+          "en": "In DT; 0 = every order."
         },
         "x-format": "money",
         "type": "integer",
@@ -276,12 +265,10 @@ export const MODULE_CATALOG = {
     "id": "M-04",
     "title": {
       "fr": "Choix du paiement",
-      "ar": "اختيار طريقة الدفع",
       "en": "Payment choice"
     },
     "summary": {
       "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que le café accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
-      "ar": "عند الطلب، يحدّد الحريف كيف سيدفع في المقهى: نقدًا أو بالبطاقة أو بالدفع عبر الهاتف، من بين ما يقبله المقهى. يقرأه العاملون على الطلب. لا دفع عبر الإنترنت.",
       "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the café accepts. Staff read it on the order. No online payment."
     },
     "version": "0.1.0",
@@ -297,11 +284,11 @@ export const MODULE_CATALOG = {
       "methods": {
         "x-labels": {
           "fr": "Moyens de paiement acceptés",
-          "ar": "طرق الدفع المقبولة"
+          "en": "Payment methods accepted"
         },
         "x-help": {
           "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
-          "ar": "ما يقبله المقهى فعلًا، عند الصندوق أو على الطاولة. يختار الحريف من بينها. إذا اخترت طريقة واحدة فقط، لا يُطرح السؤال."
+          "en": "What the café really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
         },
         "type": "array",
         "uniqueItems": true,
@@ -320,26 +307,26 @@ export const MODULE_CATALOG = {
         "x-enumLabels": {
           "cash": {
             "fr": "Espèces",
-            "ar": "نقدًا"
+            "en": "Cash"
           },
           "card": {
             "fr": "Carte bancaire",
-            "ar": "بطاقة بنكية"
+            "en": "Bank card"
           },
           "mobile": {
             "fr": "Paiement mobile",
-            "ar": "الدفع عبر الهاتف"
+            "en": "Mobile payment"
           }
         }
       },
       "required": {
         "x-labels": {
           "fr": "Choix obligatoire",
-          "ar": "الاختيار إجباري"
+          "en": "Choice required"
         },
         "x-help": {
           "fr": "Coché : le client doit choisir avant d’envoyer. Sinon, il peut ne rien choisir.",
-          "ar": "إذا كان مفعّلًا: على الحريف أن يختار قبل الإرسال. وإلا يمكنه ألّا يختار."
+          "en": "Ticked: the customer must choose before sending. Otherwise they may choose nothing."
         },
         "type": "boolean",
         "default": false
@@ -351,12 +338,10 @@ export const MODULE_CATALOG = {
     "id": "M-08",
     "title": {
       "fr": "Photos des articles",
-      "ar": "صور الأصناف",
       "en": "Item photos"
     },
     "summary": {
       "fr": "Une petite photo à côté des articles choisis, et une plus grande dans leur fiche. Chargées seulement à l’approche de l’écran, jamais en mode économie de données sans le demander.",
-      "ar": "صورة صغيرة بجانب الأصناف المختارة، وأكبر في بطاقتها. لا تُحمَّل إلا عند الاقتراب منها، ولا تُحمَّل أبدًا في وضع توفير البيانات دون طلب.",
       "en": "A small photo beside chosen items, and a larger one in their sheet. Loaded only as they come near the screen, never in data-saving mode unless asked."
     },
     "version": "0.1.0",
@@ -373,11 +358,11 @@ export const MODULE_CATALOG = {
       "photo": {
         "x-labels": {
           "fr": "Photo",
-          "ar": "الصورة"
+          "en": "Photo"
         },
         "x-help": {
           "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
-          "ar": "إحدى صور المقهى المنشورة على الموقع. فقط بموافقة المقهى الكتابية، ودون أشخاص يمكن التعرّف عليهم."
+          "en": "One of the café's photos published on the site. Only with the café's written OK, and with no recognisable person."
         },
         "x-source": "photos",
         "type": "string",
@@ -389,12 +374,10 @@ export const MODULE_CATALOG = {
     "id": "M-03",
     "title": {
       "fr": "Commande par WhatsApp",
-      "ar": "الطلب عبر واتساب",
       "en": "Order through WhatsApp"
     },
     "summary": {
       "fr": "Le client envoie sa commande au WhatsApp de l'établissement : le message est déjà écrit, il appuie sur Envoyer.",
-      "ar": "يرسل الحريف طلبه إلى واتساب المحل: الرسالة جاهزة، يضغط فقط على إرسال.",
       "en": "The customer sends the order to the café's WhatsApp: the message is written for them, they tap Send."
     },
     "version": "0.1.0",
@@ -410,11 +393,11 @@ export const MODULE_CATALOG = {
       "number": {
         "x-labels": {
           "fr": "Numéro WhatsApp du café",
-          "ar": "رقم واتساب المقهى"
+          "en": "Café's WhatsApp number"
         },
         "x-help": {
           "fr": "Un numéro professionnel que le café accepte de publier, au format +216 suivi de 8 chiffres.",
-          "ar": "رقم مهني يقبل المقهى نشره، بصيغة ‎+216‎ متبوعة بـ 8 أرقام."
+          "en": "A business number the café agrees to publish, as +216 followed by 8 digits."
         },
         "type": "string",
         "pattern": "^\\+[1-9][0-9]{6,14}$",
@@ -423,30 +406,25 @@ export const MODULE_CATALOG = {
       "messageLanguage": {
         "x-labels": {
           "fr": "Langue du message reçu",
-          "ar": "لغة الرسالة المستلمة"
+          "en": "Language of the message received"
         },
         "x-enumLabels": {
           "default": {
             "fr": "Langue principale du café",
-            "ar": "اللغة الرئيسية للمقهى"
+            "en": "The café's main language"
           },
           "fr": {
             "fr": "Français",
-            "ar": "الفرنسية"
-          },
-          "ar": {
-            "fr": "Arabe",
-            "ar": "العربية"
+            "en": "French"
           },
           "en": {
             "fr": "Anglais",
-            "ar": "الإنجليزية"
+            "en": "English"
           }
         },
         "enum": [
           "default",
           "fr",
-          "ar",
           "en"
         ],
         "default": "default",

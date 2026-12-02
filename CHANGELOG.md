@@ -90,6 +90,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/seed/seed.js --replace` keeps a café's release history, and records a move to another release ("mise en place automatique"), so the demo café on preview can be rolled back after a deploy (#24).
 - The café configuration's `info.googleReviewUrl` (never used) is replaced by the module's own setting, `modules.google_review.settings.reviewUrl`, so the link lives with the module that needs it (#26).
 - "Ma commande" follows an order whose WhatsApp message was marked "Pas reçue": staff can still mark it received later (#26).
+- **French and English only** (D-071, [ADR-0015](docs/adr/0015-languages-french-english.md)): the customer menu, the home and boot pages, the QR cards and every module speak French and English; the **staff app is now French and English** (it was French and Arabic; a phone in English starts in English, the choice stays on the device). `Lang` is `'fr' | 'en'`, café configurations and module manifests accept only `fr` and `en`, and CI checks French and English keys. Older values are harmless: a phone or café file that still says `ar` falls back to French (or the phone's next language) and no screen offers Arabic (`cafeLanguages`, used by the boot answer and the menu and info editors), an `ar` text is dropped when the menu is built, Arabic visits counted before show under "other", and the menu import ignores `*_ar` columns with one warning. The visits export loses its `ar` column. The demo café is French and English.
+
+### Removed
+
+- Arabic (D-071): its interface texts (`ar.json` files in the core and modules), the right-to-left layout code and styles (`dir`, direction marks, Arabic line heights), the Cairo font (`@fontsource/cairo` and its licence file), the Arabic line on the QR cards, and the Arabic design wireframe and screenshot.
 
 ### Fixed
 

@@ -10,7 +10,7 @@ The **customer-side core** of each release: what every café gets on the custome
 - **My list:** add, quantities, note, saved on the phone per café (`dm:<café>:…`), versioned, re-checked against the current menu.
 - **Checkout pipeline:** collects fields from modules, shows the privacy notice and choices, submits through the channel of the chosen order type, falls back to show-to-waiter.
 - **Pricing:** integer millimes only, shared with the server so totals always match.
-- **Language engine:** FR/AR/EN, right-to-left for Arabic, French fallback.
+- **Language engine:** FR/EN, French fallback ([ADR-0015](../docs/adr/0015-languages-french-english.md)).
 - **Core API** (`@digimenu/core-api`): the only thing modules may import.
 - **Module registry:** loads exactly the modules enabled for the café.
 - [`schemas/`](schemas/README.md): JSON Schema contracts. [`i18n/`](i18n/README.md): core interface texts.

@@ -20,6 +20,7 @@ Short records of the important technical decisions in DigiMenu TN: the context, 
 | [0012](0012-optional-button-colour.md) | Buttons use the café's colour darkened automatically, or an optional separate button colour | Accepted | D-049 |
 | [0013](0013-loyalty-at-launch-phone-number-and-wallet-card.md) | Loyalty ships at launch: customers are their phone number, and carry a card in Apple Wallet or Google Wallet | Accepted · stamps or points, Apple Wallet funding open | D-064 |
 | [0014](0014-cafe-themes.md) | A café's menu can wear the café's own theme: page and text colours, rules, a curated display font, a cover photo, all contrast-checked | Accepted | D-070 |
+| [0015](0015-languages-french-english.md) | DigiMenu speaks French and English only: Arabic, right-to-left layout and the Arabic CI rule removed | Accepted | D-071 |
 
 **Source decisions** are IDs in the project's internal decision log, kept by the project lead. Each ADR restates what matters, so you do not need the log to understand it. Requirement IDs such as `MOD-14` or `US-36` refer to the [product requirements](../product/README.md).
 

@@ -147,7 +147,6 @@ export function openItemSheet(item, ctx) {
     closeLabel: t('sheet.close'),
     grabberLabels: [t('sheet.expand'), t('sheet.collapse')],
     lang: ctx.lang,
-    dir: ctx.dir,
   });
 
   /** @param {number} next */

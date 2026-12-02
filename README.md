@@ -1,6 +1,6 @@
 # DigiMenu TN
 
-**Open-source QR menus and table ordering for small cafés and restaurants in Tunisia — in French, Arabic and English, light enough for 3G, and $0 per month to run.**
+**Open-source QR menus and table ordering for small cafés and restaurants in Tunisia — in French and English, light enough for 3G, and $0 per month to run.**
 
 A project of **Why Not Solutions (WNS)** · Licence: [MIT](LICENSE) · Status: **foundation — MVP in progress**
 
@@ -13,7 +13,7 @@ Customers scan the QR card on their table and the café's menu opens on their ow
 | For customers | For café staff and owners | For maintainers |
 |---|---|---|
 | Menu opens from the table QR in about 3 s on 3G | Orders arrive on the counter tablet or a waiter's phone, with a loud alert | Set up a new café from a template in under 2 hours, without code |
-| French, Arabic (right-to-left) and English | Edit prices and availability from a phone, live within a minute | Switch features per café; switch a failing one off in minutes |
+| French and English | Edit prices and availability from a phone, live within a minute | Switch features per café; switch a failing one off in minutes |
 | Prices to the millime (4,500 DT) | Sales dashboard: orders through DigiMenu, best sellers, busy hours | Roll a café back to its previous version in under 15 minutes |
 | No app to install; works on entry-level phones | Orders through the café's WhatsApp, free, or on the staff screen | Print QR table cards from the café's table list |
 | A loyalty card in the phone's wallet, with stamps for every order | Set the reward; stamp and redeem with a scan | Turn loyalty on per café, with its own rule |

@@ -13,7 +13,7 @@ import register, { reviewUrl } from '../client.js';
 
 /** @type {Record<string, Record<string, string>>} */
 const texts = Object.fromEntries(
-  ['fr', 'ar', 'en'].map((lang) => [
+  ['fr', 'en'].map((lang) => [
     lang,
     JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8')),
   ]),
@@ -68,7 +68,7 @@ function setup(settings) {
         status,
         number: 'A12',
         orderKey: 'order-key-0000000001',
-        cafe: { fr: 'Café Démo Jasmin', ar: 'مقهى ياسمين' },
+        cafe: { fr: 'Café Démo Jasmin', en: 'Jasmin Demo Café' },
         lang,
       }),
     );
@@ -108,7 +108,6 @@ test('the footer link is always there, in the customer language', () => {
   const [link] = got['footer.link'];
   assert.deepEqual(link({ lang: 'fr' }), { label: 'Laisser un avis Google', href: URL_OK });
   assert.equal(link({ lang: 'en' }).label, 'Review us on Google');
-  assert.equal(link({ lang: 'ar' }).label, 'اترك تقييمًا على Google');
 });
 
 test('once served, everyone gets the same invitation; it is counted once per order', () => {
@@ -130,7 +129,7 @@ test('once served, everyone gets the same invitation; it is counted once per ord
   assert.equal(served[2].href, URL_OK);
   assert.equal(served[2].look, 'prominent');
 
-  blocks('served', 'ar');
+  blocks('served', 'en');
   assert.deepEqual(
     calls,
     [{ route: 'count', body: { event: 'shown', key: 'order-key-0000000001' } }],
@@ -159,13 +158,12 @@ test('the invitation depends on nothing but Served: no amount, rating or reward 
   assert.equal(JSON.stringify(rich), JSON.stringify(plain));
 });
 
-test('texts have the same keys in French, Arabic and English', () => {
+test('texts have the same keys in French and English', () => {
   const keys = (/** @type {string} */ l) => Object.keys(texts[l]).sort();
-  assert.deepEqual(keys('ar'), keys('fr'));
   assert.deepEqual(keys('en'), keys('fr'));
   const staff = (/** @type {string} */ l) =>
     Object.keys(
       JSON.parse(readFileSync(new URL(`../i18n/staff.${l}.json`, import.meta.url), 'utf8')),
     ).sort();
-  assert.deepEqual(staff('ar'), staff('fr'));
+  assert.deepEqual(staff('en'), staff('fr'));
 });

@@ -9,7 +9,7 @@
  * says plainly what it does not watch yet (the site from outside, the free plan's quotas).
  */
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const OVERVIEW_TEXT = {
   fr: {
     tab: 'Vue d’ensemble',
@@ -46,46 +46,47 @@ export const OVERVIEW_TEXT = {
       '{n} export(s) de données clients ces 7 derniers jours ({r} fiche(s)), le dernier le {t}. Vérifiez dans le journal qu’ils étaient prévus.',
     error: 'Une erreur est survenue. Réessayez.',
   },
-  ar: {
-    tab: 'نظرة عامة',
-    updated: 'حُدّث على الساعة {t}.',
-    refresh: 'تحديث',
-    nothing: 'لا شيء يُذكر.',
+  en: {
+    tab: 'Overview',
+    updated: 'Updated at {t}.',
+    refresh: 'Refresh',
+    nothing: 'Nothing to report.',
     notWatched:
-      'غير مراقَب هنا بعد: الموقع من الخارج وحصص خطة Cloudflare المجانية (اختيار في الانتظار، السؤال Q33).',
-    platform: 'كل المنصة',
-    live: 'على الخط',
-    onboarding: 'قيد الإعداد',
-    demo: 'تجريبي',
-    paused: 'متوقف',
-    release: 'النسخة {v}',
-    openNow: 'مفتوح الآن',
-    closedNow: 'مغلق الآن',
-    modules: '{n} وحدات: {list}',
-    lastMenu: 'آخر تعديل للقائمة: {d}',
-    lastVisit: 'آخر زيارة: {d} حوالي الساعة {h}',
-    lastVisitNever: 'آخر زيارة: أبدًا',
-    lastOrder: 'آخر طلب: {d}',
-    test: '(تجربة)',
-    never: 'أبدًا',
-    open: 'فتح هذا المقهى',
+      "Not watched here yet: the site seen from outside and the Cloudflare free plan's quotas (choice pending, question Q33).",
+    platform: 'The whole platform',
+    live: 'Live',
+    onboarding: 'Setting up',
+    demo: 'Demo',
+    paused: 'Paused',
+    release: 'Version {v}',
+    openNow: 'Open now',
+    closedNow: 'Closed now',
+    modules: '{n} modules: {list}',
+    lastMenu: 'Last menu change: {d}',
+    lastVisit: 'Last visit: {d} around {h}:00',
+    lastVisitNever: 'Last visit: never',
+    lastOrder: 'Last order: {d}',
+    test: '(test)',
+    never: 'never',
+    open: 'Open this café',
     orders_waiting:
-      '{n} طلب ينتظر منذ أكثر من 10 دقائق على شاشة العاملين (الأقدم على الساعة {t}). اتصل بالمقهى.',
+      '{n} order(s) have been waiting more than 10 minutes on the staff screen (the oldest since {t}). Call the café.',
     no_staff_device:
-      'المقهى مفتوح لكن لا جهاز للعاملين متصل منذ {t}. الطلبات المرسلة لا ترنّ في أي مكان: اتصل بالمقهى.',
-    no_staff_device_never: 'المقهى مفتوح لكن لم يتصل أي جهاز للعاملين بعد. اتصل بالمقهى.',
+      'The café is open, but no staff device has been connected since {t}. Orders sent ring nowhere: call the café.',
+    no_staff_device_never:
+      'The café is open, but no staff device has connected yet. Call the café.',
     failed_sign_ins:
-      'كلمات سر خاطئة متكررة: {names}. {k} حساب مقفل لبضع دقائق. إن لم يكونوا هم، أعد ضبط الحساب (الفريق).',
+      'Repeated wrong passwords: {names}. {k} account(s) locked for a few minutes. If it was not them, reset the account (Team).',
     customer_exports:
-      '{n} تصدير لبيانات الحرفاء في آخر 7 أيام ({r} ملف)، آخرها في {t}. تحقق في السجل أنها كانت مبرمجة.',
-    error: 'حدث خطأ. أعد المحاولة.',
+      '{n} export(s) of customer data in the last 7 days ({r} record(s)), the last on {t}. Check in the log that they were planned.',
+    error: 'Something went wrong. Try again.',
   },
 };
 
 /**
  * @typedef {object} OverviewDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {(slug: string) => void} openCafe
  * @property {() => void} signedOut
@@ -105,18 +106,13 @@ export function overviewView(body, d) {
     );
   const pick = (/** @type {any} */ text) =>
     text && typeof text === 'object' ? text[lang] || text.fr || Object.values(text)[0] || '' : '';
-  /** Dates, times, versions and names kept in their own direction in an Arabic line. */
-  const ltr = (/** @type {string} */ s) => `⁦${s}⁩`;
-  const free = (/** @type {string} */ s) => `⁨${s}⁩`;
   const fmt = (/** @type {Date} */ x, /** @type {Intl.DateTimeFormatOptions} */ o) =>
-    ltr(
-      x.toLocaleString('fr-TN', {
-        timeZone: 'Africa/Tunis',
-        hourCycle: 'h23',
-        numberingSystem: 'latn',
-        ...o,
-      }),
-    );
+    x.toLocaleString('fr-TN', {
+      timeZone: 'Africa/Tunis',
+      hourCycle: 'h23',
+      numberingSystem: 'latn',
+      ...o,
+    });
   const clock = (/** @type {string} */ iso) =>
     fmt(new Date(iso), { hour: '2-digit', minute: '2-digit' });
   const when = (/** @type {string} */ iso) =>
@@ -124,7 +120,7 @@ export function overviewView(body, d) {
   const dayOnly = (/** @type {string} */ day) =>
     fmt(new Date(`${day}T12:00:00Z`), { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
-  const comma = lang === 'ar' ? '، ' : ', ';
+  const comma = ', ';
   const content = h('div', { class: 'a-stack' });
   let timer = 0;
 
@@ -134,7 +130,7 @@ export function overviewView(body, d) {
     if (a.code === 'no_staff_device')
       return a.lastSeen ? t(a.code, { t: when(a.lastSeen) }) : t('no_staff_device_never');
     if (a.code === 'failed_sign_ins')
-      return t(a.code, { names: a.people.map(free).join(comma), k: a.locked });
+      return t(a.code, { names: a.people.join(comma), k: a.locked });
     if (a.code === 'customer_exports')
       return t(a.code, { n: a.count, r: a.records, t: when(a.last) });
     return a.code;
@@ -162,7 +158,7 @@ export function overviewView(body, d) {
         }),
         t('lastMenu', { d: c.lastMenuChange ? when(c.lastMenuChange) : t('never') }),
         c.lastVisit
-          ? t('lastVisit', { d: dayOnly(c.lastVisit.day), h: ltr(String(c.lastVisit.hour)) })
+          ? t('lastVisit', { d: dayOnly(c.lastVisit.day), h: String(c.lastVisit.hour) })
           : t('lastVisitNever'),
         t('lastOrder', {
           d: c.lastOrder
@@ -180,7 +176,7 @@ export function overviewView(body, d) {
         h('h2', { class: 'a-title' }, pick(c.name) || c.slug),
         h('span', { class: `a-badge${c.status === 'live' ? ' a-badge--on' : ''}` }, status),
       ),
-      h('p', { class: 'a-muted' }, t('release', { v: ltr(c.release) })),
+      h('p', { class: 'a-muted' }, t('release', { v: c.release })),
       c.alerts.length ? alertList(c.alerts) : null,
       h('ul', { class: 'a-stack a-facts' }, ...facts.map((f) => h('li', null, f))),
       h(

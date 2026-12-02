@@ -8,7 +8,7 @@
 /**
  * @typedef {object} StaffApi
  * @property {string} key
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(key: string, vars?: Record<string, string | number>) => string} t
  *   the module's staff texts (i18n/staff.<lang>.json), French fallback
  * @property {(tag: string, attrs?: Record<string, any> | null,
@@ -43,7 +43,7 @@
  * @property {(api: StaffApi, counts: Record<string, number>) => DashboardCard | null} [dashboard]
  *   the module's card on "Visites", from its own counters for the period (`api.count` on the
  *   server, counts only)
- * @property {{ fr: Record<string, string>, ar: Record<string, string> }} texts
+ * @property {{ fr: Record<string, string>, en: Record<string, string> }} texts
  */
 
 /**

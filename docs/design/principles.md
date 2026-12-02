@@ -40,7 +40,7 @@ Citations name the file and heading in Apple's Human Interface Guidelines as cop
 1. **iPhone first, never iPhone only.** Every component in [components](components.md) states what an Android user and the counter tablet see. `design-principles.md › Flexibility`: "Approach every platform with intention."
 2. **Text follows the reader.** iPhone Text Size (Dynamic Type) drives all type through `rem`; layouts stack at large sizes; zoom is never blocked. `accessibility.md › Vision`: "Support larger text sizes." `layout.md › Adaptability`: "Be prepared for text-size changes."
 3. **Every system setting has an answer.** Light and dark from the system, with no switch of our own (`dark-mode.md › Best practices`: "Avoid offering an app-specific appearance setting."); increased contrast, reduced motion and reduced transparency each change the tokens ([foundations §11](foundations.md#11-accessibility-baseline)).
-4. **French, Arabic and English are equal.** Arabic is fully right-to-left, prices and numbers stay readable in every direction. `layout.md › Adaptability` lists "left-to-right/right-to-left layout direction" among the things a layout must handle; rules in [foundations §9](foundations.md#9-right-to-left).
+4. **French and English are equal.** Every screen exists in both; a café's missing English text falls back to French, never to a blank ([ADR-0015](../adr/0015-languages-french-english.md): no Arabic since 2 Dec 2026).
 
 ## Simplicity — be clear and direct
 
@@ -51,10 +51,10 @@ Citations name the file and heading in Apple's Human Interface Guidelines as cop
 
 ## Craft — care about every detail
 
-1. **Numbers are typeset.** Tabular digits, prices aligned on the end edge, always three millime digits, a no-break space before `DT`, prices isolated so Arabic never reorders them. `right-to-left.md › Numbers and characters`: "Don’t reverse the order of numerals in a specific number."
+1. **Numbers are typeset.** Tabular digits, prices aligned on the end edge, always three millime digits, a no-break space before `DT`, prices isolated so a café-typed name never reorders them.
 2. **Every control is finished.** A press state, a visible focus ring and a 44 × 44 px target for everything you can tap. `buttons.md › Best practices`: "Always include a press state for a custom button." `accessibility.md › Mobility`: "Offer sufficiently sized controls."
 3. **Concentric corners on a 4 px grid.** Inner radius = outer radius − inset. `toolbars.md › Best practices` asks custom components to keep corners concentric with their container.
-4. **Test where cafés are.** A sunny terrace, a dim evening, a 2 GB Android phone, an iPhone at the largest Text Size, Arabic. `color.md › Best practices`: "Test your app’s color scheme under a variety of lighting conditions." `design-principles.md › Craft`: "Test your product in real-world settings".
+4. **Test where cafés are.** A sunny terrace, a dim evening, a 2 GB Android phone, an iPhone at the largest Text Size, French and English. `color.md › Best practices`: "Test your app’s color scheme under a variety of lighting conditions." `design-principles.md › Craft`: "Test your product in real-world settings".
 
 ## Delight — make it human
 
@@ -67,7 +67,7 @@ Citations name the file and heading in Apple's Human Interface Guidelines as cop
 
 | Apple says | We do | Why |
 |---|---|---|
-| Minimum text 11 pt (`typography.md › Ensuring legibility`) | Minimum 13 px, 14 px in Arabic | Arabic legibility, sunlight, one `rem` scale ([foundations §4.3](foundations.md#43-type-scale)) |
+| Minimum text 11 pt (`typography.md › Ensuring legibility`) | Minimum 13 px | Sunlight, one `rem` scale ([foundations §4.3](foundations.md#43-type-scale)) |
 | Bold or 18 pt text may use 3:1 (`accessibility.md › Vision`) | 4.5:1 for all text | WCAG 2.1 AA as written in NFR-07 |
 | Filled symbols in tab bars (`tab-bars.md › Best practices`) | Outline icons; the selected tab gets a capsule, a heavier stroke and a semibold label | No Apple symbols; the open set we use has no filled variants ([foundations §8.1](foundations.md#81-the-set-lucide)) |
 | Liquid Glass on bars and sheets | Glass on two bars only; sheets are solid | Budget and legibility on phones that are not iPhones ([foundations §3.2](foundations.md#32-glass-on-the-floating-bars)) |

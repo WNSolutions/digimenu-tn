@@ -72,7 +72,7 @@ body:
   - type: textarea
     id: texts
     attributes:
-      label: Texts in French, Arabic and English
+      label: Texts in French and English
       description: The main labels customers or staff will see. Drafts are fine.
 
   - type: textarea
@@ -133,7 +133,7 @@ body:
           required: true
         - label: It talks to the core only through extension points, never to another module.
           required: true
-        - label: It will ship with FR/AR/EN texts, tests, a one-page GUIDE.md and a CHANGELOG.md.
+        - label: It will ship with FR/EN texts, tests, a one-page GUIDE.md and a CHANGELOG.md.
           required: true
         - label: This proposal contains no personal data and no private café content.
           required: true

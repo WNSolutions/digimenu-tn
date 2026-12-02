@@ -81,7 +81,7 @@ In the requirements, "v1.1" is the name of a **scope** (features built after go-
 
 These protect the 4 December go-live. They are checked for each café in the private deploy repository.
 
-1. **No real customer data** before the privacy checks pass: role tests, details and consent at checkout, customer records with access log, export and deletion, privacy notice approved in FR/AR/EN, encrypted backup with a tested restore, and the legal check. Until then, the café goes live with the menu and show-to-waiter only.
+1. **No real customer data** before the privacy checks pass: role tests, details and consent at checkout, customer records with access log, export and deletion, privacy notice approved in FR/EN, encrypted backup with a tested restore, and the legal check. Until then, the café goes live with the menu and show-to-waiter only.
 2. **Ordering is switched on at a café only after the staff screen has been checked on that café's own devices.**
 3. **No after-go-live code in the go-live release.** WhatsApp Business is built on its own branch after 20 Nov. From 20 Nov to 4 Dec, only patch releases. **Loyalty is in the go-live release** (D-064, [ADR-0013](../adr/0013-loyalty-at-launch-phone-number-and-wallet-card.md)); its wallet passes can be switched on during the waves, as they depend on Apple's and Google's approval, not on new code.
 4. **If S3 runs late, the manager sales dashboard moves first** (patch during wave 2, or later). It does not affect customers.

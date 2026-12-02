@@ -24,12 +24,11 @@
  */
 
 import fr from '../i18n/photos/fr.json' with { type: 'json' };
-import ar from '../i18n/photos/ar.json' with { type: 'json' };
 import en from '../i18n/photos/en.json' with { type: 'json' };
 
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]{1,400}$/;
 const PHOTO = /^[a-z0-9][a-z0-9-]{0,60}$/;
-const TEXTS = { fr, ar, en };
+const TEXTS = { fr, en };
 const SHOWN = 'dm:photos';
 const SVG = 'http://www.w3.org/2000/svg';
 const IN_LIST = 6;

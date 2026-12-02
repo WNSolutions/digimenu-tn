@@ -49,7 +49,7 @@ export function splitDim(dim) {
   const [t = '-', l = '-'] = dim.split('|');
   return {
     table: t.startsWith('t') ? t.slice(1) : null,
-    lang: ['fr', 'ar', 'en'].includes(l) ? l : 'other',
+    lang: ['fr', 'en'].includes(l) ? l : 'other',
   };
 }
 
@@ -58,12 +58,12 @@ export function splitDim(dim) {
  * @param {{ day: string, hour: number, dim: string, value: number }[]} rows
  */
 export function summarise(rows) {
-  /** @type {Map<string, { day: string, visits: number, withTable: number, noTable: number, fr: number, ar: number, en: number, other: number }>} */
+  /** @type {Map<string, { day: string, visits: number, withTable: number, noTable: number, fr: number, en: number, other: number }>} */
   const days = new Map();
   /** @type {Map<string, number>} */
   const tables = new Map();
   const hours = Array.from({ length: 24 }, () => 0);
-  const totals = { visits: 0, withTable: 0, noTable: 0, fr: 0, ar: 0, en: 0, other: 0 };
+  const totals = { visits: 0, withTable: 0, noTable: 0, fr: 0, en: 0, other: 0 };
   for (const r of rows) {
     const n = Number(r.value);
     const { table, lang } = splitDim(String(r.dim));
@@ -73,14 +73,13 @@ export function summarise(rows) {
       withTable: 0,
       noTable: 0,
       fr: 0,
-      ar: 0,
       en: 0,
       other: 0,
     };
     for (const t of [d, totals]) {
       t.visits += n;
       t[table ? 'withTable' : 'noTable'] += n;
-      t[/** @type {'fr' | 'ar' | 'en' | 'other'} */ (lang)] += n;
+      t[/** @type {'fr' | 'en' | 'other'} */ (lang)] += n;
     }
     days.set(r.day, d);
     if (table) tables.set(table, (tables.get(table) ?? 0) + n);

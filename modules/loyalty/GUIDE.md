@@ -9,7 +9,7 @@
 | Setting | What it does | Default |
 |---|---|---|
 | `stampsNeeded` | Stamps for one reward, 2 to 50 | `10` |
-| `reward` | The reward as customers and staff read it, `{ "fr": …, "ar": …, "en": … }` (French required) | "Une récompense" |
+| `reward` | The reward as customers and staff read it, `{ "fr": …, "en": … }` (French required) | "Une récompense" |
 | `minOrderTotal` | Smallest order total, in millimes, that earns a stamp (`0` = every order). Counter stamps are the staff's choice. | `0` |
 
 ```json
@@ -18,7 +18,7 @@
     "enabled": true,
     "settings": {
       "stampsNeeded": 10,
-      "reward": { "fr": "Un café offert", "ar": "قهوة مجانية", "en": "A free coffee" }
+      "reward": { "fr": "Un café offert", "en": "A free coffee" }
     }
   }
 }
@@ -59,4 +59,4 @@ See stamps, the reward, the QR code and the card number; open the card on a new 
 
 ## Files
 
-`client.js` (customer page: top-bar button, card page, checkout, after-order block) · `server.js` (order hooks, customer and staff calls) · `staff.js` (Fidélité tab) · `i18n/` (customer texts FR/AR/EN; staff texts FR/AR) · migration `platform/migrations/0004_loyalty.sql`.
+`client.js` (customer page: top-bar button, card page, checkout, after-order block) · `server.js` (order hooks, customer and staff calls) · `staff.js` (Fidélité tab) · `i18n/` (customer texts FR/EN; staff texts FR/EN) · migration `platform/migrations/0004_loyalty.sql`.

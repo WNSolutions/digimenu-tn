@@ -46,7 +46,7 @@ function order(o) {
   const lines = o.lines.map(([item, qty, price]) => ({
     itemId: item,
     variantId: `${item}-v`,
-    name: { fr: `Article ${item}`, ar: `صنف ${item}` },
+    name: { fr: `Article ${item}`, en: `Item ${item}` },
     qty,
     unitPrice: price,
     total: qty * price,

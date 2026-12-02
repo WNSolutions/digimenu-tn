@@ -64,16 +64,16 @@ export function render(target) {
   ];
   for (const k of keys) {
     lines.push(`import * as ${k} from '${target.from}/${k}/${target.file}';`);
-    // The staff app is in French and Arabic; its texts stay out of the customer page.
+    // The staff app is in French and English; its texts stay out of the customer page.
     if (staff) {
-      for (const lang of ['fr', 'ar'])
+      for (const lang of ['fr', 'en'])
         lines.push(
           `import ${k}_${lang} from '${target.from}/${k}/i18n/staff.${lang}.json' with { type: 'json' };`,
         );
     }
   }
   const entries = keys.map((k) => {
-    if (staff) return `${k}: { ...${k}, texts: { fr: ${k}_fr, ar: ${k}_ar } }`;
+    if (staff) return `${k}: { ...${k}, texts: { fr: ${k}_fr, en: ${k}_en } }`;
     // The server needs two facts from the manifest: settings the module cannot work without,
     // and the analytics events it may count (counts only).
     const { needs, events } = manifestFacts(k);

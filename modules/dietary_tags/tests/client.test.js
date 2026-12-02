@@ -12,7 +12,7 @@ import register, { tagsOf, DIETS, ALLERGENS } from '../client.js';
 
 /** @type {Record<string, Record<string, string>>} */
 const texts = Object.fromEntries(
-  ['fr', 'ar', 'en'].map((lang) => [
+  ['fr', 'en'].map((lang) => [
     lang,
     JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8')),
   ]),
@@ -58,8 +58,8 @@ test('one label per diet with its icon, one label for all the allergens it conta
     for (const d of b.icon.paths) assert.match(d, /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/);
   }
   assert.deepEqual(
-    badges({ tags: ['gluten', 'nuts'] }, 'ar').map((/** @type {any} */ b) => b.text),
-    ['يحتوي على: الغلوتين، المكسرات'],
+    badges({ tags: ['gluten', 'nuts'] }, 'en').map((/** @type {any} */ b) => b.text),
+    ['Contains: gluten, tree nuts'],
   );
   assert.deepEqual(
     badges({ tags: ['vegan'] }, 'en').map((/** @type {any} */ b) => b.text),
@@ -81,22 +81,21 @@ test('unknown tags, missing or broken data show nothing; the note comes with any
       text: 'Étiquettes fournies par le café : demandez au personnel en cas d’allergie.',
     },
   ]);
-  assert.match(detail({ tags: ['spicy'] }, 'ar')[0].text, /اسأل العاملين/);
+  assert.match(detail({ tags: ['spicy'] }, 'en')[0].text, /ask staff about allergies/);
   assert.deepEqual(tagsOf({ tags: ['lupin', 'vegan', 'vegan'] }), {
     diets: ['vegan'],
     allergens: ['lupin'],
   });
 });
 
-test('texts, schema and code name the same tags in all three languages', () => {
+test('texts, schema and code name the same tags in French and English', () => {
   const keys = Object.keys(texts.fr).sort();
-  assert.deepEqual(Object.keys(texts.ar).sort(), keys);
   assert.deepEqual(Object.keys(texts.en).sort(), keys);
   const all = [...DIETS, ...ALLERGENS];
   assert.deepEqual(schema.properties.tags.items.enum, all);
   for (const tag of all) {
     assert.ok(schema.properties.tags['x-enumLabels'][tag]?.fr, `${tag} has a staff name`);
-    assert.ok(schema.properties.tags['x-enumLabels'][tag]?.ar, `${tag} has an Arabic staff name`);
+    assert.ok(schema.properties.tags['x-enumLabels'][tag]?.en, `${tag} has an English staff name`);
   }
   for (const d of DIETS) assert.ok(texts.fr[`diet.${d}`]);
   for (const a of ALLERGENS) assert.ok(texts.fr[`allergen.${a}`]);

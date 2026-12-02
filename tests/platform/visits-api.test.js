@@ -101,7 +101,7 @@ async function setup() {
       .bind(day, hour, dim, n)
       .run();
   await add('2026-11-20', 12, 't5|fr', 4);
-  await add('2026-11-20', 13, '-|ar', 2);
+  await add('2026-11-20', 13, '-|ar', 2); // counted before D-071: now "other"
   await add('2026-11-23', 20, 't7|en', 3);
   await add('2026-11-24', 20, 't5|fr', 5);
   await add('2026-11-24', 21, '-|-', 1);
@@ -125,9 +125,8 @@ test('counts add up by day, table, language and hour; weeks start on Monday', ()
     withTable: 10,
     noTable: 2,
     fr: 5,
-    ar: 2,
     en: 5,
-    other: 0,
+    other: 2, // an Arabic count from before D-071
   });
   assert.deepEqual(
     s.days.map((d) => [d.day, d.visits]),
@@ -190,7 +189,7 @@ test('Manager, Maintainer and Admin see the visits; Staff do not; a demo café s
     { table: '7', visits: 3 },
   ]);
   assert.deepEqual([v.totals.withTable, v.totals.noTable], [12, 3]);
-  assert.deepEqual([v.totals.fr, v.totals.ar, v.totals.en, v.totals.other], [9, 2, 3, 1]);
+  assert.deepEqual([v.totals.fr, v.totals.en, v.totals.other], [9, 3, 3]);
   // Counts only: nothing in the answer could name a person.
   assert.deepEqual(Object.keys(v).sort(), [
     'cafe',
@@ -241,11 +240,11 @@ test('a live café counts from its go-live day, and only live cafés reach the i
   const files = impactCsv(out.data);
   assert.equal(files.perCafe.length, 1);
   const lines = files.all.trim().split('\r\n');
-  assert.equal(lines[0], 'cafe,day,visits,with_table,without_table,fr,ar,en,other');
+  assert.equal(lines[0], 'cafe,day,visits,with_table,without_table,fr,en,other');
   assert.deepEqual(lines.slice(1), [
-    'demo,2026-11-23,3,3,0,0,0,3,0',
-    'demo,2026-11-24,6,5,1,5,0,0,1',
-    'demo,2026-11-01..2026-11-30,9,8,1,5,0,3,1',
+    'demo,2026-11-23,3,3,0,0,3,0',
+    'demo,2026-11-24,6,5,1,5,0,1',
+    'demo,2026-11-01..2026-11-30,9,8,1,5,3,1',
   ]);
   assert.equal(files.perCafe[0].csv, files.all, 'one café: the same file');
 });

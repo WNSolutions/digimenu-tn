@@ -4,12 +4,10 @@
   "id": "M-14",
   "title": {
     "fr": "Avis Google",
-    "ar": "تقييم Google",
     "en": "Google review"
   },
   "summary": {
     "fr": "La même invitation à laisser un avis Google pour chaque client, une fois la commande servie, et un lien toujours présent en bas du menu.",
-    "ar": "نفس الدعوة لترك تقييم على Google لكل حريف بعد تقديم الطلب، ورابط دائم أسفل القائمة.",
     "en": "The same Google review invitation for every customer once the order is served, and a link always there at the bottom of the menu."
   },
   "version": "0.1.0",
@@ -25,7 +23,6 @@
   },
   "texts": {
     "fr": "i18n/fr.json",
-    "ar": "i18n/ar.json",
     "en": "i18n/en.json"
   },
   "extends": {

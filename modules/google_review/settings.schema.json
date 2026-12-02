@@ -6,10 +6,13 @@
   "additionalProperties": false,
   "properties": {
     "reviewUrl": {
-      "x-labels": { "fr": "Lien des avis Google", "ar": "رابط تقييمات Google" },
+      "x-labels": {
+        "fr": "Lien des avis Google",
+        "en": "Google reviews link"
+      },
       "x-help": {
         "fr": "Sur la fiche Google du café : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
-        "ar": "من صفحة المقهى على Google: «طلب مراجعات» ثم انسخ الرابط (https://g.page/r/…/review)."
+        "en": "On the café's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
       },
       "type": "string",
       "maxLength": 300,

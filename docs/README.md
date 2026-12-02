@@ -25,7 +25,7 @@ Other useful files at the root of the repository: [README](../README.md) · [CON
 
 ## Rules for documentation
 
-- **English** for technical documentation. Guides for café staff and owners will be in French, with Arabic where useful.
+- **English** for technical documentation. Guides for café staff and owners will be in French, with English where useful (no Arabic, D-071).
 - **Plain words, short paragraphs, tables where they help.** Many readers are new to software.
 - **Describe what is true now.** Update the docs in the same pull request as the change.
 - **Never** put real café data, people's names or contact details, secrets or customer data in the docs. Use the fictional demo café (`demo`).

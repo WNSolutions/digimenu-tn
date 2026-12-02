@@ -158,7 +158,6 @@ function renderBlock(ctx, b, o) {
           autocomplete: 'off',
           autocapitalize: 'characters',
           spellcheck: 'false',
-          ...(f.ltr ? { dir: 'ltr' } : {}),
           ...(f.placeholder ? { placeholder: text(f.placeholder) } : {}),
         });
         return {
@@ -274,7 +273,6 @@ export function openModulePage(ctx, page) {
     closeLabel: t('sheet.close'),
     grabberLabels: [t('sheet.expand'), t('sheet.collapse')],
     lang: ctx.lang,
-    dir: ctx.dir,
   });
   /** @param {Block[]} blocks */
   const draw = (blocks) =>

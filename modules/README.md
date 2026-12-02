@@ -30,7 +30,7 @@ The folder name is the module key (lowercase letters, digits, underscores). See 
 - **Add, never change:** contribute only through [extension points](../docs/architecture/modules.md#extension-points).
 - **Off by default.** A disabled module must add zero bytes and zero requests for that café.
 - **Declare your data:** fields you store, personal fields you ask for, and whether you need customer records. Undeclared access fails CI.
-- **Safe defaults** for every setting; FR/AR/EN texts with identical keys; tests, a guide and a changelog are required.
+- **Safe defaults** for every setting; FR/EN texts with identical keys; tests, a guide and a changelog are required.
 - CSS classes start with `m-<key>-`; use only the core's design tokens.
 - A paid outside service (e.g. WhatsApp Business) is off by default, paid by the café, capped per day, and never blocks an order.
 

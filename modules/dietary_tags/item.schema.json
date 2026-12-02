@@ -7,10 +7,13 @@
   "additionalProperties": false,
   "properties": {
     "tags": {
-      "x-labels": { "fr": "Régimes et allergènes", "ar": "الأنظمة الغذائية ومسببات الحساسية" },
+      "x-labels": {
+        "fr": "Régimes et allergènes",
+        "en": "Diets and allergens"
+      },
       "x-help": {
         "fr": "Cochez ce qui s’applique à cet article. Le café en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
-        "ar": "اختر ما ينطبق على هذا الصنف. المقهى مسؤول عن ذلك؛ ويقرأ الحرفاء أيضًا «اسأل العاملين في حالة الحساسية»."
+        "en": "Tick what applies to this item. The café is responsible for it; customers also read “ask the staff if you have an allergy”."
       },
       "type": "array",
       "uniqueItems": true,
@@ -39,25 +42,82 @@
         ]
       },
       "x-enumLabels": {
-        "vegetarian": { "fr": "Végétarien", "ar": "نباتي" },
-        "vegan": { "fr": "Vegan", "ar": "نباتي صرف" },
-        "gluten_free": { "fr": "Sans gluten", "ar": "خالٍ من الغلوتين" },
-        "lactose_free": { "fr": "Sans lactose", "ar": "خالٍ من اللاكتوز" },
-        "spicy": { "fr": "Épicé", "ar": "حار" },
-        "gluten": { "fr": "Contient du gluten", "ar": "يحتوي على الغلوتين" },
-        "crustaceans": { "fr": "Contient des crustacés", "ar": "يحتوي على القشريات" },
-        "eggs": { "fr": "Contient des œufs", "ar": "يحتوي على البيض" },
-        "fish": { "fr": "Contient du poisson", "ar": "يحتوي على السمك" },
-        "peanuts": { "fr": "Contient des arachides", "ar": "يحتوي على الفول السوداني" },
-        "soy": { "fr": "Contient du soja", "ar": "يحتوي على الصويا" },
-        "milk": { "fr": "Contient du lait", "ar": "يحتوي على الحليب" },
-        "nuts": { "fr": "Contient des fruits à coque", "ar": "يحتوي على المكسرات" },
-        "celery": { "fr": "Contient du céleri", "ar": "يحتوي على الكرفس" },
-        "mustard": { "fr": "Contient de la moutarde", "ar": "يحتوي على الخردل" },
-        "sesame": { "fr": "Contient du sésame", "ar": "يحتوي على السمسم" },
-        "sulphites": { "fr": "Contient des sulfites", "ar": "يحتوي على الكبريتيت" },
-        "lupin": { "fr": "Contient du lupin", "ar": "يحتوي على الترمس" },
-        "molluscs": { "fr": "Contient des mollusques", "ar": "يحتوي على الرخويات" }
+        "vegetarian": {
+          "fr": "Végétarien",
+          "en": "Vegetarian"
+        },
+        "vegan": {
+          "fr": "Vegan",
+          "en": "Vegan"
+        },
+        "gluten_free": {
+          "fr": "Sans gluten",
+          "en": "Gluten-free"
+        },
+        "lactose_free": {
+          "fr": "Sans lactose",
+          "en": "Lactose-free"
+        },
+        "spicy": {
+          "fr": "Épicé",
+          "en": "Spicy"
+        },
+        "gluten": {
+          "fr": "Contient du gluten",
+          "en": "Contains gluten"
+        },
+        "crustaceans": {
+          "fr": "Contient des crustacés",
+          "en": "Contains crustaceans"
+        },
+        "eggs": {
+          "fr": "Contient des œufs",
+          "en": "Contains eggs"
+        },
+        "fish": {
+          "fr": "Contient du poisson",
+          "en": "Contains fish"
+        },
+        "peanuts": {
+          "fr": "Contient des arachides",
+          "en": "Contains peanuts"
+        },
+        "soy": {
+          "fr": "Contient du soja",
+          "en": "Contains soy"
+        },
+        "milk": {
+          "fr": "Contient du lait",
+          "en": "Contains milk"
+        },
+        "nuts": {
+          "fr": "Contient des fruits à coque",
+          "en": "Contains tree nuts"
+        },
+        "celery": {
+          "fr": "Contient du céleri",
+          "en": "Contains celery"
+        },
+        "mustard": {
+          "fr": "Contient de la moutarde",
+          "en": "Contains mustard"
+        },
+        "sesame": {
+          "fr": "Contient du sésame",
+          "en": "Contains sesame"
+        },
+        "sulphites": {
+          "fr": "Contient des sulfites",
+          "en": "Contains sulphites"
+        },
+        "lupin": {
+          "fr": "Contient du lupin",
+          "en": "Contains lupin"
+        },
+        "molluscs": {
+          "fr": "Contient des mollusques",
+          "en": "Contains molluscs"
+        }
       }
     }
   }

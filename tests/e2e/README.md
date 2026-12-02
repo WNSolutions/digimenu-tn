@@ -7,7 +7,7 @@
 ## The smoke journey
 
 1. Open a table link (`/demo/t/5?k=…`) on a mobile viewport with **throttled 3G**.
-2. Browse categories; switch to **Arabic** and check the right-to-left layout; switch back.
+2. Browse categories; switch to **English** and back.
 3. Add items, change quantities, reload: the list survives.
 4. Check out with **each enabled order type**: details, notice, unticked marketing box, confirm.
 5. A signed-in **staff screen** receives the order, accepts it; the customer's page shows the new status.

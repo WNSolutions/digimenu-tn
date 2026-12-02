@@ -42,7 +42,7 @@ All `area:` labels are teal (`#c2e7e1`). The area names are also the commit scop
 | `area: modules`      | Module system (contract, registry, validator, switches) and optional modules | US-29, MOD-01 to MOD-06, M-14 to M-16 |
 | `area: releases`     | Versions, release window, café pins, rollback and migrations                 | US-34, MOD-07 to MOD-11               |
 | `area: qr-cards`     | QR table-card generator, check codes and printed links                       | US-16, US-32, C-11, MOD-14            |
-| `area: i18n`         | French, Arabic and English texts; right-to-left layout                       | US-05, C-04, M-12, MOD-17, NFR-21     |
+| `area: i18n`         | French and English texts                                                     | US-05, C-04, M-12, MOD-17, NFR-21     |
 | `area: platform`     | Worker shell, café hub, database and data access                             | NFR-16, NFR-17                        |
 | `area: ci`           | CI, test tooling, budgets and repository automation                          | MOD-13, NFR-01                        |
 | `area: onboarding`   | New café setup, demo café, import template and youth guides                  | US-33, NFR-18                         |

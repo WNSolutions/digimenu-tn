@@ -9,7 +9,7 @@ import { rule, cleanCode, code, ALPHABET } from '../server.js';
 test('the rule has safe defaults; codes use letters that cannot be mixed up', () => {
   assert.deepEqual(rule({}), {
     stampsNeeded: 10,
-    reward: { fr: 'Une récompense', ar: 'مكافأة', en: 'A reward' },
+    reward: { fr: 'Une récompense', en: 'A reward' },
     minOrderTotal: 0,
   });
   assert.equal(rule({ stampsNeeded: 1 }).stampsNeeded, 10);

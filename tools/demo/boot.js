@@ -74,7 +74,7 @@ export function loadDemo(dir = DEFAULT_DIR) {
       key,
       settings: m.settings ?? {},
       texts: Object.fromEntries(
-        ['fr', 'ar', 'en'].map((lang) => [
+        ['fr', 'en'].map((lang) => [
           lang,
           JSON.parse(readFileSync(path.join(MODULES_DIR, key, 'i18n', `${lang}.json`), 'utf8')),
         ]),

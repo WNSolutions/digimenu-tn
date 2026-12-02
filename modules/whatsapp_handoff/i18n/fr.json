@@ -13,7 +13,6 @@
   "msg.customerLang": "Langue du client : {lang}",
   "msg.footer": "Envoyé depuis la carte DigiMenu",
   "lang.fr": "français",
-  "lang.ar": "arabe",
   "lang.en": "anglais",
   "done.open": "Ouvrir WhatsApp",
   "done.note": "Dans WhatsApp, appuyez sur Envoyer pour que le serveur reçoive votre commande."

@@ -129,7 +129,6 @@ export function start(boot, env = {}) {
 
   function draw() {
     document.documentElement.lang = ctx.lang;
-    document.documentElement.dir = ctx.dir;
     document.title = ctx.pick(cafe.name).text;
     refreshList = renderPage(root, ctx);
   }

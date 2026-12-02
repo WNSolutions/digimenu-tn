@@ -45,7 +45,7 @@
 | | `module_records` | Other module rows, namespaced by `module_key`. |
 | Customers and consent (C-15) | `customers` | One record per phone number across all WNS cafés: encrypted first name and phone, keyed hash of the phone for lookup, last 3 digits for masked display. |
 | | `consents` | One row per purpose and decision: order updates or marketing, granted or not, notice version, language, source, time, revocation. |
-| | `privacy_notice_versions` | Short notice, full notice and opt-in wording in FR/AR/EN; every edit creates a new version. |
+| | `privacy_notice_versions` | Short notice, full notice and opt-in wording in FR/EN; every edit creates a new version. |
 | | `suppressions` | Keyed hashes of phones that must never be messaged again (after opt-out or deletion). |
 | Accounts and audit (C-14) | `users` | Username (unique across cafés), display name, password hash, "must change password" flag, encrypted authenticator secret, disabled time. |
 | | `memberships` | Role per café: `manager`, `staff` or `maintainer`; `admin` has no café (all cafés). |
@@ -298,7 +298,7 @@ Module M-15 `loyalty`, design in [ADR-0013](../adr/0013-loyalty-at-launch-phone-
 | `loyalty_cards` | M-15 `loyalty` | One card per customer record and café (migration `0004_loyalty.sql`): 6-character card number, SHA-256 of the card's secret token and a sealed copy (so a retried order gets it again), the order that made it, status (`active`, `left`), one-time new-phone code (hash and expiry), wallet object references (Google, Apple; empty until wallets are built). No phone number. |
 | `loyalty_ledger` | M-15 `loyalty` | Every earn, redeem and reversal, per café: units (stamps), the order or the staff member, source (`order`, `staff`, `customer`) and time. At most one earn and one reversal per order. |
 
-The café's rule (stamps needed, reward text in FR/AR/EN, optional minimum order total) is the module's settings in the café configuration, which is already versioned; there is no separate rules table. Deleting a customer on request also deletes their cards and ledger lines.
+The café's rule (stamps needed, reward text in FR/EN, optional minimum order total) is the module's settings in the café configuration, which is already versioned; there is no separate rules table. Deleting a customer on request also deletes their cards and ledger lines.
 
 ## Planned for v1.1
 

@@ -7,7 +7,7 @@ A test café with **every module of the current release switched on**, each with
 ## What lives here
 
 - `info.json`: every module enabled; dine-in, takeaway and delivery on, each with a channel; all three languages.
-- Menu content that exercises every module: items with photos, tags, specials, lead times; long names; Arabic and French mixed with numbers.
+- Menu content that exercises every module: items with photos, tags, specials, lead times; long names; French and English mixed with numbers.
 
 ## Rules
 

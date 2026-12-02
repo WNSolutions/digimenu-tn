@@ -22,7 +22,7 @@
  * @property {{ config: number[], snapshot: number[] }} [reads]   configuration and menu
  *   snapshot formats it reads
  * @property {Record<string, { entry: string, version?: string, settingsVersion?: number, needs?: string[],
- *   texts: Partial<Record<'fr' | 'ar' | 'en', Record<string, string>>> }>} modules
+ *   texts: Partial<Record<'fr' | 'en', Record<string, string>>> }>} modules
  */
 
 /** @type {Map<string, ReleaseManifest>} */

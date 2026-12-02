@@ -4,12 +4,10 @@
   "id": "M-15",
   "title": {
     "fr": "Carte de fidélité",
-    "ar": "بطاقة الوفاء",
     "en": "Loyalty card"
   },
   "summary": {
     "fr": "Le client rejoint la fidélité en commandant : un tampon par commande confirmée par le personnel, une récompense au bout du compte.",
-    "ar": "ينضم الحريف إلى برنامج الوفاء عند الطلب: طابع عن كل طلب يؤكده العاملون، ومكافأة عند اكتمال البطاقة.",
     "en": "Customers join when they order: one stamp per order staff confirm, and a reward when the card is full."
   },
   "version": "0.2.0",
@@ -24,7 +22,6 @@
   },
   "texts": {
     "fr": "i18n/fr.json",
-    "ar": "i18n/ar.json",
     "en": "i18n/en.json"
   },
   "extends": {

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted |
+| **Status** | Accepted · Arabic font note amended by [ADR-0015](0015-languages-french-english.md) (French and English only) |
 | **Date** | 2026-11-25 |
 | **Source decisions** | D-070 (extends D-068) · amends [ADR-0011](0011-design-language-hig-inspired.md) (no web fonts, neutral page) · extends [ADR-0012](0012-optional-button-colour.md) |
 | **Deciders** | Ahmed (project lead) |

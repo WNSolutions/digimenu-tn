@@ -12,7 +12,7 @@
  *         items: [{ id, name, description?, available,
  *           variants: [{ id, name?, price, available }] }] }] }] }
  *
- * - Texts are `LocalizedText` ({ fr, ar?, en? }); French is required.
+ * - Texts are `LocalizedText` ({ fr, en? }); French is required.
  * - Prices are integer millimes. Every item has at least one variant; a single-price item has
  *   one unnamed variant, so there is only one price path (data model, "Variants").
  * - Order is the owner's order (`sort`), already applied: renderers keep array order.
@@ -89,11 +89,9 @@ function cleanText(text) {
   if (!text) return undefined;
   /** @type {LocalizedText} */
   const out = { fr: String(text.fr ?? '').trim() };
-  for (const lang of /** @type {const} */ (['ar', 'en'])) {
-    const value = text[lang];
-    if (typeof value === 'string' && value.trim() !== '') out[lang] = value.trim();
-  }
-  return out.fr === '' && !out.ar && !out.en ? undefined : out;
+  const en = /** @type {unknown} */ (text.en);
+  if (typeof en === 'string' && en.trim() !== '') out.en = en.trim();
+  return out.fr === '' && !out.en ? undefined : out;
 }
 
 /**

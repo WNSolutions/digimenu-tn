@@ -9,7 +9,7 @@
  * Who: a Manager of the café, a Maintainer (setting a café up) and Admin. Staff only mark
  * items and variants sold out or available (admin-api.js, `menu/item`, `menu/variant`).
  *
- * Operations (texts are { fr, ar?, en? }; only the café's languages are kept; French needed):
+ * Operations (texts are { fr, en? }; only the café's languages are kept; French needed):
  *   category.add { title }                 at the end, with one untitled sub-group
  *   category.update { id, title?, subtitle?, visible? }
  *   category.move { id, dir: -1 | 1 }      category.delete { id }   (only when it has no items)
@@ -36,9 +36,10 @@ import { isoNow } from './clock.js';
 import { ulid } from './ids.js';
 import { settingOk } from './info-api.js';
 import { MODULE_CATALOG } from './module-catalog.js';
+import { cafeLanguages } from '../../../core/i18n.js';
 
 const EDIT = ['manager', 'maintainer', 'admin'];
-const LANGS = ['fr', 'ar', 'en'];
+const LANGS = ['fr', 'en'];
 const MAX_NAME = 120;
 const MAX_TEXT = 300;
 const MAX_PRICE = 9_999_999;
@@ -627,7 +628,7 @@ export async function handleMenu(request, env, route, now = new Date()) {
       }
       edit = await plan(
         env.DB,
-        { id: cafe.id, languages: cafe.config.languages?.enabled ?? ['fr'] },
+        { id: cafe.id, languages: cafeLanguages(cafe.config.languages).enabled },
         input,
         now,
       );

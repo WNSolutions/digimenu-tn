@@ -59,8 +59,8 @@ export function icon(name, cls = '') {
 }
 
 /**
- * Text that keeps its own direction inside a sentence in another script (prices, numbers,
- * table labels, Latin names in Arabic): `<bdi>`.
+ * Text kept apart from the sentence around it (prices, numbers, table labels, names a café typed,
+ * whatever their script): `<bdi>`, so it never reorders the line around it.
  * @param {string} text
  * @param {string} [cls]
  */
@@ -69,19 +69,16 @@ export function bdi(text, cls) {
 }
 
 /**
- * Text in a given language, marked with lang/dir when it differs from the page (a French
- * description on an Arabic page, US-05).
+ * Text in a given language, marked with `lang` when it differs from the page (a French
+ * description on an English page, US-05), so screen readers pronounce it right.
  * @param {keyof HTMLElementTagNameMap} tag
- * @param {{ text: string, lang: 'fr' | 'ar' | 'en' }} picked
- * @param {'fr' | 'ar' | 'en'} pageLang
+ * @param {{ text: string, lang: 'fr' | 'en' }} picked
+ * @param {'fr' | 'en'} pageLang
  * @param {string} [cls]
  */
 export function langText(tag, picked, pageLang, cls) {
   const attrs = /** @type {Attrs} */ ({ class: cls });
-  if (picked.lang !== pageLang) {
-    attrs.lang = picked.lang;
-    attrs.dir = picked.lang === 'ar' ? 'rtl' : 'ltr';
-  }
+  if (picked.lang !== pageLang) attrs.lang = picked.lang;
   return h(tag, attrs, picked.text);
 }
 

@@ -11,7 +11,7 @@
  */
 import { bars, columns, csvCell } from './charts.js';
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const SALES_TEXT = {
   fr: {
     tab: 'Ventes',
@@ -57,56 +57,56 @@ export const SALES_TEXT = {
     badRange: 'Choisissez des dates valides (au plus 400 jours).',
     error: 'Une erreur est survenue. Réessayez.',
   },
-  ar: {
-    tab: 'المبيعات',
+  en: {
+    tab: 'Sales',
     scope:
-      'الطلبات التي تمّت عبر DigiMenu فقط: ليست كل مداخيل الصندوق. يُحتسب الطلب عندما يقبله العاملون.',
-    test: 'المقهى ليس على الخط بعد: هذه طلبات تجريبية. لا تُحتسب في الأرقام المرسلة إلى البرنامج.',
-    since: 'الطلبات محسوبة منذ الانطلاق في {d}.',
-    today: 'اليوم',
-    yesterday: 'أمس',
-    thisMonth: 'هذا الشهر',
-    lastMonth: 'الشهر الماضي',
-    orders: 'الطلبات',
-    sales: 'المبيعات',
-    basket: 'متوسط الطلب',
-    split: 'نوع الطلب',
-    dineIn: 'في المقهى',
-    takeaway: 'للأخذ',
+      'Orders placed through DigiMenu only: this is not your whole till. An order counts once staff have accepted it.',
+    test: 'The café is not live yet: these orders are tests. They do not count in the figures sent to the programme.',
+    since: 'Orders counted since going live, on {d}.',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    thisMonth: 'This month',
+    lastMonth: 'Last month',
+    orders: 'Orders',
+    sales: 'Sales',
+    basket: 'Average order',
+    split: 'Order type',
+    dineIn: 'Dine-in',
+    takeaway: 'Takeaway',
     splitLine: '{k}: {n} · {s}',
-    monthValue: '{s} · {n} طلب',
-    month: 'الشهر',
-    perDay: 'يومًا بيوم',
-    bestDay: 'أفضل يوم: {d}، {s} ({n} طلب).',
-    salesOf: '{d}: {n} طلب، {s}',
-    top: 'الأكثر مبيعًا',
-    byQty: 'بالكمية',
-    bySales: 'بالمبلغ',
-    hours: 'ساعات الذروة',
-    hourOf: 'الساعة {h}: {n} طلب',
-    weekdays: 'أيام الأسبوع',
-    months: 'آخر 12 شهرًا',
-    numbers: 'عرض الأرقام',
-    day: 'اليوم',
-    none: 'لا مبيعات بعد في هذه الفترة.',
-    exportTitle: 'مبيعات كل المقاهي (الإدارة)',
+    monthValue: '{s} · {n} orders',
+    month: 'Month',
+    perDay: 'Day by day',
+    bestDay: 'Best day: {d}, {s} ({n} orders).',
+    salesOf: '{d}: {n} order(s), {s}',
+    top: 'Best sellers',
+    byQty: 'By quantity',
+    bySales: 'By amount',
+    hours: 'Busy hours',
+    hourOf: '{h}:00: {n} order(s)',
+    weekdays: 'Days of the week',
+    months: 'Last 12 months',
+    numbers: 'See the figures',
+    day: 'Day',
+    none: 'No sales yet in this period.',
+    exportTitle: 'Sales of all cafés (Admin)',
     exportIntro:
-      'الطلبات المقبولة للمقاهي على الخط، منذ انطلاقها، يومًا بيوم. ملف لكل المقاهي وملف لكل مقهى. دون أي حريف.',
-    from: 'من',
-    to: 'إلى',
-    exportBtn: 'تحضير الملفات',
-    allCafes: 'كل المقاهي',
-    ready: '{n} مقهى في الملفات.',
-    noLive: 'لا مبيعات لمقهى على الخط في هذه الفترة.',
-    badRange: 'اختر تواريخ صحيحة (400 يوم على الأكثر).',
-    error: 'حدث خطأ. أعد المحاولة.',
+      'Accepted orders of live cafés, from their go-live, per day. One file for all cafés and one per café. No customers.',
+    from: 'From',
+    to: 'To',
+    exportBtn: 'Prepare the files',
+    allCafes: 'All cafés',
+    ready: '{n} café(s) in the files.',
+    noLive: 'No sales from a live café in this period.',
+    badRange: 'Choose valid dates (400 days at most).',
+    error: 'Something went wrong. Try again.',
   },
 };
 
 /**
  * @typedef {object} SalesDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {boolean} admin
@@ -174,16 +174,14 @@ export function salesView(body, d) {
   const pick = (/** @type {any} */ text) =>
     text && typeof text === 'object' ? text[lang] || text.fr || Object.values(text)[0] || '' : '';
   const dayName = (/** @type {string} */ day, /** @type {Intl.DateTimeFormatOptions} */ opts) =>
-    new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+    new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-TN', {
       timeZone: 'UTC',
       numberingSystem: 'latn',
       ...opts,
     });
   const monthName = (/** @type {string} */ month) =>
     dayName(`${month}-15`, { month: 'long', year: 'numeric' });
-  /** Prices and dates kept left to right inside an Arabic line (U+2066 … U+2069). */
-  const ltr = (/** @type {string} */ text) => `\u2066${text}\u2069`;
-  const money = (/** @type {number} */ m) => ltr(d.price(m));
+  const money = (/** @type {number} */ m) => d.price(m);
   const present = (/** @type {(HTMLElement | null)[]} */ list) =>
     /** @type {HTMLElement[]} */ (list.filter(Boolean));
 
@@ -407,7 +405,7 @@ export function salesView(body, d) {
           'p',
           { class: 'a-muted' },
           t('bestDay', {
-            d: `${dayName(best.day, { weekday: 'long' })} ${ltr(dayName(best.day, { day: '2-digit', month: '2-digit' }))}`,
+            d: `${dayName(best.day, { weekday: 'long' })} ${dayName(best.day, { day: '2-digit', month: '2-digit' })}`,
             s: money(best.sales),
             n: best.orders,
           }),
@@ -442,7 +440,7 @@ export function salesView(body, d) {
               'p',
               { class: 'a-muted' },
               t('since', {
-                d: ltr(dayName(data.goLive, { day: '2-digit', month: '2-digit', year: 'numeric' })),
+                d: dayName(data.goLive, { day: '2-digit', month: '2-digit', year: 'numeric' }),
               }),
             )
           : null,

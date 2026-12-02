@@ -49,7 +49,7 @@ test('address, map and social links: French required, https only, at most 6 link
   const langs = { ...demo, languages: { enabled: ['fr', 'en'], default: 'fr' } };
   const r = editInfo(langs, {
     info: {
-      address: { fr: ' Rue de la Plage, Monastir ', ar: 'لا تُنشر', en: 'Beach Street' },
+      address: { fr: ' Rue de la Plage, Monastir ', ar: 'not shown (D-071)', en: 'Beach Street' },
       mapUrl: 'https://maps.app.goo.gl/abc',
       social: [
         'https://www.instagram.com/jobi.monastir/',
@@ -139,7 +139,7 @@ test('module settings follow their schema; only what changed is recorded', () =>
   const r = editInfo(demo, {
     settings: {
       google_review: { reviewUrl: ' https://g.page/r/abc/review ' },
-      loyalty: { reward: { fr: '1 café offert', ar: 'قهوة مجانية' }, minOrderTotal: 5000 },
+      loyalty: { reward: { fr: '1 café offert', en: '1 free coffee' }, minOrderTotal: 5000 },
       whatsapp_handoff: { messageLanguage: 'fr' },
     },
   });
@@ -147,7 +147,7 @@ test('module settings follow their schema; only what changed is recorded', () =>
   assert.equal(r.next.modules.google_review.settings.reviewUrl, 'https://g.page/r/abc/review');
   assert.deepEqual(r.next.modules.loyalty.settings.reward, {
     fr: '1 café offert',
-    ar: 'قهوة مجانية',
+    en: '1 free coffee',
   });
   assert.equal(
     r.next.modules.google_review.enabled,
@@ -157,7 +157,7 @@ test('module settings follow their schema; only what changed is recorded', () =>
   const bad = editInfo(demo, {
     settings: {
       google_review: { reviewUrl: 'https://example.org/rate-us' },
-      loyalty: { stampsNeeded: 1, reward: { ar: 'بدون فرنسية' } },
+      loyalty: { stampsNeeded: 1, reward: { en: 'No French' } },
       nothing: { a: 1 },
     },
   });

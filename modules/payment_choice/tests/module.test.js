@@ -9,7 +9,7 @@ import { validate, orderCard } from '../server.js';
 
 /** @type {Record<string, Record<string, string>>} */
 const texts = Object.fromEntries(
-  ['fr', 'ar', 'en'].map((lang) => [
+  ['fr', 'en'].map((lang) => [
     lang,
     JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8')),
   ]),
@@ -52,12 +52,12 @@ test('the question offers what the café accepts, in a fixed order, none chosen'
     ],
   ]);
   assert.equal(
-    fields({ methods: ['mobile', 'cash'], required: true }, 'ar')[0][1].fields[0].required,
+    fields({ methods: ['mobile', 'cash'], required: true }, 'en')[0][1].fields[0].required,
     true,
   );
   assert.equal(
-    fields({ methods: ['mobile', 'cash'] }, 'ar')[0][1].fields[0].options[1].label,
-    'الدفع عبر الهاتف',
+    fields({ methods: ['mobile', 'cash'] }, 'en')[0][1].fields[0].options[1].label,
+    'Mobile payment',
   );
   assert.deepEqual(methodsOf({}), ['cash', 'card'], 'default');
   assert.deepEqual(fields({ methods: [] }), [], 'nothing accepted: nothing asked');
@@ -90,19 +90,18 @@ test('the server keeps an accepted answer, refuses anything else, and needs one 
   );
   assert.deepEqual(orderCard({ ext: { method: 'mobile' } }), {
     fr: 'Paiement : paiement mobile',
-    ar: 'الدفع: الدفع عبر الهاتف',
+    en: 'Payment: mobile payment',
   });
   assert.equal(orderCard({ ext: {} }), null);
 });
 
-test('texts and settings name the same methods in all three languages', () => {
+test('texts and settings name the same methods in French and English', () => {
   const keys = Object.keys(texts.fr).sort();
-  assert.deepEqual(Object.keys(texts.ar).sort(), keys);
   assert.deepEqual(Object.keys(texts.en).sort(), keys);
   const schema = JSON.parse(
     readFileSync(new URL('../settings.schema.json', import.meta.url), 'utf8'),
   );
   assert.deepEqual(schema.properties.methods.items.enum, [...METHODS]);
   for (const m of METHODS)
-    assert.ok(texts.fr[`method.${m}`] && schema.properties.methods['x-enumLabels'][m].ar);
+    assert.ok(texts.fr[`method.${m}`] && schema.properties.methods['x-enumLabels'][m].en);
 });

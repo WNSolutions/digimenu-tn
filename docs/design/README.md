@@ -6,7 +6,7 @@ How DigiMenu looks, reads and behaves on customers' phones, on the staff screen 
 
 ## Design thesis
 
-DigiMenu is **the café's own menu, made to feel native on the customer's iPhone.** Most customers (80–90 %) open it in Safari on an iPhone, so we follow Apple's Human Interface Guidelines as they are, iOS conventions included: a large title, sheets with a grabber, one prominent action at the bottom, the system font, Dynamic Type, light and dark from the system. Android phones and the counter tablet get the same design and work just as well. **The café is the content:** its name, its colour on the main action, its dishes and prices to the millime, in French, Arabic or English. DigiMenu stays quiet everywhere except one place, **the ticket**, where the order becomes the object that the customer, the waiter and the counter share.
+DigiMenu is **the café's own menu, made to feel native on the customer's iPhone.** Most customers (80–90 %) open it in Safari on an iPhone, so we follow Apple's Human Interface Guidelines as they are, iOS conventions included: a large title, sheets with a grabber, one prominent action at the bottom, the system font, Dynamic Type, light and dark from the system. Android phones and the counter tablet get the same design and work just as well. **The café is the content:** its name, its colour on the main action, its dishes and prices to the millime, in French or English. DigiMenu stays quiet everywhere except one place, **the ticket**, where the order becomes the object that the customer, the waiter and the counter share.
 
 ## Signature: the ticket
 
@@ -17,9 +17,9 @@ The one element DigiMenu is remembered by. When an order is received, or the lis
 | Page | What it covers |
 |---|---|
 | [Principles](principles.md) | Apple's eight principles turned into concrete DigiMenu rules, and where we depart from Apple |
-| [Foundations](foundations.md) | Platform stance, colour (with computed contrast), the café accent rule, glass, type, layout, spacing, motion, icons, right-to-left, writing, budget |
-| [Components](components.md) | Specs for every customer, staff and owner component: anatomy, sizes, states, RTL, accessibility, Android |
-| [Screens](screens.md) | Wireframes at 360 px (menu in French and Arabic, item sheet, list and checkout, editor) and the staff screen on a tablet |
+| [Foundations](foundations.md) | Platform stance, colour (with computed contrast), the café accent rule, glass, type, layout, spacing, motion, icons, writing, budget (right-to-left removed, ADR-0015) |
+| [Components](components.md) | Specs for every customer, staff and owner component: anatomy, sizes, states, accessibility, Android |
+| [Screens](screens.md) | Wireframes at 360 px (menu in French and English, item sheet, list and checkout, editor) and the staff screen on a tablet |
 | [Design review](review.md) | How every UI pull request is reviewed, with a short checklist for youth reviewers |
 | [`core/ui/tokens.css`](../../core/ui/tokens.css) | The tokens as CSS custom properties; rules in [`core/ui/README.md`](../../core/ui/README.md) |
 
@@ -31,7 +31,7 @@ Citations in these pages look like `sheets.md › Best practices`: the page in t
 
 ## What we never use
 
-- Apple's fonts as files (SF Pro, SF Arabic, New York): iPhones already show San Francisco through the system font.
+- Apple's fonts as files (SF Pro, New York): iPhones already show San Francisco through the system font.
 - SF Symbols, or icons drawn to imitate them: we use the open-licence **Lucide** set ([foundations §8](foundations.md#8-icons)).
 - Apple logos, Apple Pay buttons or marks, or Apple trademarks as part of DigiMenu's name or look.
 - Real café names, logos, photos or menus in these pages: examples use the fictional demo café, Café Démo Jasmin.

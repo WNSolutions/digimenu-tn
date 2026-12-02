@@ -13,7 +13,7 @@
  * What the pre-flight refuses is said in plain words, with no button.
  */
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const RELEASE_TEXT = {
   fr: {
     title: 'Version de ce café',
@@ -54,56 +54,58 @@ export const RELEASE_TEXT = {
     hSeed: 'mise en place automatique',
     someone: 'quelqu’un',
   },
-  ar: {
-    title: 'نسخة هذا المقهى',
-    runs: 'يستعمل هذا المقهى النسخة {v}.',
-    since: 'منذ {d}.',
-    notOnSite: 'هذه النسخة لم تعد على الموقع: أعلم الإدارة فورًا.',
-    managerNote: 'إذا ظهر مشكل بعد تحديث، يعيد فريق WNS النسخة السابقة في دقائق.',
-    others: 'نسخ أخرى متاحة',
-    candidate: 'جديدة',
-    stable: 'مستقرة',
-    previous: 'سابقة',
-    goBack: 'العودة إلى النسخة السابقة ({v})',
-    backTo: 'العودة إلى {v}',
-    forwardTo: 'الانتقال إلى {v}',
-    confirmForward: 'تأكيد: الانتقال إلى {v}',
-    confirmBack: 'تأكيد: العودة إلى {v}',
-    reason: 'لماذا؟ سطر واحد لملاحظة الحادث',
-    reasonNeeded: 'اكتب أولًا السبب في سطر واحد.',
-    done: 'تم: يستعمل المقهى الآن النسخة {v}. يحصل عليها الحرفاء عند إعادة تحميل الصفحة (أقل من دقيقة).',
-    cannot: 'غير ممكن:',
-    notInSite: 'هذه النسخة ليست على الموقع.',
-    dataSchema: 'تحتاج تحديثًا لقاعدة البيانات لم يتم بعد.',
-    configFormat: 'لا تقرأ صيغة إعدادات هذا المقهى.',
-    snapshotFormat: 'لا تقرأ صيغة القائمة المنشورة.',
-    moduleMissing: 'لا تحتوي هذه الوحدات المفعّلة هنا: {m}. أوقفها أولًا، أو اختر نسخة أخرى.',
-    settingsFormat: 'إعدادات هذه الوحدات بصيغة أخرى: {m}.',
-    backOnly: 'يمكنك فقط العودة إلى النسخة السابقة.',
-    notInWindow: 'هذه النسخة لم تعد متاحة.',
-    changed: 'تغيّرت النسخة في الأثناء: هذه هي الحالة الآن.',
-    forbidden: 'دورك لا يسمح بهذا التغيير.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    history: 'سجل النسخ',
-    hMove: '{from} ← {to}',
-    hFirst: 'إعداد على {to}',
-    hBy: '{n}، {d}',
-    hSeed: 'إعداد آلي',
-    someone: 'شخص ما',
+  en: {
+    title: "This café's version",
+    runs: 'This café runs version {v}.',
+    since: 'Since {d}.',
+    notOnSite: 'This version is no longer on the site: tell the administrator right away.',
+    managerNote:
+      'If something goes wrong after an update, the WNS team puts the previous version back within minutes.',
+    others: 'Other available versions',
+    candidate: 'New',
+    stable: 'Stable',
+    previous: 'Previous',
+    goBack: 'Go back to the previous version ({v})',
+    backTo: 'Go back to {v}',
+    forwardTo: 'Move to {v}',
+    confirmForward: 'Confirm: move to {v}',
+    confirmBack: 'Confirm: go back to {v}',
+    reason: 'Why? One line, for the incident note',
+    reasonNeeded: 'First write why, in one line.',
+    done: 'Done: the café now runs version {v}. Customers get it when they reload the page (under a minute).',
+    cannot: 'Not possible:',
+    notInSite: 'this version is not on the site.',
+    dataSchema: 'it needs a database update that has not been done yet.',
+    configFormat: "it cannot read this café's configuration format.",
+    snapshotFormat: 'it cannot read the format of the published menu.',
+    moduleMissing:
+      'it does not have these modules, switched on here: {m}. Switch them off first, or choose another version.',
+    settingsFormat: "these modules' settings have another format: {m}.",
+    backOnly: 'You can only go back to the previous version.',
+    notInWindow: 'This version is no longer available.',
+    changed: 'The version changed in the meantime: here is the current state.',
+    forbidden: 'Your role does not allow this change.',
+    error: 'Something went wrong. Try again.',
+    history: 'Version history',
+    hMove: '{from} → {to}',
+    hFirst: 'Set up on {to}',
+    hBy: '{n}, {d}',
+    hSeed: 'automatic setup',
+    someone: 'someone',
   },
 };
 
 /**
  * @typedef {object} ReleaseDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {() => void} signedOut
  * @property {(keys: string[]) => string} names   modules' names, in the staff's language
  */
 
-/** @param {'fr' | 'ar'} lang */
+/** @param {'fr' | 'en'} lang */
 const texts =
   (lang) =>
   (/** @type {string} */ key, /** @type {Record<string, string>} */ vars = {}) =>
@@ -111,24 +113,16 @@ const texts =
       String(vars[k] ?? ''),
     );
 
-/** A version number kept left to right inside an Arabic sentence (U+2066 … U+2069). */
-const ltr = (/** @type {string} */ v) => `⁦${v}⁩`;
-
-/** Text typed by someone, in whatever direction it was written. */
-const free = (/** @type {string} */ text) => `\u2068${text}\u2069`;
-
 /** "26/11 14:05", Western digits, isolated. @param {string} iso */
 const when = (iso) =>
-  ltr(
-    new Date(iso).toLocaleString('fr-TN', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      numberingSystem: 'latn',
-    }),
-  );
+  new Date(iso).toLocaleString('fr-TN', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    numberingSystem: 'latn',
+  });
 
 const PROBLEM = {
   not_in_site: 'notInSite',
@@ -207,7 +201,7 @@ export function releaseCard(d) {
             if (!armed) {
               armed = true;
               button.textContent = t(direction === 'back' ? 'confirmBack' : 'confirmForward', {
-                v: ltr(version),
+                v: version,
               });
               return;
             }
@@ -220,7 +214,7 @@ export function releaseCard(d) {
             button.disabled = false;
             if (res.status === 200) {
               await load();
-              say(t('done', { v: ltr(res.data.release) }), 'ok');
+              say(t('done', { v: res.data.release }), 'ok');
               return;
             }
             if (res.status === 401) return d.signedOut();
@@ -252,16 +246,15 @@ export function releaseCard(d) {
         'strong',
         null,
         r.previous
-          ? t('hMove', { from: ltr(r.previous), to: ltr(r.release) })
-          : t('hFirst', { to: ltr(r.release) }),
+          ? t('hMove', { from: r.previous, to: r.release })
+          : t('hFirst', { to: r.release }),
       ),
       ' · ',
-      // The first setting up says only when; a person's move says who and why. Names and
-      // reasons keep their own direction inside an Arabic line (U+2068 … U+2069).
+      // The first setting up says only when; a person's move says who and why.
       r.seed && !r.previous
         ? when(r.at)
-        : t('hBy', { n: r.seed ? t('hSeed') : free(r.by ?? t('someone')), d: when(r.at) }),
-      r.seed ? '' : ` · « ${free(r.reason)} »`,
+        : t('hBy', { n: r.seed ? t('hSeed') : (r.by ?? t('someone')), d: when(r.at) }),
+      r.seed ? '' : ` · « ${r.reason} »`,
     );
 
   /** @param {(Node | string | null)[]} parts */
@@ -290,14 +283,14 @@ export function releaseCard(d) {
       h(
         'p',
         null,
-        t('runs', { v: ltr(v.current.version) }),
+        t('runs', { v: v.current.version }),
         v.current.since ? ` ${t('since', { d: when(v.current.since) })}` : '',
       ),
       v.current.onSite ? null : h('p', { class: 'a-error' }, t('notOnSite')),
       v.role === 'manager' ? h('p', { class: 'a-muted' }, t('managerNote')) : null,
       message,
       back && back.problems.length === 0 && !v.can.forward
-        ? move(back.version, t('goBack', { v: ltr(back.version) }), 'back', true)
+        ? move(back.version, t('goBack', { v: back.version }), 'back', true)
         : null,
       others.length
         ? h(
@@ -311,7 +304,7 @@ export function releaseCard(d) {
                 h(
                   'div',
                   { class: 'a-row a-spread' },
-                  h('strong', null, ltr(r.version)),
+                  h('strong', null, r.version),
                   h(
                     'span',
                     { class: 'a-badge' },
@@ -324,9 +317,9 @@ export function releaseCard(d) {
                     ? move(
                         r.version,
                         r.previous && r.allowed === 'back'
-                          ? t('goBack', { v: ltr(r.version) })
+                          ? t('goBack', { v: r.version })
                           : t(r.allowed === 'back' ? 'backTo' : 'forwardTo', {
-                              v: ltr(r.version),
+                              v: r.version,
                             }),
                         r.allowed,
                         r.previous && r.allowed === 'back',

@@ -99,10 +99,10 @@ test('unknown café, bad slug and wrong method get a clear error', async () => {
 
 test('a first visit in the tab is counted once, by table and language, with no personal data', async () => {
   const { call, DB, waits } = setup();
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar&nv=1');
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar&nv=1');
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar');
-  await call('/api/boot?cafe=demo&lang=xx&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en');
+  await call('/api/boot?cafe=demo&lang=ar&nv=1'); // not a DigiMenu language since D-071
   await Promise.all(waits);
   const rows = (
     await DB.prepare(
@@ -113,7 +113,7 @@ test('a first visit in the tab is counted once, by table and language, with no p
     rows.map((r) => [r.dim, r.value]),
     [
       ['-|-', 1],
-      ['t5|ar', 2],
+      ['t5|en', 2],
     ],
   );
 });
@@ -242,4 +242,22 @@ test('fixtures all-on and all-off (MOD-03): off loads exactly what the core alon
   );
   assert.deepEqual(exts(allOff), [], 'no trace when off');
   assert.ok(size(allOn) > size(allOff));
+});
+
+test('a café configuration written before D-071 never offers Arabic', async () => {
+  const { DB, call } = setup();
+  const row = /** @type {any} */ (
+    await DB.prepare(
+      "SELECT v.cafe_id, v.version_no, v.body FROM config_versions v JOIN cafes c ON c.id = v.cafe_id AND v.version_no = c.active_config_version WHERE c.slug = 'demo'",
+    ).first()
+  );
+  const old = JSON.parse(String(row.body));
+  old.languages = { enabled: ['fr', 'ar', 'en'], default: 'ar' };
+  old.names = { ...old.names, ar: 'x' };
+  await DB.prepare('UPDATE config_versions SET body = ?1 WHERE cafe_id = ?2 AND version_no = ?3')
+    .bind(JSON.stringify(old), row.cafe_id, row.version_no)
+    .run();
+  clearCaches();
+  const boot = await (await call('/api/boot?cafe=demo')).json();
+  assert.deepEqual(boot.cafe.languages, { enabled: ['fr', 'en'], default: 'fr' });
 });

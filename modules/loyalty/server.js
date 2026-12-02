@@ -38,7 +38,7 @@ export function rule(settings) {
     reward:
       settings?.reward && typeof settings.reward.fr === 'string'
         ? settings.reward
-        : { fr: 'Une récompense', ar: 'مكافأة', en: 'A reward' },
+        : { fr: 'Une récompense', en: 'A reward' },
     minOrderTotal: Number.isSafeInteger(min) && min > 0 ? min : 0,
   };
 }
@@ -333,7 +333,7 @@ export const routes = {
     const notice = await api.db
       .prepare('SELECT version_no FROM privacy_notice_versions ORDER BY version_no DESC LIMIT 1')
       .first();
-    const lang = ['fr', 'ar', 'en'].includes(body.lang) ? body.lang : 'fr';
+    const lang = ['fr', 'en'].includes(body.lang) ? body.lang : 'fr';
     const writes = [
       api.db
         .prepare(

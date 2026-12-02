@@ -47,7 +47,7 @@ Actions → Variables), comma-separated GitHub usernames. Only repository admins
 | --- | --- | --- | --- |
 | 1 | Hygiene: `npm ci` from lockfile, secret scan, licence check | **Live** (licence check planned) | — |
 | 2 | Lint + types: ESLint with import boundaries, `tsc --checkJs` (+ Prettier) | **Live** (Stylelint planned with the first CSS) | Stylelint |
-| 3 | Module contract: manifest, FR/AR/EN keys, tests + guide, version bump, import scan | Planned (first module) | — (our own script in `tools/`) |
+| 3 | Module contract: manifest, FR/EN keys, tests + guide, version bump, import scan | Planned (first module) | — (our own script in `tools/`) |
 | 4 | Unit tests (`node:test`) | **Live** (smoke test only for now) | — |
 | 5 | Config validation: demo + fixtures on the candidate | Planned (S1 MVP) | Ajv (standalone) |
 | 6 | Migrations: fresh DB + forward/back round trip | Planned (first migration) | Wrangler |
@@ -55,7 +55,7 @@ Actions → Variables), comma-separated GitHub usernames. Only repository admins
 | 8 | Snapshots: demo, all-on, all-off fixtures | Planned (S1 MVP) | — |
 | 9 | E2E smoke: Playwright, mobile + throttled 3G | Planned | Playwright |
 | 10 | Budgets: ≤ 200 KB and ≤ 15 requests per café | Planned | Playwright |
-| 11 | Accessibility: axe-core, LTR and RTL | Planned | @axe-core/playwright |
+| 11 | Accessibility: axe-core, French and English | Planned | @axe-core/playwright |
 | 12 | Printed links (deploy repo only) | Planned (before the 13 Nov link freeze) | Playwright |
 | 13 | Release | Placeholder (`release.yml`: version + changelog EN/FR check live; `deploy.yml`: actor guard + window check live) | — |
 

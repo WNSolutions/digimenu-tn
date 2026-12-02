@@ -15,7 +15,7 @@
  */
 import { releaseCard } from './release.js';
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const MODULES_TEXT = {
   fr: {
     tab: 'Modules',
@@ -67,67 +67,67 @@ export const MODULES_TEXT = {
     noticeSeen: 'Vu',
     noticeOpen: 'Ouvrir',
   },
-  ar: {
-    tab: 'الوحدات',
+  en: {
+    tab: 'Modules',
     intro:
-      'وظائف هذا المقهى. الإيقاف يزيل فورًا شاشة الوحدة وحقولها وطلباتها؛ وتبقى بياناتها محفوظة.',
-    managerNote: 'لتشغيل وحدة أو إيقافها، اطلب ذلك من الإدارة.',
-    on: 'مفعّلة',
-    off: 'متوقفة',
-    missing: 'مفعّلة، لكن ينقصها: {what}. تبقى متوقفة حتى يُملأ ذلك.',
-    notInRelease: 'ليست في نسخة هذا المقهى ({r}).',
-    paid: 'بمقابل (يدفعه المقهى)',
-    experimental: 'جديدة',
-    turnOn: 'تشغيل',
-    turnOff: 'إيقاف',
-    confirmOff: 'تأكيد: إيقاف',
-    askOn: 'طلب التشغيل',
-    requested: 'طلب {n} التشغيل، {d}. في انتظار الإدارة.',
-    approve: 'موافقة',
-    reject: 'رفض',
-    doneOn: 'تم تشغيل {m}. يراها الحرفاء خلال دقيقة.',
-    doneOff: 'تم إيقاف {m}. لن يراها الحرفاء خلال دقيقة.',
-    alsoOff: 'أوقفت أيضًا لأنها تحتاجها: {m}.',
-    doneRequest: 'أُرسل الطلب. ستراه الإدارة عند فتح التطبيق.',
-    doneApprove: 'تمت الموافقة: {m} مفعّلة.',
-    doneReject: 'رُفض الطلب.',
-    missingDependency: 'يجب أولًا تشغيل: {m}.',
-    conflict: 'لا يمكن تشغيلها مع: {m}.',
-    notInReleaseErr: 'هذه الوحدة ليست في نسخة هذا المقهى ({r}). حدّث النسخة أولًا.',
-    paidOnly: 'وحدة بمقابل: تشغّلها الإدارة فقط، بموافقة كتابية من المقهى.',
-    already: 'هناك طلب ينتظر الإدارة بالفعل.',
-    forbidden: 'دورك لا يسمح بهذا التغيير.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    history: 'السجل',
-    noHistory: 'لا تغييرات حتى الآن.',
-    hOn: 'تشغيل {m}',
-    hOff: 'إيقاف {m}',
-    hAlso: ' (و{m})',
-    hRequest: 'طلب تشغيل {m}',
-    hBy: '{n}، {d}',
-    dApproved: 'وافق عليه {n}',
-    dRejected: 'رفضه {n}',
-    dReplaced: 'استُبدل',
-    someone: 'شخص ما',
-    noticeTitle: 'تغييرات وحدات للاطلاع',
-    noticePending: '{c}: {n} يطلب تشغيل {m}.',
-    noticeOff: '{c}: أوقف {n} {m}، {d}.',
-    noticeOn: '{c}: شغّل {n} {m}، {d}.',
-    noticeSeen: 'اطلعت',
-    noticeOpen: 'فتح',
+      "This café's features. Switching one off removes its screen, fields and requests at once; its data is kept.",
+    managerNote: 'To switch a module on or off, ask the administrator.',
+    on: 'On',
+    off: 'Off',
+    missing: 'On, but missing: {what}. It stays off until that is filled in.',
+    notInRelease: "Not in this café's version ({r}).",
+    paid: 'Paid (paid by the café)',
+    experimental: 'New',
+    turnOn: 'Switch on',
+    turnOff: 'Switch off',
+    confirmOff: 'Confirm: switch off',
+    askOn: 'Ask to switch it on',
+    requested: 'Requested by {n}, {d}. Waiting for the administrator.',
+    approve: 'Approve',
+    reject: 'Refuse',
+    doneOn: '{m} is on. Customers see it within a minute.',
+    doneOff: '{m} is off. Customers no longer see it within a minute.',
+    alsoOff: 'Also switched off, because it needs it: {m}.',
+    doneRequest: 'Request sent. The administrator will see it when opening the app.',
+    doneApprove: 'Approved: {m} is on.',
+    doneReject: 'Request refused.',
+    missingDependency: 'First switch on: {m}.',
+    conflict: 'Cannot be on together with: {m}.',
+    notInReleaseErr: "This module is not in this café's version ({r}). Update the version first.",
+    paidOnly: "Paid module: only the administrator switches it on, with the café's written OK.",
+    already: 'A request is already waiting for the administrator.',
+    forbidden: 'Your role does not allow this change.',
+    error: 'Something went wrong. Try again.',
+    history: 'History',
+    noHistory: 'No changes yet.',
+    hOn: '{m} switched on',
+    hOff: '{m} switched off',
+    hAlso: ' (and {m})',
+    hRequest: '{m} requested',
+    hBy: '{n}, {d}',
+    dApproved: 'approved by {n}',
+    dRejected: 'refused by {n}',
+    dReplaced: 'replaced',
+    someone: 'someone',
+    noticeTitle: 'Module changes to look at',
+    noticePending: '{c}: {n} asks to switch on {m}.',
+    noticeOff: '{c}: {n} switched off {m}, {d}.',
+    noticeOn: '{c}: {n} switched on {m}, {d}.',
+    noticeSeen: 'Seen',
+    noticeOpen: 'Open',
   },
 };
 
 /**
  * @typedef {object} ModulesDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {() => void} signedOut
  */
 
-/** @param {'fr' | 'ar'} lang */
+/** @param {'fr' | 'en'} lang */
 const texts =
   (lang) =>
   (/** @type {string} */ key, /** @type {Record<string, string>} */ vars = {}) =>
@@ -136,32 +136,30 @@ const texts =
     );
 
 /**
- * "25/11 18:47" in both languages (Western digits, as for prices), isolated left to right
- * (U+2066 … U+2069) so it stays in order inside an Arabic sentence.
+ * "25/11 18:47" in both languages (Western digits, as for prices).
  * @param {string} iso
  */
 function when(iso) {
-  return `\u2066${new Date(iso).toLocaleString('fr-TN', {
+  return `${new Date(iso).toLocaleString('fr-TN', {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
     numberingSystem: 'latn',
-  })}\u2069`;
+  })}`;
 }
 
-/** @param {any} text @param {'fr' | 'ar'} lang */
+/** @param {any} text @param {'fr' | 'en'} lang */
 const pick = (text, lang) => (text ? text[lang] || text.fr || '' : '');
 
 /**
  * Names of modules for a message, in the staff's language.
  * @param {string[]} keys
  * @param {Record<string, any>} byKey
- * @param {'fr' | 'ar'} lang
+ * @param {'fr' | 'en'} lang
  */
-const names = (keys, byKey, lang) =>
-  keys.map((k) => pick(byKey[k]?.title, lang) || k).join(lang === 'ar' ? '، ' : ', ');
+const names = (keys, byKey, lang) => keys.map((k) => pick(byKey[k]?.title, lang) || k).join(', ');
 
 /**
  * @param {HTMLElement} body
@@ -411,7 +409,7 @@ export function modulesView(body, d) {
 /**
  * For Admin, on start: what others changed in any café's modules, and requests to decide.
  * Seen changes are remembered on this device only (a convenience); requests stay until decided.
- * @param {{ h: ModulesDeps['h'], lang: 'fr' | 'ar', api: ModulesDeps['api'],
+ * @param {{ h: ModulesDeps['h'], lang: 'fr' | 'en', api: ModulesDeps['api'],
  *   open: (cafe: string) => void, seen: () => void }} d
  * @returns {Promise<HTMLElement | null>}
  */

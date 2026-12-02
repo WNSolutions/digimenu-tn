@@ -36,7 +36,7 @@ Total : 5,800 DT
 Envoyé depuis la carte DigiMenu
 ```
 
-Sold-out lines are left out. If the customer reads the menu in another language, the message says so ("Langue du client : arabe").
+Sold-out lines are left out. If the customer reads the menu in another language, the message says so ("Langue du client : anglais").
 
 ## When the café is closed
 

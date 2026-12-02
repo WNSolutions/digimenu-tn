@@ -10,7 +10,7 @@
 | [`snapshot/`](snapshot/README.md) | rendered menu, checkout fields and totals of the demo café and fixtures | output changes without a changelog entry |
 | [`e2e/`](e2e/README.md) | a customer and a staff member using the system on a slow phone | any step fails |
 | [`budget/`](budget/README.md) | page weight, request count, CPU time, quota cost | a limit is exceeded |
-| [`a11y/`](a11y/README.md) | accessibility in French, Arabic (right-to-left) and English | a WCAG 2.1 AA violation is found |
+| [`a11y/`](a11y/README.md) | accessibility in French and English | a WCAG 2.1 AA violation is found |
 
 ## Where unit tests live
 

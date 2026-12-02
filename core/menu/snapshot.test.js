@@ -20,7 +20,7 @@ const source = () => ({
     {
       id: 'c-1',
       sort: 1,
-      title: { fr: 'Cafés', ar: 'قهوة' },
+      title: { fr: 'Cafés', en: 'Coffee' },
       groups: [
         {
           id: 'g-1',
@@ -83,4 +83,11 @@ test('invalid entries are reported and left out; the rest is still built', () =>
   assert.ok(problems.some((p) => p.includes('no valid price')));
   const names = snapshot.categories[0].groups[0].items.map((i) => i.name.fr);
   assert.deepEqual(names, ['Café crème', 'Cappuccino', 'Doublon']);
+});
+
+test('texts keep French and English only: an older Arabic text is left out (D-071)', () => {
+  const s = source();
+  s.categories[1].title = /** @type {any} */ ({ fr: ' Cafés ', ar: 'x', en: ' Coffee ' });
+  const { snapshot } = buildSnapshot(s, 1);
+  assert.deepEqual(snapshot.categories[0].title, { fr: 'Cafés', en: 'Coffee' });
 });

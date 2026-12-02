@@ -93,7 +93,7 @@ export default function register(api) {
       { kind: 'text', tone: 'muted', text: t('none.claim') },
       {
         kind: 'form',
-        fields: [{ id: 'code', label: t('claim.label'), maxlength: 14, ltr: true }],
+        fields: [{ id: 'code', label: t('claim.label'), maxlength: 14 }],
         submit: t('claim.submit'),
         run: async (values) => {
           const res = await api.call('claim', { code: values.code ?? '' });

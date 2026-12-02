@@ -7,7 +7,7 @@
  * exactly 4,050 DT, with no rounding drift. The same functions run on the phone, at the edge and
  * in the tools, so the customer and the server always agree on a total.
  *
- * Display (docs/design/foundations.md §4.4): the same in French, Arabic and English: Western
+ * Display (docs/design/foundations.md §4.4): the same in French and English: Western
  * digits, a comma before exactly 3 millime digits, a narrow no-break space between thousands and
  * a no-break space before "DT": `4,500 DT`, `1 250,000 DT`.
  */

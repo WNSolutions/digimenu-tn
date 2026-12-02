@@ -3,8 +3,8 @@
 /**
  * QR table cards (US-32, issue #13): one print page per table, in the brand's table-tent design
  * (D-060: 100 × 145 mm with 3 mm bleed, emerald with a champagne frame, the table's QR code in
- * emerald on an ivory panel, "TABLE 07", the scan line in English, French and Arabic, and the
- * short address).
+ * emerald on an ivory panel, "TABLE 07", the scan line in English and French, and the short
+ * address).
  *
  *   node tools/qr/cards.js                          demo cards for the demo café (HTML)
  *   node tools/qr/cards.js --pdf cards.pdf          the same as a PDF (needs Playwright)
@@ -106,14 +106,11 @@ function fontFaces() {
     'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
   const latinExt =
     'U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
-  const arabic =
-    'U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC';
   return [
     face('jost', 'jost-latin-400-normal.woff2', 'Jost', 400, latin),
     face('jost', 'jost-latin-ext-400-normal.woff2', 'Jost', 400, latinExt),
     face('jost', 'jost-latin-500-normal.woff2', 'Jost', 500, latin),
     face('jost', 'jost-latin-ext-500-normal.woff2', 'Jost', 500, latinExt),
-    face('cairo', 'cairo-arabic-400-normal.woff2', 'Cairo', 400, arabic),
   ].join('\n');
 }
 
@@ -143,7 +140,6 @@ export function cardsHtml({ cafe, cards, base, demo, mark }) {
     <p class="table">TABLE ${esc(tableText(c.label))}</p>
   </div>
   <p class="scan">Scan for the menu · Scannez pour le menu</p>
-  <p class="scan ar" lang="ar" dir="rtl">امسح للقائمة</p>
   <p class="short">${esc(host)}/${esc(cafe.slug)}</p>
 </section>`,
   );
@@ -171,8 +167,7 @@ body { font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif; -webkit-print-c
 .qr { position: absolute; top: 7mm; left: 7.5mm; width: 50mm; height: 50mm; }
 .table { position: absolute; bottom: 4mm; inset-inline: 0; margin: 0; color: ${COLOURS.emerald}; font-weight: 500; font-size: 5mm; letter-spacing: 0.22em; margin-inline-end: -0.22em; }
 .scan { position: absolute; inset-inline: 8mm; margin: 0; font-size: 3.9mm; }
-.scan:not(.ar) { top: 116mm; }
-.scan.ar { top: 123mm; font-family: 'Cairo', sans-serif; font-size: 4.4mm; }
+.scan { top: 118mm; }
 .short { position: absolute; top: 132.5mm; inset-inline: 8mm; margin: 0; color: ${COLOURS.champagne}; font-weight: 500; font-size: 3.7mm; letter-spacing: 0.02em; }
 </style>
 </head>
