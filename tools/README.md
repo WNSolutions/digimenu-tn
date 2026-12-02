@@ -8,7 +8,8 @@
 |---|---|---|
 | [`qr/`](qr/README.md) | QR table cards in the tent design, as HTML or PDF, and the printed-links log (`npm run cards`) | Prototype now; print-ready files with #25 |
 | [`import/`](import/README.md) | Imports a café menu from the spreadsheet template, reporting bad rows | Sprint 1 |
-| [`validate/`](validate/README.md) | Checks a café configuration, the same validator as the server | Sprint 1 |
+| [`validate/`](validate/README.md) | Checks a café's onboarding folder: configuration, menu, tables, media (`node tools/validate/cafe.js`) | Ready (#25) |
+| [`tables/`](tables/README.md) | Adds tables to a café's list, each with a new check code | Ready (#25) |
 | [`release/`](release/README.md) | Builds a release bundle and checks a release window | Sprint 1 (build), Sprint 3 (window) |
 | [`demo/`](demo/README.md) | Builds the demo café's boot data, and the demo as one standalone HTML file (`npm run demo`) | Sprint 1 |
 | [`seed/`](seed/seed.js) | Writes the SQL that puts a café (configuration, tables, menu, first snapshot) into D1 (`npm run seed`) | Sprint 3 |
