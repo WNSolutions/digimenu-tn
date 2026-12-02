@@ -5,11 +5,10 @@
   "status": "demo",
   "names": {
     "fr": "Café Démo Jasmin",
-    "ar": "مقهى ياسمين التجريبي",
     "en": "Jasmin Demo Café"
   },
   "languages": {
-    "enabled": ["fr", "ar", "en"],
+    "enabled": ["fr", "en"],
     "default": "fr"
   },
   "menu": {
@@ -18,7 +17,6 @@
   "info": {
     "address": {
       "fr": "Adresse fictive — café de démonstration",
-      "ar": "عنوان وهمي — مقهى للتجربة",
       "en": "Fictional address — demonstration café"
     }
   },
@@ -60,7 +58,7 @@
       "enabled": true,
       "settings": {
         "stampsNeeded": 10,
-        "reward": { "fr": "Un café offert", "ar": "قهوة مجانية", "en": "A free coffee" }
+        "reward": { "fr": "Un café offert", "en": "A free coffee" }
       }
     }
   },

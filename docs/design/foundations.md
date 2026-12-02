@@ -46,7 +46,7 @@ What "as is" means in a web page:
 | Haptics | None: Safari has no vibration API, and feedback never depends on it (`playing-haptics.md › Best practices`: "Make haptics optional.") | Staff alerts may also vibrate (ADR-0007); customers get no vibration |
 | Swipe back | Every sheet and step is a browser history entry, so the iPhone edge swipe and the Android Back button both close the top layer first | Same |
 
-**Not ours to use:** Apple's font files (SF Pro, SF Arabic, New York), SF Symbols or drawings that imitate them, Apple logos, Apple Pay marks. iPhones still show San Francisco because we ask for the **system font** ([§4.1](#41-font-stack)); `typography.md › Using system fonts` says "don’t embed system fonts in your app or game".
+**Not ours to use:** Apple's font files (SF Pro, New York), SF Symbols or drawings that imitate them, Apple logos, Apple Pay marks. iPhones still show San Francisco because we ask for the **system font** ([§4.1](#41-font-stack)); `typography.md › Using system fonts` says "don’t embed system fonts in your app or game".
 
 ## 2. Colour
 
@@ -153,7 +153,7 @@ Worked examples (computed):
 | Success green | Done, sent, accepted, available, switch on | `circle-check` or `check` icon, past-tense words |
 | Warning amber | Look at this soon: new order waiting, price changed, ordering paused, offline | `bell-ring`, `triangle-alert` or `wifi-off`, a short sentence |
 | Danger red | Failed, rejected, late, destructive, unread badge | `triangle-alert` or `clock`, words that say what to do |
-| Neutral grey | Sold out (a normal part of café life, not an error) | The word "Épuisé / Sold Out / غير متوفر" |
+| Neutral grey | Sold out (a normal part of café life, not an error) | The word "Épuisé / Sold Out" |
 | Focus blue | Keyboard focus only | A 3 px ring with 2 px offset |
 
 Red can mean good luck or danger depending on culture (`color.md › Inclusive color`); in a Tunisian café red brands are common, which is one more reason danger never relies on red alone.
@@ -215,20 +215,20 @@ Glass is used on exactly **two surfaces**: the customer top bar and the admin ta
 ### 4.1 Font stack
 
 ```text
-system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif
+system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 ```
 
 | Device | What people see |
 |---|---|
-| iPhone, iPad, Mac | San Francisco (SF Pro, and SF Arabic for Arabic), with Apple's optical sizes and tracking applied by the system |
-| Android | Roboto for Latin; the phone's Arabic system font (Noto) for Arabic |
-| Windows laptop | Segoe UI (Latin and Arabic) |
+| iPhone, iPad, Mac | San Francisco (SF Pro), with Apple's optical sizes and tracking applied by the system |
+| Android | Roboto |
+| Windows laptop | Segoe UI |
 
 One family, no web fonts: 0 KB and 0 requests (`typography.md › Conveying hierarchy`: "Minimize the number of typefaces you use"). Café brand fonts are not loaded: the café's identity is its name, logo and colour.
 
 A café's own theme is the other exception ([ADR-0014](../adr/0014-cafe-themes.md), D-070): a café may choose a display font for titles and prices from the toolkit's curated list (today Mohave, about 15 KB per style), declared in the menu CSS and downloaded only by the menus that use it.
 
-DigiMenu's own screens are the exception (D-068, 25 Nov 2026): the home page, the staff sign-in and the staff app's frame wear the DigiMenu brand, with Jost and Cairo (about 10 to 14 KB per weight, loaded only for the characters on screen) from [`platform/brand/`](../../platform/brand/README.md). The customer page never loads them.
+DigiMenu's own screens are the exception (D-068, 25 Nov 2026): the home page, the staff sign-in and the staff app's frame wear the DigiMenu brand, with Jost (about 10 to 14 KB per weight) from [`platform/brand/`](../../platform/brand/README.md). The customer page never loads them.
 
 ### 4.2 Text size follows the reader (Dynamic Type)
 
@@ -241,38 +241,37 @@ DigiMenu's own screens are the exception (D-068, 25 Nov 2026): the home page, th
 
 ### 4.3 Type scale
 
-Sizes at the default Text Size. Line heights are unitless tokens with **Latin / Arabic** values: Arabic script has tall letters, descenders and vowel marks, so it gets about 20 % more (judgment; `typography.md › Using system fonts` also warns against tight leading for three or more lines).
+Sizes at the default Text Size. Line heights are unitless tokens (`typography.md › Using system fonts` warns against tight leading for three or more lines). Until 2 Dec 2026 Arabic had its own, larger values; DigiMenu is French and English only since [ADR-0015](../adr/0015-languages-french-english.md).
 
 | Style | Token | Size | Weight | Line height | Apple's style (Large) | Used for |
 |---|---|---|---|---|---|---|
-| Display | `--dm-display` | 48 px (max 64) | 700 | tight 1.2 / 1.4 | — (ours) | Number on the ticket |
+| Display | `--dm-display` | 48 px (max 64) | 700 | tight 1.2 | — (ours) | Number on the ticket |
 | Large Title | `--dm-large-title` | 34 px (max 48) | 700 | tight | Large Title 34 | Café name |
 | Title 1 | `--dm-title-1` | 28 px (max 40) | 700 | tight | Title 1 28 | Order number on staff cards, table on show-to-waiter |
 | Title 2 | `--dm-title-2` | 22 px (max 34) | 700 | tight | Title 2 22 | Category headings |
-| Title 3 | `--dm-title-3` | 20 px | 600 | ui 1.3 / 1.5 | Title 3 20 | Sheet titles, show-to-waiter lines (≥ 18 px, US-10) |
+| Title 3 | `--dm-title-3` | 20 px | 600 | ui 1.3 | Title 3 20 | Sheet titles, show-to-waiter lines (≥ 18 px, US-10) |
 | Headline | `--dm-body` + 600 | 17 px | 600 | ui | Headline 17 | Item names, button labels, totals |
-| Body | `--dm-body` | 17 px | 400 | text 1.45 / 1.7 | Body 17 | Paragraphs, field text |
+| Body | `--dm-body` | 17 px | 400 | text 1.45 | Body 17 | Paragraphs, field text |
 | Callout | `--dm-callout` | 16 px | 400 | text | Callout 16 | Descriptions, privacy notice, help under fields |
-| Footnote | `--dm-footnote` | 13 px (Arabic 14) | 400 | ui | Footnote 13 | Times, "updated at", attribution line |
-| Caption | `--dm-footnote` + 600 | 13 px (Arabic 14) | 600 | ui | Caption 1 12, Caption 2 11 | Chips, badges, tab labels |
+| Footnote | `--dm-footnote` | 13 px | 400 | ui | Footnote 13 | Times, "updated at", attribution line |
+| Caption | `--dm-footnote` + 600 | 13 px | 600 | ui | Caption 1 12, Caption 2 11 | Chips, badges, tab labels |
 
 Weights are 400, 600 and 700 only (`typography.md › Ensuring legibility`: "In general, avoid light font weights.").
 
-**Why 13 px and not Apple's 11 pt minimum.** `accessibility.md › Vision` gives 17 pt default and 11 pt minimum on iOS. We keep 17 px and raise the floor to 13 px (14 px in Arabic), as judgment, for three reasons: (1) Apple's small styles grow along their own Dynamic Type curves, while ours scale with one `rem`, so a floor (`max(13px, …)`) protects the smallest sizes; (2) Arabic letters look smaller than Latin at the same size; `right-to-left.md › Controls` suggests "about 2 points" more when Arabic sits next to capitalised Latin text; (3) customers read on terraces in sunlight and on entry-level screens (`color.md › Best practices`: "Test your app’s color scheme under a variety of lighting conditions."). Body text stays at 16 px or more, as NFR-07 requires.
+**Why 13 px and not Apple's 11 pt minimum.** `accessibility.md › Vision` gives 17 pt default and 11 pt minimum on iOS. We keep 17 px and raise the floor to 13 px, as judgment, for two reasons: (1) Apple's small styles grow along their own Dynamic Type curves, while ours scale with one `rem`, so a floor (`max(13px, …)`) protects the smallest sizes; (2) customers read on terraces in sunlight and on entry-level screens (`color.md › Best practices`: "Test your app’s color scheme under a variety of lighting conditions."). Body text stays at 16 px or more, as NFR-07 requires.
 
-**Never:** letter-spacing on text (the system font sets its own tracking, and spacing breaks Arabic joining); `text-transform: uppercase` (Arabic has no capitals and French capitals lose accents).
+**Never:** letter-spacing on text (the system font sets its own tracking); `text-transform: uppercase` (French capitals lose accents).
 
-### 4.4 Numbers, prices and mixed scripts
+### 4.4 Numbers and prices
 
 | Rule | Example | Why |
 |---|---|---|
-| Western digits in every language, from `Intl.NumberFormat` with `numberingSystem: 'latn'` | `4,500 DT` in FR, AR and EN | NFR-21 |
+| Western digits in every language, from `Intl.NumberFormat` with `numberingSystem: 'latn'` | `4,500 DT` in FR and EN | NFR-21 |
 | Comma before 3 millime digits, always 3 | `4,500 DT`, `12,000 DT`, `0,500 DT` | US-03 |
 | Thousands with a narrow no-break space | `1 250,000 DT` | French convention |
 | No-break space before `DT` | `4,500 DT` never breaks before `DT` | Craft |
 | `font-variant-numeric: tabular-nums` on prices, quantities, order numbers, times | Columns of prices line up | Judgment |
-| The unit is `DT` in every language, Arabic included (D-045); every price inside `<bdi>` (direction from its own first letter) | The price reads left to right inside Arabic text: `4,500 DT` | `right-to-left.md › Numbers and characters`: "Don’t reverse the order of numerals in a specific number." |
-| Phone numbers, order numbers (`A12`), table labels (`T2`) in `<bdi dir="ltr">` | `+216 XX XXX XXX` stays in order inside Arabic | NFR-21 |
+| The unit is `DT` in every language (D-045); prices, phone numbers, order numbers (`A12`) and table labels (`T2`) sit in their own `<bdi>`, so a café-typed name never reorders the line around them | `4,500 DT`, `+216 XX XXX XXX` | NFR-21 |
 
 ## 5. Layout and navigation
 
@@ -364,46 +363,32 @@ Sizes are in `em`, so icons grow with Text Size (`typography.md › Supporting D
 
 ### 8.3 The icons we need
 
-| Icon (Lucide name) | Meaning | Where | In Arabic (RTL) |
-|---|---|---|---|
-| `plus`, `minus` | Add one, remove one | `+` button, steppers | Same glyphs; stepper order reverses |
-| `x` | Close | Sheets, menus | Same |
-| `chevron-left` | Back | Checkout step, editor | **Flipped** (points right) |
-| `chevron-down` | Opens a menu | Language button, pick-up time | Same |
-| `languages` | Language | Top bar | Same |
-| `info` | Café info | Top bar | Same |
-| `receipt` | My list, the ticket | List capsule, ticket | Same (a real object) |
-| `trash-2` | Remove a line, empty the list | List sheet | Same |
-| `check` | Selected, done | Menus, variant rows | Same (universal mark) |
-| `circle-check` | Sent, accepted, served | Ticket, status | Same |
-| `clock` | Hours, waiting time, late | Header, staff cards | Same (clocks work the same everywhere) |
-| `map-pin`, `phone` | Address, call the café | Info sheet | Same |
-| `message-circle` | WhatsApp hand-off (with the word "WhatsApp"; no WhatsApp logo) | Takeaway checkout | Same |
-| `refresh-cw` | Update order status | Status | Same |
-| `triangle-alert` | Problem, needs attention | Errors, changed prices | Same |
-| `wifi-off` | Offline | Banners | Same |
-| `utensils`, `shopping-bag` | Dine-in, takeaway | Order type, staff cards | Same |
-| Admin only: `bell-ring`, `circle-pause`, `circle-play`, `ban`, `pencil`, `undo-2`, `volume-2`, `book-open`, `chart-column`, `ellipsis`, `eye`, `eye-off` | New order, pause and resume ordering, sold out, edit, undo, sound check, menu tab, sales tab, more, show and hide password | Staff and owner screens | `undo-2` is **flipped**; the rest stay |
+| Icon (Lucide name) | Meaning | Where |
+|---|---|---|
+| `plus`, `minus` | Add one, remove one | `+` button, steppers |
+| `x` | Close | Sheets, menus |
+| `chevron-left` | Back | Checkout step, editor |
+| `chevron-down` | Opens a menu | Language button, pick-up time |
+| `languages` | Language | Top bar |
+| `info` | Café info | Top bar |
+| `receipt` | My list, the ticket | List capsule, ticket |
+| `trash-2` | Remove a line, empty the list | List sheet |
+| `check` | Selected, done | Menus, variant rows |
+| `circle-check` | Sent, accepted, served | Ticket, status |
+| `clock` | Hours, waiting time, late | Header, staff cards |
+| `map-pin`, `phone` | Address, call the café | Info sheet |
+| `message-circle` | WhatsApp hand-off (with the word "WhatsApp"; no WhatsApp logo) | Takeaway checkout |
+| `refresh-cw` | Update order status | Status |
+| `triangle-alert` | Problem, needs attention | Errors, changed prices |
+| `wifi-off` | Offline | Banners |
+| `utensils`, `shopping-bag` | Dine-in, takeaway | Order type, staff cards |
+| Admin only: `bell-ring`, `circle-pause`, `circle-play`, `ban`, `pencil`, `undo-2`, `volume-2`, `book-open`, `chart-column`, `ellipsis`, `eye`, `eye-off` | New order, pause and resume ordering, sold out, edit, undo, sound check, menu tab, sales tab, more, show and hide password | Staff and owner screens |
 
 The 12 admin-only icons weigh 2,552 B raw, 877 B gzip; the admin app's sprite holds them plus the customer set. Each sprite is inlined as a string in its app's script (customer: core, admin: admin app), so icons cost **no request** and appear with the first render. Components draw them with `<svg class="dm-icon"><use href="#i-plus"/></svg>` and set `fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round` in CSS.
 
 ## 9. Right-to-left
 
-Arabic pages carry `<html lang="ar" dir="rtl">`. Because all CSS uses logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`), most mirroring is automatic.
-
-| Mirrors | Does not mirror |
-|---|---|
-| Page layout, alignment, reading order of rows | Digits inside a number, prices, phone numbers, order numbers ("Don’t reverse the order of numerals in a specific number.") |
-| Category bar: starts on the right and scrolls to the left (US-02) | Logos, photos, the QR code ("Don’t flip logos or universal signs and marks."; "Avoid flipping images like photographs") |
-| Back chevron, `undo-2` ("Flip controls that help people navigate or access items in a fixed order.") | `check`, `plus`, `minus`, `clock`, `receipt`, `phone` (real objects and universal marks) |
-| Quantity stepper: minus at the start, plus at the end ("Reverse the order of numerals that show progress or a counting direction") | Latin text inside Arabic (a French dish name stays left-to-right inside its `<bdi>`) |
-| Sheet buttons: Close stays on the leading side, which is the right in Arabic | Swipe-to-dismiss direction of sheets (always down) |
-
-All quotes from `right-to-left.md`. Further rules:
-
-- A paragraph is aligned by **its own language**, not by the page ("Align a paragraph based on its language, not on the current context."): a French description shown in the Arabic menu (missing translation) stays left-aligned in its `<p lang="fr" dir="ltr">`.
-- One- and two-line labels follow the page direction, and all rows of a list share one alignment ("Use a consistent alignment for all text items in a list.").
-- Arabic line heights are larger ([§4.3](#43-type-scale)) and the minimum size is 14 px.
+**Removed on 2 Dec 2026** ([ADR-0015](../adr/0015-languages-french-english.md), D-071): DigiMenu shows French and English only, so no page is right-to-left. The CSS keeps logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) as its house style. A paragraph keeps its own language: a French description shown in the English menu (missing translation) carries `lang="fr"`, so screen readers pronounce it right.
 
 ## 10. Writing
 
@@ -413,24 +398,24 @@ All quotes from `right-to-left.md`. Further rules:
 |---|---|---|
 | Buttons start with a verb | "Ajouter", "Envoyer la commande", "Montrer au serveur" | `writing.md › Best practices`: "Be action oriented." |
 | An action keeps its name to the end | "Envoyer la commande" → "Commande envoyée" | `SKILL.md › Lens 5` |
-| Capitalisation follows each language's Apple convention: **English Title Case** for buttons and titles; **French and Arabic sentence case** | "Send Order" / "Envoyer la commande" | `writing.md › Best practices`: "Adopt capitalization rules that align with your app’s style, then apply them consistently." |
+| Capitalisation follows each language's Apple convention: **English Title Case** for buttons and titles; **French sentence case** | "Send Order" / "Envoyer la commande" | `writing.md › Best practices`: "Adopt capitalization rules that align with your app’s style, then apply them consistently." |
 | No "we", no "Oops" | "Commande non envoyée. Vérifiez la connexion, ou montrez la liste au serveur." | `writing.md › Best practices`: "Avoid using *we* altogether"; "Write clear error messages." |
 | Possessives only where they help, then always the same | "Ma liste" everywhere (avoids confusion with "la carte") | `writing.md › Best practices`: "Use possessive pronouns sparingly." |
 | Errors next to the field, saying how to fix it | "Entrez les 8 chiffres de votre numéro." | `writing.md › Best practices`: "Show hints in text fields." |
 | Empty screens invite the next step | "Votre liste est vide. Touchez + pour ajouter un article." | `writing.md › Best practices`: "Provide clear next steps on any blank screens." |
 | Say "touchez", never "cliquez", on phones | "Touchez pour actualiser" | `writing.md › Best practices` |
 
-Core words (Arabic proposals to be checked by a native reviewer before Sprint 2):
+Core words:
 
-| Concept | FR | EN | AR (proposal) |
-|---|---|---|---|
-| Add | Ajouter | Add | أضف |
-| My list | Ma liste | My List | قائمتي |
-| Show to the waiter | Montrer au serveur | Show to Waiter | أظهر للنادل |
-| Send order | Envoyer la commande | Send Order | أرسل الطلب |
-| Sold out (US-04) | Épuisé | Sold Out | غير متوفر |
-| Order received — No. A12 | Commande reçue — N° A12 | Order Received — No. A12 | تم استلام الطلب — رقم A12 |
-| Ordering paused | Commandes en pause — demandez au serveur | Ordering Paused — Please Ask Your Waiter | الطلبات متوقفة — اطلب من النادل |
+| Concept | FR | EN |
+|---|---|---|
+| Add | Ajouter | Add |
+| My list | Ma liste | My List |
+| Show to the waiter | Montrer au serveur | Show to Waiter |
+| Send order | Envoyer la commande | Send Order |
+| Sold out (US-04) | Épuisé | Sold Out |
+| Order received — No. A12 | Commande reçue — N° A12 | Order Received — No. A12 |
+| Ordering paused | Commandes en pause — demandez au serveur | Ordering Paused — Please Ask Your Waiter |
 
 ## 11. Accessibility baseline
 

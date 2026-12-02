@@ -1,6 +1,6 @@
 # cafes/demo/ — Café Démo Jasmin
 
-A **fictional** café (FR "Café Démo Jasmin", AR "مقهى ياسمين التجريبي", EN "Jasmin Demo Café") that shows everything DigiMenu can do without exposing any real business. Its slug is `demo`, so its table links look like `/demo/t/5`.
+A **fictional** café (FR "Café Démo Jasmin", EN "Jasmin Demo Café") that shows everything DigiMenu can do without exposing any real business. Its slug is `demo`, so its table links look like `/demo/t/5`.
 
 **Status:** configuration, menu, tables and item photos ready. Try it with `npm run dev` or `npm run demo`.
 
@@ -8,7 +8,7 @@ A **fictional** café (FR "Café Démo Jasmin", AR "مقهى ياسمين الت
 
 | Part | Content | Status |
 |---|---|---|
-| [`info.json`](info.json) | Names in FR/AR/EN, opening hours, three languages, dine-in through the staff screen, takeaway through WhatsApp hand-off, a few modules switched on and some off | Ready (draft v0) |
+| [`info.json`](info.json) | Names in FR/EN, opening hours, French and English, dine-in through the staff screen, takeaway through WhatsApp hand-off, a few modules switched on and some off | Ready (draft v0) |
 | [`menu.csv`](menu.csv) | 24 items (29 prices) in 6 categories (coffees, teas, juices, pastries, breakfast, snacks) with size variants, two items sold out, and a few **missing translations on purpose**. Columns: see [`tools/import/`](../../tools/import/README.md) | Ready |
 | [`tables.csv`](tables.csv) | Tables `1` to `10` and `T1`, `T2` (terrace), each with a public demo check code | Ready |
 | [`media/`](media/logo.svg) | `logo.svg`: an invented logo (a jasmine flower); `items/`: five simple drawings (espresso, cappuccino, mint tea, orange juice, croissant), each as a thumbnail and an enlarged photo, given to their items in `menu.csv`'s `photo` column. All drawn for the demo and covered by the toolkit's MIT licence | Ready |

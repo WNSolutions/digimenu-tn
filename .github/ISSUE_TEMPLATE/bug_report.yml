@@ -15,7 +15,7 @@ body:
     attributes:
       label: What happened?
       description: Tell us what went wrong, in a few sentences.
-      placeholder: When I tap "+" on an item in Arabic, the total does not change.
+      placeholder: When I tap "+" on an item in English, the total does not change.
     validations:
       required: true
 
@@ -26,7 +26,7 @@ body:
       description: How can we see the problem ourselves?
       placeholder: |
         1. Open the demo café menu from table 5
-        2. Switch to Arabic
+        2. Switch to English
         3. Tap "+" on an item
         4. Look at the total
     validations:
@@ -80,7 +80,6 @@ body:
       multiple: true
       options:
         - French
-        - Arabic
         - English
     validations:
       required: true

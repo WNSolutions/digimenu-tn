@@ -8,7 +8,7 @@
 
 For the [demo café](../../cafes/demo/README.md) and the [`all-on`](../../cafes/_fixtures/all-on/README.md) and [`all-off`](../../cafes/_fixtures/all-off/README.md) fixtures:
 
-- the rendered menu HTML in French, Arabic and English;
+- the rendered menu HTML in French and English;
 - the checkout fields shown for each order type;
 - list and order totals in millimes for fixed baskets.
 

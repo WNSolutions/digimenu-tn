@@ -3,9 +3,8 @@
  * Shared state of the customer page and the small helpers every view uses.
  */
 import fr from '../i18n/fr.json' with { type: 'json' };
-import ar from '../i18n/ar.json' with { type: 'json' };
 import en from '../i18n/en.json' with { type: 'json' };
-import { translator, pick, dirOf } from '../i18n.js';
+import { translator, pick } from '../i18n.js';
 import { formatPrice, formatShortPrice } from '../money.js';
 
 /** @typedef {import('../i18n.js').Lang} Lang */
@@ -14,7 +13,7 @@ import { formatPrice, formatShortPrice } from '../money.js';
 /** @typedef {import('../list.js').List} List */
 
 /** @type {Record<Lang, import('../i18n.js').Texts>} */
-export const TEXTS = { fr, ar, en };
+export const TEXTS = { fr, en };
 
 /**
  * What `/api/boot` returns (format 1). The platform shell builds it from the café's active
@@ -50,7 +49,6 @@ export const TEXTS = { fr, ar, en };
  * @property {(key: string, vars?: Record<string, string | number>) => string} t
  * @property {(text: LocalizedText | undefined) => { text: string, lang: Lang }} pick
  * @property {(millimes: number) => string} price
- * @property {'ltr' | 'rtl'} dir
  * @property {(list: List) => void} setList
  * @property {(lang: Lang) => void} setLang
  * @property {(message: string) => void} announce
@@ -75,7 +73,6 @@ export const TEXTS = { fr, ar, en };
 export function langParts(lang, prices = 'full') {
   return {
     lang,
-    dir: dirOf(lang),
     t: translator(TEXTS[lang], TEXTS.fr),
     /** @param {LocalizedText | undefined} text */
     pick: (text) => pick(text, lang),

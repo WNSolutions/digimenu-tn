@@ -50,7 +50,7 @@
     },
     "names": {
       "$ref": "#/$defs/localizedText",
-      "description": "Café name as shown to customers. French is required; Arabic and English fall back to French."
+      "description": "Café name as shown to customers. French is required; English falls back to French."
     },
     "languages": {
       "type": "object",
@@ -167,7 +167,7 @@
             },
             "font": {
               "enum": ["mohave"],
-              "description": "Display font for section titles and prices, from the toolkit's curated list (SIL Open Font License, Latin letters only; Arabic stays in the system font)."
+              "description": "Display font for section titles and prices, from the toolkit's curated list (SIL Open Font License)."
             },
             "cover": {
               "type": "string",
@@ -274,7 +274,8 @@
   },
   "$defs": {
     "language": {
-      "enum": ["fr", "ar", "en"]
+      "description": "French and English only (D-071, ADR-0015).",
+      "enum": ["fr", "en"]
     },
     "localizedText": {
       "type": "object",
@@ -282,7 +283,6 @@
       "required": ["fr"],
       "properties": {
         "fr": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "ar": { "type": "string", "minLength": 1, "maxLength": 200 },
         "en": { "type": "string", "minLength": 1, "maxLength": 200 }
       }
     },

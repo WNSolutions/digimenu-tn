@@ -29,16 +29,6 @@ const TEXT = {
     kinds: 'Cafés · Restaurants · Hôtels',
     demo: 'Voir le café de démonstration',
   },
-  ar: {
-    loading: 'جارٍ تحميل القائمة…',
-    badLink: 'هذا الرابط لا يقود إلى أي قائمة. امسح رمز الطاولة من جديد.',
-    failed: 'تعذّر تحميل القائمة. تحقّق من اتصالك.',
-    retry: 'أعد المحاولة',
-    simple: 'عرض مبسّط: الأسماء والأسعار فقط.',
-    landing: 'القائمة، بمسحة واحدة.',
-    kinds: 'مقاهٍ · مطاعم · نُزُل',
-    demo: 'شاهد المقهى التجريبي',
-  },
   en: {
     loading: 'Loading the menu…',
     badLink: 'This link does not lead to a menu. Scan the table code again.',
@@ -51,7 +41,7 @@ const TEXT = {
   },
 };
 
-/** @typedef {'fr' | 'ar' | 'en'} Lang */
+/** @typedef {'fr' | 'en'} Lang */
 /** @typedef {{ cafe: string, table: string | null, code: string | null, page?: string | null }} Link */
 
 /**
@@ -99,10 +89,10 @@ export function bootUrl(link, options = {}) {
  * @returns {Lang}
  */
 export function bootLanguage(saved, phone) {
-  if (saved === 'fr' || saved === 'ar' || saved === 'en') return saved;
+  if (saved === 'fr' || saved === 'en') return saved;
   for (const tag of phone) {
     const base = tag.toLowerCase().split('-')[0];
-    if (base === 'fr' || base === 'ar' || base === 'en') return base;
+    if (base === 'fr' || base === 'en') return base;
   }
   return 'fr';
 }
@@ -197,7 +187,7 @@ function el(tag, className, text) {
 class UnknownCafe extends Error {}
 
 /** Each language named in itself, for the home page's language links. */
-const LANGUAGE_NAMES = { fr: 'Français', ar: 'العربية', en: 'English' };
+const LANGUAGE_NAMES = { fr: 'Français', en: 'English' };
 
 /**
  * The root address: DigiMenu's own home page, in the DigiMenu brand (D-068): the logo, the
@@ -251,14 +241,13 @@ function renderLanding(root, lang) {
   demo.href = '/demo';
 
   const langs = el('ul', 'b-langs');
-  for (const code of /** @type {Lang[]} */ (['fr', 'ar', 'en'])) {
+  for (const code of /** @type {Lang[]} */ (['fr', 'en'])) {
     const button = el('button', 'b-lang', LANGUAGE_NAMES[code]);
     button.setAttribute('type', 'button');
     button.setAttribute('lang', code);
     if (code === lang) button.setAttribute('aria-current', 'true');
     button.addEventListener('click', () => {
       document.documentElement.lang = code;
-      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
       renderLanding(root, code);
     });
     const item = el('li', '');
@@ -363,7 +352,6 @@ async function main() {
   const savedLang = link ? read(local, `dm:${link.cafe}:lang`) : null;
   const lang = bootLanguage(savedLang, navigator.languages ?? [navigator.language]);
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   if (location.pathname === '/') return showLanding(root, lang);
   if (!link) return showMessage(root, TEXT[lang].badLink, null, lang);
   root.querySelector('[role="status"]')?.replaceChildren(TEXT[lang].loading);

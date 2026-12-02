@@ -10,7 +10,7 @@ import { looksLikePhone } from '../staff.js';
 
 /** @type {Record<string, Record<string, string>>} */
 const texts = Object.fromEntries(
-  ['fr', 'ar', 'en'].map((lang) => [
+  ['fr', 'en'].map((lang) => [
     lang,
     JSON.parse(readFileSync(new URL(`../i18n/${lang}.json`, import.meta.url), 'utf8')),
   ]),
@@ -37,7 +37,7 @@ function setup(answer = () => ({ status: 404, data: {} })) {
   register(
     /** @type {Api} */ ({
       key: 'loyalty',
-      settings: { stampsNeeded: 10, reward: { fr: 'Un café offert', ar: 'قهوة مجانية' } },
+      settings: { stampsNeeded: 10, reward: { fr: 'Un café offert', en: 'A free coffee' } },
       texts: (lang) => t(lang),
       pick: (text, lang) => ({
         text: /** @type {any} */ (text)?.[lang] ?? /** @type {any} */ (text)?.fr ?? '',
@@ -60,8 +60,7 @@ function setup(answer = () => ({ status: 404, data: {} })) {
   return { got, store, calls };
 }
 
-test('the three text files have the same keys', () => {
-  assert.deepEqual(Object.keys(texts.ar).sort(), Object.keys(texts.fr).sort());
+test('the French and English text files have the same keys', () => {
   assert.deepEqual(Object.keys(texts.en).sort(), Object.keys(texts.fr).sort());
 });
 
@@ -73,8 +72,8 @@ test('it adds a top-bar button, the card page at /<café>/carte, checkout and po
     'postOrder.block',
     'sheet.page',
   ]);
-  assert.deepEqual(s.got['header.action'][0]({ lang: 'ar' }), {
-    label: 'الوفاء',
+  assert.deepEqual(s.got['header.action'][0]({ lang: 'en' }), {
+    label: 'Loyalty',
     icon: 'gift',
     page: 'card',
   });

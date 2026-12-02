@@ -385,10 +385,6 @@ bdi,
   letter-spacing: 0.02em;
 }
 
-:lang(ar) :is(.dm-title, .dm-category-title, .dm-group-title, .dm-sheet-title, .dm-chip span) {
-  font-style: normal;
-}
-
 .dm-subtitle {
   margin: var(--dm-space-1) 0 0;
   color: var(--dm-ink-2);
@@ -538,10 +534,6 @@ bdi,
   text-transform: uppercase;
 }
 
-:lang(ar) .dm-group-title {
-  letter-spacing: 0;
-}
-
 .dm-items {
   list-style: none;
   margin: var(--dm-space-1) 0 0;
@@ -659,8 +651,8 @@ bdi,
   margin: 0;
 }
 
-/* Item photos (#29, M-08): a 64 px thumbnail at the leading end of the row (on the right in
-   Arabic); the price moves under the description. A failed photo is removed with its frame. */
+/* Item photos (#29, M-08): a 64 px thumbnail at the start of the row; the price moves under the
+   description. A failed photo is removed with its frame. */
 .dm-photo {
   width: 64px;
   height: 64px;
@@ -1618,14 +1610,6 @@ a.dm-prominent {
 .dm-tear::after {
   inset-inline-end: -13px;
   clip-path: inset(0 50% 0 0);
-}
-
-[dir='rtl'] .dm-tear::before {
-  clip-path: inset(0 50% 0 0);
-}
-
-[dir='rtl'] .dm-tear::after {
-  clip-path: inset(0 0 0 50%);
 }
 
 .dm-ticket-lines {

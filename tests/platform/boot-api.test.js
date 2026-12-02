@@ -99,10 +99,10 @@ test('unknown café, bad slug and wrong method get a clear error', async () => {
 
 test('a first visit in the tab is counted once, by table and language, with no personal data', async () => {
   const { call, DB, waits } = setup();
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar&nv=1');
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar&nv=1');
-  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar');
-  await call('/api/boot?cafe=demo&lang=xx&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en&nv=1');
+  await call('/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en');
+  await call('/api/boot?cafe=demo&lang=ar&nv=1'); // not a DigiMenu language since D-071
   await Promise.all(waits);
   const rows = (
     await DB.prepare(
@@ -113,7 +113,7 @@ test('a first visit in the tab is counted once, by table and language, with no p
     rows.map((r) => [r.dim, r.value]),
     [
       ['-|-', 1],
-      ['t5|ar', 2],
+      ['t5|en', 2],
     ],
   );
 });

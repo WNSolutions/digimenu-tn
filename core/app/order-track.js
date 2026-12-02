@@ -16,14 +16,13 @@
  * functions (`kit`), so the release build never splits shared code into an extra file.
  */
 import fr from '../i18n/order/fr.json' with { type: 'json' };
-import ar from '../i18n/order/ar.json' with { type: 'json' };
 import en from '../i18n/order/en.json' with { type: 'json' };
 
 /** @typedef {import('./context.js').Ctx} Ctx */
 /** @typedef {import('./order-store.js').Tracked} Tracked */
 
 /** The texts of "Ma commande", per language (same keys in each, French fallback). */
-export const ORDER_TEXT = /** @type {Record<string, Record<string, string>>} */ ({ fr, ar, en });
+export const ORDER_TEXT = /** @type {Record<string, Record<string, string>>} */ ({ fr, en });
 
 /**
  * What the page hands over: the core's own functions, so nothing is loaded twice.
@@ -262,7 +261,6 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
       closeLabel: ctx.t('sheet.close'),
       grabberLabels: [ctx.t('sheet.expand'), ctx.t('sheet.collapse')],
       lang: ctx.lang,
-      dir: ctx.dir,
       onClose: () => {
         const i = listeners.indexOf(fill);
         if (i >= 0) listeners.splice(i, 1);

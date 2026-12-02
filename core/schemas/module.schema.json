@@ -119,11 +119,10 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fr", "ar", "en"],
-      "description": "Interface texts per language, outside the code (MOD-17). Keys must be identical in all three files.",
+      "required": ["fr", "en"],
+      "description": "Interface texts per language, outside the code (MOD-17): French and English (D-071). Keys must be identical in both files.",
       "properties": {
         "fr": { "$ref": "#/$defs/relativePath" },
-        "ar": { "$ref": "#/$defs/relativePath" },
         "en": { "$ref": "#/$defs/relativePath" }
       }
     },
@@ -330,7 +329,6 @@
       "required": ["fr"],
       "properties": {
         "fr": { "type": "string", "minLength": 1 },
-        "ar": { "type": "string", "minLength": 1 },
         "en": { "type": "string", "minLength": 1 }
       }
     }

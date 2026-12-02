@@ -70,14 +70,7 @@ export const ERRORS = [
       const juices = rows.find((x) => x[col.group_fr] === 'Fraîches');
       const r = rows.find((x) => x[col.item_fr] === 'Croissant');
       if (r && juices)
-        for (const c of [
-          'category_fr',
-          'category_ar',
-          'category_en',
-          'group_fr',
-          'group_ar',
-          'group_en',
-        ])
+        for (const c of ['category_fr', 'category_en', 'group_fr', 'group_en'])
           r[col[c]] = juices[col[c]];
     },
     find: '"Croissant" is in the drinks ("Jus et boissons › Fraîches")',

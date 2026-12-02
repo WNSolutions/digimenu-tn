@@ -6,16 +6,16 @@
  * with the order (orders.ext.payment_choice.method). No answer is fine unless the café made the
  * choice required (and only while at least two ways are offered, since the phone asks nothing
  * otherwise). Fail-closed: anything else refuses the order, and the phone says so.
- * orderCard: what staff read on the order card, in French and Arabic.
+ * orderCard: what staff read on the order card, in French and English.
  *
  * Imports nothing from the platform (MOD-02); the list is repeated from client.js on purpose.
  */
 
 const METHODS = ['cash', 'card', 'mobile'];
 const NAMES = {
-  cash: { fr: 'espèces', ar: 'نقدًا' },
-  card: { fr: 'carte bancaire', ar: 'بطاقة بنكية' },
-  mobile: { fr: 'paiement mobile', ar: 'الدفع عبر الهاتف' },
+  cash: { fr: 'espèces', en: 'cash' },
+  card: { fr: 'carte bancaire', en: 'bank card' },
+  mobile: { fr: 'paiement mobile', en: 'mobile payment' },
 };
 
 /** @param {any} settings */
@@ -43,12 +43,12 @@ export async function validate(api, { input }) {
 
 /**
  * @param {{ ext: unknown }} c
- * @returns {{ fr: string, ar: string } | null}
+ * @returns {{ fr: string, en: string } | null}
  */
 export function orderCard({ ext }) {
   const method = /** @type {any} */ (ext)?.method;
   const name = Object.hasOwn(NAMES, method)
     ? NAMES[/** @type {keyof typeof NAMES} */ (method)]
     : null;
-  return name ? { fr: `Paiement : ${name.fr}`, ar: `الدفع: ${name.ar}` } : null;
+  return name ? { fr: `Paiement : ${name.fr}`, en: `Payment: ${name.en}` } : null;
 }

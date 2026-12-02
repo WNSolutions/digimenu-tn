@@ -2,7 +2,7 @@
 
 The **admin app**, served on the separate staff/admin host. One app, with screens shown according to the signed-in role.
 
-**Status:** In progress — sign-in (first password with a one-time code, password stretched on the device, ADR-0006), the orders screen (new orders every 10 s with a sound, "Reçue" / "Pas reçue" for WhatsApp orders, accept, ready, served) and the menu editor (sold out for staff, prices for managers, D-045 question for whole numbers) are built. French and Arabic. **Accounts (#18, 25 Nov 2026):** the **Équipe** tab (Manager: Staff of their café; Admin: every café account and its role) creates accounts and gives one-time codes shown once, disables and re-enables; **Mon compte** (everyone) lists the devices signed in and signs one or all others out, changes the own password and signs out ([`team.js`](team.js)). A Maintainer sees test orders only and no loyalty panel. **Visites (#27):** visits per day, week, table, language and hour for the Manager, Maintainer and Admin, and Admin's impact files (one CSV for all cafés, one per café) ([`visits.js`](visits.js)). The frame wears the DigiMenu brand (D-068). Next: dashboard, module switches.
+**Status:** In progress — sign-in (first password with a one-time code, password stretched on the device, ADR-0006), the orders screen (new orders every 10 s with a sound, "Reçue" / "Pas reçue" for WhatsApp orders, accept, ready, served) and the menu editor (sold out for staff, prices for managers, D-045 question for whole numbers) are built. French and English (ADR-0015). **Accounts (#18, 25 Nov 2026):** the **Équipe** tab (Manager: Staff of their café; Admin: every café account and its role) creates accounts and gives one-time codes shown once, disables and re-enables; **Mon compte** (everyone) lists the devices signed in and signs one or all others out, changes the own password and signs out ([`team.js`](team.js)). A Maintainer sees test orders only and no loyalty panel. **Visites (#27):** visits per day, week, table, language and hour for the Manager, Maintainer and Admin, and Admin's impact files (one CSV for all cafés, one per café) ([`visits.js`](visits.js)). The frame wears the DigiMenu brand (D-068). Next: dashboard, module switches.
 
 ## What lives here
 
@@ -20,7 +20,7 @@ The **admin app**, served on the separate staff/admin host. One app, with screen
 
 - Permissions are **checked on the server**. Hiding a button is never the protection.
 - Settings forms are **generated from JSON Schemas** (core and module settings), not hand-coded per module.
-- FR/AR/EN with right-to-left layout for Arabic; usable on a 360 px phone in portrait and on a tablet in landscape.
+- French and English ([ADR-0015](../../docs/adr/0015-languages-french-english.md)); usable on a 360 px phone in portrait and on a tablet in landscape.
 - All customer text (names, notes) is displayed as plain text.
 - Small Web Components only (e.g. a price input, language tabs); no UI framework ([ADR-0002](../../docs/adr/0002-cloudflare-worker-d1-plain-javascript.md)).
 

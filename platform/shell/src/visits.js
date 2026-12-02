@@ -11,7 +11,7 @@ import { localDayHour } from './clock.js';
  */
 export function countVisit(db, v) {
   const { day, hour } = localDayHour(v.now, v.timeZone);
-  const lang = ['fr', 'ar', 'en'].includes(v.lang) ? v.lang : '-';
+  const lang = ['fr', 'en'].includes(v.lang) ? v.lang : '-';
   const dim = `${v.table ? `t${v.table}` : '-'}|${lang}`;
   return db
     .prepare(

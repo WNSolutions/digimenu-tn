@@ -38,7 +38,7 @@ import { settingOk } from './info-api.js';
 import { MODULE_CATALOG } from './module-catalog.js';
 
 const EDIT = ['manager', 'maintainer', 'admin'];
-const LANGS = ['fr', 'ar', 'en'];
+const LANGS = ['fr', 'en'];
 const MAX_NAME = 120;
 const MAX_TEXT = 300;
 const MAX_PRICE = 9_999_999;

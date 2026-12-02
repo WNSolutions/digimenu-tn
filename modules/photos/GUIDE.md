@@ -4,7 +4,7 @@
 
 ## What it does
 
-On each item the café chooses, customers see a small photo at the start of the row (on the right in Arabic), with the price moved under the description. The item sheet shows a larger photo at the top (16:9, at most 200 px high).
+On each item the café chooses, customers see a small photo at the start of the row, with the price moved under the description. The item sheet shows a larger photo at the top (16:9, at most 200 px high).
 
 - Photos load only as they come near the screen.
 - In data-saving mode (Save-Data on the phone), no photo loads until the customer taps **Afficher les photos**, for that visit.

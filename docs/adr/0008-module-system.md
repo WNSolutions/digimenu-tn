@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted |
+| **Status** | Accepted · FR/AR/EN texts become FR/EN by [ADR-0015](0015-languages-french-english.md) |
 | **Date** | 2026-10-21 |
 | **Source decisions** | D-009 (modules per café), D-028 (standard template) · MOD-01 to MOD-06, MOD-12, MOD-15 to MOD-18 |
 | **Deciders** | Software Architect, reviewed by the Tech Lead; principle set by Ahmed ("point 3": add features without breaking what runs) |

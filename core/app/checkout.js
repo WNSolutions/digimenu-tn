@@ -96,7 +96,6 @@ export function openCheckout(ctx, channel, kit) {
     closeLabel: t('sheet.close'),
     grabberLabels: [t('sheet.expand'), t('sheet.collapse')],
     lang: ctx.lang,
-    dir: ctx.dir,
   });
 
   const where = h(
@@ -105,10 +104,10 @@ export function openCheckout(ctx, channel, kit) {
     type === 'dine_in' ? icon('utensils', 'dm-icon--text') : null,
     type === 'dine_in'
       ? t('checkout.where', {
-          table: '⁨' + boot.table?.label + '⁩',
-          total: '\u2068' + ctx.price(checked.total) + '\u2069',
+          table: String(boot.table?.label ?? ''),
+          total: ctx.price(checked.total),
         })
-      : t('checkout.whereTakeaway', { total: '\u2068' + ctx.price(checked.total) + '\u2069' }),
+      : t('checkout.whereTakeaway', { total: ctx.price(checked.total) }),
   );
   const error = h('p', { class: 'dm-checkout-error', role: 'alert', hidden: true });
 
@@ -142,7 +141,6 @@ export function openCheckout(ctx, channel, kit) {
     id: 'co-phone',
     name: 'tel',
     type: 'tel',
-    dir: 'ltr',
     inputmode: 'tel',
     autocomplete: 'tel',
     maxlength: 20,

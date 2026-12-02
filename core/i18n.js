@@ -2,35 +2,25 @@
 /**
  * Language engine of the core (US-05, C-04, NFR-07, NFR-21).
  *
+ * - French and English only (D-071, ADR-0015).
  * - Interface texts come from `core/i18n/<lang>.json` (same keys in every file; CI checks it).
- * - Menu content is `LocalizedText`: `{ fr, ar?, en? }`. French is required and is the fallback,
- *   so a missing translation shows the French text, never a blank.
- * - Arabic is right-to-left. Prices, numbers and Latin names keep their own order inside `<bdi>`
- *   (that is done by the renderer).
+ * - Menu content is `LocalizedText`: `{ fr, en? }`. French is required and is the fallback, so a
+ *   missing translation shows the French text, never a blank.
  */
 
-/** @typedef {'fr' | 'ar' | 'en'} Lang */
-/** @typedef {{ fr: string, ar?: string, en?: string }} LocalizedText */
+/** @typedef {'fr' | 'en'} Lang */
+/** @typedef {{ fr: string, en?: string }} LocalizedText */
 /** @typedef {Record<string, string>} Texts */
 
 /** Languages the core knows, in the order the language menu lists them. */
-export const LANGS = /** @type {const} */ (['fr', 'ar', 'en']);
+export const LANGS = /** @type {const} */ (['fr', 'en']);
 
 /**
  * @param {unknown} value
  * @returns {value is Lang}
  */
 export function isLang(value) {
-  return value === 'fr' || value === 'ar' || value === 'en';
-}
-
-/**
- * Writing direction of a language.
- * @param {Lang} lang
- * @returns {'rtl' | 'ltr'}
- */
-export function dirOf(lang) {
-  return lang === 'ar' ? 'rtl' : 'ltr';
+  return value === 'fr' || value === 'en';
 }
 
 /**
@@ -64,7 +54,7 @@ export function translator(texts, fallback = texts) {
 /**
  * Picks the text of a menu entry in a language, with the French fallback.
  * Returns the language actually used, so the renderer can mark a French description shown on
- * an Arabic page with `lang="fr" dir="ltr"`.
+ * an English page with `lang="fr"`.
  * @param {LocalizedText | undefined} text
  * @param {Lang} lang
  * @returns {{ text: string, lang: Lang }}
@@ -80,10 +70,11 @@ export function pick(text, lang) {
  * Chooses the language for this visit (US-05):
  * 1. the language this phone chose before for this café, if the café still offers it;
  * 2. otherwise the first of the phone's languages that the café offers;
- * 3. otherwise the café's default language.
+ * 3. otherwise the café's default language (French if that is not one DigiMenu shows: an older
+ *    café file may still name Arabic, D-071).
  * @param {{ enabled: Lang[], default: Lang }} cafe
  * @param {string | null | undefined} saved
- * @param {readonly string[]} [phoneLanguages]  e.g. navigator.languages: ["ar-TN", "fr"]
+ * @param {readonly string[]} [phoneLanguages]  e.g. navigator.languages: ["en-GB", "fr"]
  * @returns {Lang}
  */
 export function chooseLanguage(cafe, saved, phoneLanguages = []) {
@@ -92,7 +83,7 @@ export function chooseLanguage(cafe, saved, phoneLanguages = []) {
     const primary = String(tag).toLowerCase().split('-')[0];
     if (isLang(primary) && cafe.enabled.includes(primary)) return primary;
   }
-  return cafe.enabled.includes(cafe.default) ? cafe.default : 'fr';
+  return isLang(cafe.default) && cafe.enabled.includes(cafe.default) ? cafe.default : 'fr';
 }
 
 /**

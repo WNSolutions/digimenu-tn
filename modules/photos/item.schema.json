@@ -7,10 +7,13 @@
   "additionalProperties": false,
   "properties": {
     "photo": {
-      "x-labels": { "fr": "Photo", "ar": "الصورة" },
+      "x-labels": {
+        "fr": "Photo",
+        "en": "Photo"
+      },
       "x-help": {
         "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
-        "ar": "إحدى صور المقهى المنشورة على الموقع. فقط بموافقة المقهى الكتابية، ودون أشخاص يمكن التعرّف عليهم."
+        "en": "One of the café's photos published on the site. Only with the café's written OK, and with no recognisable person."
       },
       "x-source": "photos",
       "type": "string",

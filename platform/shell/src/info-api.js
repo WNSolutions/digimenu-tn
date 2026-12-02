@@ -24,7 +24,7 @@ import { isoNow } from './clock.js';
 import { ulid } from './ids.js';
 
 const EDIT = ['manager', 'maintainer', 'admin'];
-const LANGS = ['fr', 'ar', 'en'];
+const LANGS = ['fr', 'en'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const CLOCK = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const PHONE = /^\+[1-9][0-9]{6,14}$/;

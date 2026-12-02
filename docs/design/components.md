@@ -3,7 +3,7 @@
 > **Status:** Proposed with [ADR-0011](../adr/0011-design-language-hig-inspired.md) (WO-049). **Owner:** UI/UX Designer.
 > Tokens: [`core/ui/tokens.css`](../../core/ui/tokens.css) · numbers and rules: [foundations](foundations.md) · layouts: [screens](screens.md).
 
-Each component lists its **job**, **anatomy**, **sizes**, **states**, **right-to-left** behaviour, **accessibility** (role and spoken name), what **Android** and the **counter tablet** show, and the guidelines it follows. Sizes are at the default text size; type grows with the reader's setting ([foundations §4.2](foundations.md#42-text-size-follows-the-reader-dynamic-type)). Module contributions plug in at the [extension points](../architecture/modules.md#extension-points) named below and use the same tokens.
+Each component lists its **job**, **anatomy**, **sizes**, **states**, **accessibility** (role and spoken name), what **Android** and the **counter tablet** show, and the guidelines it follows. Sizes are at the default text size; type grows with the reader's setting ([foundations §4.2](foundations.md#42-text-size-follows-the-reader-dynamic-type)). Module contributions plug in at the [extension points](../architecture/modules.md#extension-points) named below and use the same tokens.
 
 ## Contents
 
@@ -64,7 +64,6 @@ The one modal container for item details, the list, checkout, order status, caf�
 - **Keyboard:** when a field gets focus, the sheet goes to *large* and scrolls the field into view.
 - **History:** opening pushes a history entry, so Back (Android button, iPhone edge swipe, browser) closes the sheet first.
 - **Build:** `<dialog>` with `showModal()` gives focus trapping, Escape and an inert page. On Safari older than 15.4 (no `<dialog>`), the sheet opens as a full-height panel without dragging.
-- **RTL:** Close stays on the leading side, which is the right in Arabic; dragging stays vertical.
 - **Accessibility:** `aria-labelledby` points to the title; the grabber is a button named "Agrandir" or "Réduire" (`sheets.md`: a grabber "works with VoiceOver"); focus returns to the control that opened the sheet.
 - **Android:** the same sheet (Material bottom sheets look alike); the system Back closes it. **Tablet (≥ 700 px):** the sheet is centred, at most 560 px wide, with all four corners rounded.
 
@@ -89,7 +88,6 @@ The order as a ticket: **the one object the customer, the waiter and the counter
 - **One number per ticket,** set in Display: the **table** on the show-to-waiter screen, the **order number** (`A12`) on the status screen and staff cards (compact variant: Title 1, 28 px).
 - `--dm-surface` on `--dm-bg-grouped`, radius 16, a 1 px `--dm-sep` outline, no shadow (it is content). The notches are two pseudo-elements in the page colour; no image. **No accent colour, no gradient.**
 - It is not the "big number" template the skill warns about (`SKILL.md › Lens 3: Visual design and craft`): the number is the information, it must be read at arm's length by a waiter, and there is no gradient. Judgment.
-- **RTL:** lines and labels mirror; the number, prices and times stay left-to-right inside `<bdi>`.
 - **Accessibility:** a `<section>` with heading "Table 5" or "Commande A12"; lines are a list; the total is read last.
 - **Android and tablet:** identical.
 
@@ -123,7 +121,6 @@ The order as a ticket: **the one object the customer, the waiter and the counter
 - **States:** open; "Fermé · ouvre à 08:00" (ordering off, menu still browsable, US-06); no table (chip hidden; dine-in ordering explains why at checkout); unknown table (same as no table).
 - **Logo:** shown once, here only, never flipped, never in the bar (`branding.md › Best practices`: "Resist the temptation to display your logo throughout your app"). No logo: nothing in its place.
 - **Title:** the café's name, never "DigiMenu" (`toolbars.md › Titles`: "Don’t title windows with your app name.").
-- **RTL:** title and status align right; bar buttons move to the left.
 - **Accessibility:** the café name is the page's `<h1>`; the info button is named "Infos du café"; the table chip is text, and tapping it explains "Mauvaise table ? Scannez la carte de votre table." (US-01).
 - **Android:** same layout with Roboto; solid bar on low-end phones.
 
@@ -131,10 +128,9 @@ The order as a ticket: **the one object the customer, the waiter and the counter
 
 **Job:** change the language in one tap from any screen (US-05).
 
-- **Anatomy:** a **pop-up button** in the top bar: `languages` icon, the current code ("FR"), `chevron-down`; 44 × 44 px minimum. Its menu (solid surface, `--dm-elev-1`, radius 12) lists only the café's enabled languages, **each in its own language and script**: "Français", "العربية", "English", with `check` on the current one. `pop-up-buttons.md › Best practices`: "Use a pop-up button to present a flat list of mutually exclusive options or states."
-- **Behaviour:** choosing a language closes the menu and re-renders in place: same category, same scroll position, list kept; the direction flips for Arabic. The choice is remembered on the phone. With one language enabled, the button is not shown.
+- **Anatomy:** a **pop-up button** in the top bar: `languages` icon, the current code ("FR"), `chevron-down`; 44 × 44 px minimum. Its menu (solid surface, `--dm-elev-1`, radius 12) lists only the café's enabled languages, **each in its own language and script**: "Français", "English", with `check` on the current one. `pop-up-buttons.md › Best practices`: "Use a pop-up button to present a flat list of mutually exclusive options or states."
+- **Behaviour:** choosing a language closes the menu and re-renders in place: same category, same scroll position, list kept. The choice is remembered on the phone. With one language enabled, the button is not shown.
 - **Also on:** the show-to-waiter screen, as a segmented control for the waiter ([§11](#11-show-to-waiter-screen)).
-- **RTL:** the menu opens from the button toward the page's inline-end side.
 - **Accessibility:** button named "Langue : Français" (in the current language), `aria-haspopup="menu"`, `aria-expanded`; items `role="menuitemradio"` with `aria-checked`, each with its own `lang` and `dir`. Escape closes.
 - **Android:** the same custom menu (not a native `<select>`, which cannot mark each option's language and direction).
 
@@ -146,7 +142,6 @@ The order as a ticket: **the one object the customer, the waiter and the counter
 - **Sizes:** bar 52 px; each chip 36 px visible inside a 44 px target; inline padding 14 px; 8 px between chips; the last chip is partly visible to show there is more (`scroll-views.md › Best practices`: "Make it apparent when content is scrollable.").
 - **Behaviour:** tapping a chip scrolls the menu to that category in under 0.5 s (smooth scroll, instant with reduced motion); while the customer scrolls, the visible category becomes selected and its chip scrolls into view (`scroll-views.md › Best practices`: "In some cases, scroll automatically to help people find their place."). No scroll progress bar.
 - **Why not a segmented control or tabs:** cafés have 6 to 12 categories, more than "about five segments on iPhone" (`segmented-controls.md › Best practices`), and they are places on one page, not separate views.
-- **RTL:** chips run right to left and the bar starts at the right edge (US-02).
 - **Accessibility:** `<nav aria-label="Catégories">` with links to `#cat-…` headings; `aria-current="true"` on the selected one.
 - **Android:** identical.
 
@@ -172,7 +167,6 @@ Orange de Tunisie, sans sucre ajouté
 - **Behaviour:** tapping the row opens the item sheet; tapping `+` adds one of that item or variant (default variant if there is only one) in under 0.1 s (US-08). No animation; the list capsule count changes and a spoken note confirms.
 - **States:** default; pressed (row background `--dm-fill`); **in the list** (a small Caption capsule "2 dans la liste", Ink on Fill, under the price); at the line maximum (`+` disabled, capsule says "20 au maximum"); sold out ([§7](#7-sold-out-state)); module badges (`menu.itemBadge`: icon + text, never colour only).
 - **Large text:** from root size 23 px (Text Size xxxLarge) the price moves under the name, so names are not truncated (`typography.md › Supporting Dynamic Type`).
-- **RTL:** photo on the right, `+` and price column on the left; prices in `<bdi>`.
 - **Accessibility:** each item is a list item with its name as a heading level 3; the row's open button is named by the item name; `+` is named "Ajouter Café crème, 2,800 DT"; after adding, a polite live region says "Ajouté : Café crème. 2 dans la liste."
 - **Android:** identical. **Photos:** lazy, ≤ 30 KB, not loaded with Save-Data until "Afficher les photos" is tapped (US-23); a failed photo leaves no empty frame.
 
@@ -185,7 +179,6 @@ Orange de Tunisie, sans sucre ajouté
 - **Quantity stepper:** `−` value `+`, three 44 px parts on a `--dm-fill` capsule; value in Headline, tabular; minimum 1; at the café's maximum (default 20), `+` is disabled and "20 au maximum" appears (US-08).
 - **Note for this item (D-045, D-046):** an optional "Note" field (Callout, up to 200 characters, counter shown at 150), placeholder "Ex. : sans sucre". The note belongs to this line: the same item with a different note is a separate line in the list. The list also has **one optional note for the whole order** ([§8](#8-my-list-capsule-and-list-sheet)).
 - **States:** sold-out item (the sheet opens for information; the bottom action is replaced by the "Épuisé" chip); sold-out variant (row shown with the chip, not selectable); after adding: the sheet closes and the live region confirms.
-- **RTL:** stepper mirrors (`−` on the right, `+` on the left; `right-to-left.md › Numbers and characters`: reverse "a counting direction"); Close on the right.
 - **Accessibility:** dialog named by the item name; variants are a radio group named "Taille" (or the item's variant label); stepper buttons named "Moins" and "Plus" with the value announced; the add button says the total.
 - **Android:** identical; Back closes. **No haptics** on iPhone or Android.
 
@@ -193,7 +186,7 @@ Orange de Tunisie, sans sucre ajouté
 
 **Job:** show what is not available before people choose it (US-04), without looking like an error.
 
-- **Customer row:** the `+` button is replaced by a **chip** "Épuisé / Sold Out / غير متوفر" (Caption 13/600, `--dm-soldout` on `--dm-soldout-fill`, 5.61:1 light, 6.22:1 dark, capsule, 28 px high); name and price turn Ink 2 (still ≥ 5.6:1). **No strikethrough** (hurts reading) and **no red** (it is not a failure, [foundations §2.4](foundations.md#24-one-colour-one-meaning)). With the café's "hide" setting, the item is not shown at all.
+- **Customer row:** the `+` button is replaced by a **chip** "Épuisé / Sold Out" (Caption 13/600, `--dm-soldout` on `--dm-soldout-fill`, 5.61:1 light, 6.22:1 dark, capsule, 28 px high); name and price turn Ink 2 (still ≥ 5.6:1). **No strikethrough** (hurts reading) and **no red** (it is not a failure, [foundations §2.4](foundations.md#24-one-colour-one-meaning)). With the café's "hide" setting, the item is not shown at all.
 - **Variant:** only that variant row shows the chip.
 - **In the list:** a line that became unavailable shows `triangle-alert` and "N'est plus disponible" in `--dm-warning`, is left out of the total, and offers "Retirer" (US-04, US-09).
 - **Staff and owner:** see [§13](#13-staff-mark-sold-out).
@@ -221,7 +214,6 @@ Orange de Tunisie, sans sucre ajouté
 | Dine-in or takeaway ordering available | Commander | Montrer au serveur | — |
 | Ordering off, paused, closed, or no valid table | Montrer au serveur | — | Why: "Commandes en pause — montrez la liste au serveur." |
 
-- **RTL:** rows, steppers and buttons mirror; swipe goes toward the leading edge (right).
 - **Accessibility:** the capsule is a button named "Ma liste, 3 articles, 8,400 DT"; lines are a list; stepper buttons include the item ("Moins de Café crème"); totals update in a polite live region.
 - **Android:** identical; Back closes the sheet.
 
@@ -246,7 +238,6 @@ Checkout is **step 2 inside the list sheet** (Back on the leading side, title "C
 - **Validation:** each field is checked when the customer leaves it, and the message appears under it: "Entrez les 8 chiffres de votre numéro." (`entering-data.md › Best practices`: "Dynamically validate field values."). Fields use at least 16 px text so Safari does not zoom.
 - **Bottom actions:** prominent **"Envoyer la commande · 8,400 DT"**; it stays disabled until required fields are valid, with the reason just above it ("Ajoutez votre prénom et votre numéro pour envoyer."; `entering-data.md › Best practices`). Plain **"Montrer au serveur"** below it, always available (US-11).
 - **Sending:** spinner and "Envoi…" in the button; a second tap does nothing (one client key). Success → the list turns into the ticket ([§10](#10-order-status)). Refused (422) → back to the list with the named lines flagged. Network failure → an error line above the buttons and the prominent button becomes "Montrer au serveur"; nothing is sent later (US-14).
-- **RTL:** the form mirrors; the phone field stays left-to-right (`dir="ltr"`, NFR-21) with "+216" on its left.
 - **Accessibility:** visible labels; errors linked with `aria-describedby` and `aria-invalid`; segmented controls are radio groups; the switch is `role="switch"` with `aria-checked`; the notice is read before the buttons.
 - **Android:** identical; Chrome's autofill fills name and phone.
 
@@ -266,10 +257,9 @@ Checkout is **step 2 inside the list sheet** (Back on the leading side, title "C
 
 **Job:** a clear summary the waiter can read at arm's length; it sends nothing and asks for nothing (US-10).
 
-- **Full screen**, not a sheet (`modality.md › Best practices`: "Consider using a full-screen modal style for in-depth content or a complex task."): top bar with Close (leading) and a **segmented control "FR · عربي · EN"** that changes only this summary's language, for the waiter (US-10).
+- **Full screen**, not a sheet (`modality.md › Best practices`: "Consider using a full-screen modal style for in-depth content or a complex task."): top bar with Close (leading) and a **segmented control "FR · EN"** that changes only this summary's language, for the waiter (US-10).
 - **The ticket** with the **table number in Display** (or "Sans table"), lines in **Title 3 (20 px, ≥ 18 px)**, quantities in 700, variants, each line's note under its line, the order's note, total.
 - Works in landscape (the phone can be turned toward the waiter). No timer; it stays until closed.
-- **RTL:** follows the summary's chosen language, not the page's.
 - **Accessibility:** heading "Table 5"; lines as a list.
 - **Android:** identical.
 
@@ -312,7 +302,6 @@ Checkout is **step 2 inside the list sheet** (Back on the leading side, title "C
 - **Connection status** in the top bar: "Connecté" or `wifi-off` "Hors ligne — reconnexion…" in `--dm-warning` (`feedback.md › Best practices`: "Consider integrating status feedback into your interface.").
 - **Start of shift:** a screen with one prominent button **"Commencer le service"**, which plays a test sound and turns on Wake Lock.
 - **Counter tablet (landscape, ≥ 700 px):** three columns, **Nouvelles · En préparation · Prêtes**, oldest at the top of each; the banner spans all three ([screens](screens.md#5-staff-screen--counter-tablet-landscape)). **Phone:** one list, waiting orders first.
-- **RTL:** mirrors; order numbers, times and phone numbers in `<bdi dir="ltr">`.
 - **Accessibility:** the banner is `role="alert"`; card actions include the number ("Accepter A12").
 
 ## 13. Staff: mark sold out
@@ -323,7 +312,6 @@ Checkout is **step 2 inside the list sheet** (Back on the leading side, title "C
 - **Off:** the row shows the "Épuisé" chip and the time ("depuis 14:32"); customers see it within a minute (US-27). An inline "Annuler" (`undo-2`) stays on the row until the next change. No toast that disappears on a timer (`accessibility.md › Cognitive`).
 - **Staff** see only this switch; prices and items are not editable for them (§2.1 of the requirements).
 - **Offline:** switches are disabled, with "Hors ligne — les changements reprendront à la reconnexion" in `--dm-warning`.
-- **RTL:** switch on the left; the switch's on position also mirrors.
 - **Accessibility:** each switch is named by the item: "Café crème, Grand, disponible".
 - **Android and tablet:** identical; on a tablet the list sits in a 640 px column.
 
@@ -332,10 +320,9 @@ Checkout is **step 2 inside the list sheet** (Back on the leading side, title "C
 **Job:** change a name, price or availability from a phone, safely, in under two minutes (US-27, NFR-18).
 
 - **A full screen, not a sheet** (`sheets.md › Best practices`: "For complex or prolonged user flows, consider alternatives to sheets."). Top bar: Back "Carte" (leading), title "Modifier", prominent **"Enregistrer"** on the trailing side (`toolbars.md › Actions`).
-- **Groups:** Noms (three fields: "Nom (français)", "الاسم (عربي)" with `dir="rtl"`, "Name (English)"; an empty translation shows "Vide : le français sera affiché"); Descriptions (same); Catégorie (pop-up button); **Prix** or **Variantes** (name + price each, "Ajouter une variante"); Disponible (switch); module fields (`admin.itemFields`, e.g. photo, dietary tags); Historique (who changed what, when, US-28); at the bottom "Supprimer l'article" (destructive, confirmed by an action sheet).
+- **Groups:** Noms (two fields: "Nom (français)", "Name (English)"; an empty translation shows "Vide : le français sera affiché"); Descriptions (same); Catégorie (pop-up button); **Prix** or **Variantes** (name + price each, "Ajouter une variante"); Disponible (switch); module fields (`admin.itemFields`, e.g. photo, dietary tags); Historique (who changed what, when, US-28); at the bottom "Supprimer l'article" (destructive, confirmed by an action sheet).
 - **Price field (millimes):** `inputmode="decimal"`, the unit "DT" fixed at the trailing end, placeholder "0,000". Accepts "4,5", "4.5", "4,500" → shown as **4,500 DT** with the reading underneath in words: "= 4 dinars 500 millimes". More than 3 decimals is refused ("3 chiffres au maximum après la virgule", US-27). A whole number of 100 or more without a comma ("4500") is ambiguous in Tunisia, where prices are often said in millimes, so the field **always** asks: **"4500 : 4,500 DT ou 4 500,000 DT ?"** with two buttons, and nothing is saved until the owner picks one (D-045). A change of more than 5 times the old price asks for confirmation. Stored as integer millimes. `entering-data.md › Best practices`: "Dynamically validate field values."; `text-fields.md › Best practices`: "Use a number formatter to help with numeric data."
 - **Saving:** "Enregistré · visible par les clients dans 1 min environ" with "Annuler" (US-27, US-28). Unsaved changes + Back → action sheet "Abandonner les modifications ?" [Abandonner] [Continuer à modifier].
-- **RTL:** the screen mirrors; each text field keeps the direction of its language (`right-to-left.md › Text alignment`: "Align a paragraph based on its language"); the price field is always left-to-right.
 - **Accessibility:** labels above fields; the price reading is linked with `aria-describedby`; errors next to the field.
 - **Android and laptop:** identical; on a laptop the form is at most 640 px wide.
 

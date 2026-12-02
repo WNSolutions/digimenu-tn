@@ -73,7 +73,7 @@ const base = (/** @type {any} */ v) => ({
   channel: 'whatsapp_handoff',
   table: '5',
   code: '7QF3K9',
-  lang: 'ar',
+  lang: 'en',
   lines: [
     { variantId: v('Express').id, qty: 2, note: '  bien chaud ' },
     { variantId: v('Café crème', 'Grand').id, qty: 1 },
@@ -118,9 +118,9 @@ test('an order is priced on the server, numbered, and stored with customer and c
   assert.deepEqual(
     consents.map((c) => [c.purpose, c.granted, c.notice_version, c.language]),
     [
-      ['loyalty', 1, 1, 'ar'],
-      ['marketing', 0, 1, 'ar'],
-      ['order_updates', 1, 1, 'ar'],
+      ['loyalty', 1, 1, 'en'],
+      ['marketing', 0, 1, 'en'],
+      ['order_updates', 1, 1, 'en'],
     ],
   );
 });
@@ -273,7 +273,7 @@ test('payment choice (#29): checked against what the café accepts, kept with th
   assert.deepEqual(orderCards({}, { payment_choice: { method: 'card' } }), [
     {
       key: 'payment_choice',
-      text: { fr: 'Paiement : carte bancaire', ar: 'الدفع: بطاقة بنكية' },
+      text: { fr: 'Paiement : carte bancaire', en: 'Payment: bank card' },
     },
   ]);
   assert.deepEqual(orderCards({}, { payment_choice: { method: 'bitcoin' } }), []);

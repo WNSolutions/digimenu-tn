@@ -28,19 +28,19 @@ Closes #
 
 - [ ] Tests added or updated
 - [ ] `npm run check` passes on my computer
-- [ ] French, Arabic and English texts updated (no text written directly in code)
+- [ ] French and English texts updated (no text written directly in code)
 - [ ] No personal data, real café content or secrets (not in code, tests, fixtures or screenshots)
 - [ ] Docs and `CHANGELOG.md` (`Unreleased` section) updated
-- [ ] UI change: screenshots below, including Arabic (right-to-left)
+- [ ] UI change: screenshots below, in French and English
 - [ ] Module change: module contract still complete and module version bumped ([module contract](https://github.com/WNSolutions/digimenu-tn/blob/main/docs/architecture/modules.md))
 
 ## Screenshots
 
 <!-- UI changes only. A phone-sized screenshot is best (360 px wide). -->
 
-| Before | After (FR or EN) | After (AR, right-to-left) |
-| ------ | ---------------- | ------------------------- |
-|        |                  |                           |
+| Before | After (FR) | After (EN) |
+| ------ | ---------- | ---------- |
+|        |            |            |
 
 ## Notes for the reviewer
 

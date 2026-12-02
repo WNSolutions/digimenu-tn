@@ -6,7 +6,7 @@
 
 At checkout the customer reads **"Vous paierez comment ?"** and picks one of the ways the café accepts: **Espèces**, **Carte bancaire**, **Paiement mobile**. Nothing is chosen in advance. Staff read **"Paiement : carte bancaire"** on the order card, on every staff device; with `whatsapp_handoff`, the WhatsApp message carries the same line after the total.
 
-**No payment happens in DigiMenu.** The customer pays the café as usual; this only tells staff what to bring (change, the card machine). French, Arabic, English.
+**No payment happens in DigiMenu.** The customer pays the café as usual; this only tells staff what to bring (change, the card machine). French and English.
 
 ## Switching it on for a café
 

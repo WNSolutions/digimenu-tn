@@ -25,7 +25,7 @@ const price = (m) => `${Math.floor(m / 1000)},${String(m % 1000).padStart(3, '0'
 /** A list checked against the menu, as the core gives it (plain data). */
 function context(/** @type {Partial<Ctx>} */ over = {}) {
   const entry = (/** @type {string} */ item, /** @type {string} */ variant = '') => ({
-    item: { name: { fr: item, ar: `${item} (ar)` } },
+    item: { name: { fr: item, en: `${item} (en)` } },
     variant: { name: variant ? { fr: variant } : undefined },
   });
   return /** @type {Ctx} */ ({
@@ -61,7 +61,7 @@ function context(/** @type {Partial<Ctx>} */ over = {}) {
     cafe: {
       slug: 'demo',
       name: { fr: 'Café Démo Jasmin' },
-      languages: { enabled: ['fr', 'ar', 'en'], default: 'fr' },
+      languages: { enabled: ['fr', 'en'], default: 'fr' },
     },
     table: { label: '5', valid: true },
     lang: 'fr',
@@ -92,7 +92,7 @@ test('the message lists table, lines with notes, order note and total; sold-out 
 });
 
 test('no valid table: the waiter is told; a customer in another language is named', () => {
-  const text = buildMessage(context({ table: { label: '5', valid: false }, lang: 'ar' }), {
+  const text = buildMessage(context({ table: { label: '5', valid: false }, lang: 'en' }), {
     lang: 'fr',
     ref: 'K7PX',
     t: t('fr'),
@@ -100,7 +100,7 @@ test('no valid table: the waiter is told; a customer in another language is name
     price,
   });
   assert.match(text, /Sans numéro de table/);
-  assert.match(text, /Langue du client\u00a0: arabe/);
+  assert.match(text, /Langue du client\u00a0: anglais/);
   assert.doesNotMatch(text, /Table 5/);
 });
 
@@ -136,14 +136,14 @@ test('register contributes the main button in the customer language, message in 
     }),
   );
   assert.equal(fns.length, 1);
-  const action = fns[0](context({ lang: 'ar' }));
-  assert.equal(action.label, 'اطلب عبر واتساب');
+  const action = fns[0](context({ lang: 'en' }));
+  assert.equal(action.label, 'Order on WhatsApp');
   assert.equal(action.icon, 'message-circle');
   assert.ok(action.href.startsWith('https://wa.me/21620000000?text='));
   const text = decodeURIComponent(action.href.split('?text=')[1]);
   assert.match(text, /^Nouvelle commande · Café Démo Jasmin/);
   // Same list, same reference; an empty list has no button.
-  assert.equal(fns[0](context({ lang: 'ar' })).href, action.href);
+  assert.equal(fns[0](context({ lang: 'en' })).href, action.href);
   assert.equal(fns[0](context({ checked: { count: 0, total: 0, flagged: 0, lines: [] } })), null);
 
   // Once stored: the number of the day, and other modules' lines such as the payment (#29).
@@ -153,15 +153,46 @@ test('register contributes the main button in the customer language, message in 
     lines: [{ qty: 1, name: { fr: 'Express' }, total: 1500 }],
     note: '',
     total: 1500,
-    cards: [{ text: { fr: 'Paiement : carte bancaire', ar: 'الدفع: بطاقة بنكية' } }],
+    cards: [{ text: { fr: 'Paiement : carte bancaire', en: 'Payment: bank card' } }],
   });
   const sent = decodeURIComponent(done.href.split('?text=')[1]);
   assert.match(sent, /A12/);
   assert.match(sent, /Total.*\n?Paiement : carte bancaire/s);
 });
 
-test('the three text files have the same keys', () => {
-  const fr = Object.keys(texts('fr')).sort();
-  assert.deepEqual(Object.keys(texts('ar')).sort(), fr);
-  assert.deepEqual(Object.keys(texts('en')).sort(), fr);
+test('a message fixed in English names the items and the payment in English', () => {
+  /** @type {((c: Ctx) => any)[]} */
+  const fns = [];
+  register(
+    /** @type {Api} */ ({
+      key: 'whatsapp_handoff',
+      settings: { number: '+21620000000', messageLanguage: 'en' },
+      texts: (lang) => t(lang),
+      pick,
+      price,
+      storage: { get: () => null, set() {}, remove() {} },
+      call: async () => ({ ok: false, status: 0, data: {} }),
+      contribute: (_point, /** @type {any} */ fn) => void fns.push(fn),
+    }),
+  );
+  const action = fns[0](context({ lang: 'fr' }));
+  const text = decodeURIComponent(action.href.split('?text=')[1]);
+  assert.match(text, /Express \(en\)/);
+  assert.match(text, /Customer's language: French/);
+  const done = action.complete({
+    number: 'A12',
+    table: '5',
+    lines: [{ qty: 1, name: { fr: 'Express', en: 'Espresso' }, total: 1500 }],
+    note: '',
+    total: 1500,
+    cards: [{ text: { fr: 'Paiement : carte bancaire', en: 'Payment: bank card' } }],
+  });
+  const sent = decodeURIComponent(done.href.split('?text=')[1]);
+  assert.match(sent, /Espresso/);
+  assert.match(sent, /Payment: bank card/);
+  assert.doesNotMatch(sent, /Paiement/);
+});
+
+test('the French and English text files have the same keys', () => {
+  assert.deepEqual(Object.keys(texts('en')).sort(), Object.keys(texts('fr')).sort());
 });

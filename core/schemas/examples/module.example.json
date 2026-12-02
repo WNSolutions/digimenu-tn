@@ -4,12 +4,10 @@
   "id": "M-04",
   "title": {
     "fr": "Choix du paiement",
-    "ar": "اختيار طريقة الدفع",
     "en": "Payment choice"
   },
   "summary": {
     "fr": "Le client indique s'il paiera en espèces ou par carte au comptoir.",
-    "ar": "يختار الحريف الدفع نقدا أو بالبطاقة عند الكونتوار.",
     "en": "The customer says whether they will pay cash or card at the counter."
   },
   "version": "1.0.0",
@@ -25,7 +23,6 @@
   },
   "texts": {
     "fr": "i18n/fr.json",
-    "ar": "i18n/ar.json",
     "en": "i18n/en.json"
   },
   "extends": {

@@ -6,10 +6,13 @@
   "additionalProperties": false,
   "properties": {
     "stampsNeeded": {
-      "x-labels": { "fr": "Tampons pour une récompense", "ar": "عدد الأختام لمكافأة" },
+      "x-labels": {
+        "fr": "Tampons pour une récompense",
+        "en": "Stamps for a reward"
+      },
       "x-help": {
         "fr": "Un changement compte pour les nouveaux tampons ; ceux déjà donnés restent.",
-        "ar": "التغيير يخص الأختام الجديدة فقط؛ الأختام السابقة تبقى."
+        "en": "A change applies to new stamps; those already given stay."
       },
       "type": "integer",
       "minimum": 2,
@@ -18,24 +21,40 @@
       "description": "Stamps needed for one reward (\"10 commandes = 1 café offert\"). A change applies to new stamps only: stamps already given stay."
     },
     "reward": {
-      "x-labels": { "fr": "Récompense", "ar": "المكافأة" },
+      "x-labels": {
+        "fr": "Récompense",
+        "en": "Reward"
+      },
       "x-help": {
         "fr": "Telle que les clients la lisent, par exemple « 1 café offert ».",
-        "ar": "كما يقرؤها الحرفاء، مثلًا «قهوة مجانية»."
+        "en": "As customers read it, for example “1 free coffee”."
       },
       "type": "object",
       "additionalProperties": false,
       "required": ["fr"],
-      "description": "The reward, as customers and staff read it. French required; Arabic and English fall back to French.",
+      "description": "The reward, as customers and staff read it. French required; English falls back to French.",
       "properties": {
-        "fr": { "type": "string", "minLength": 2, "maxLength": 60 },
-        "ar": { "type": "string", "minLength": 2, "maxLength": 60 },
-        "en": { "type": "string", "minLength": 2, "maxLength": 60 }
+        "fr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "en": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        }
       }
     },
     "minOrderTotal": {
-      "x-labels": { "fr": "Commande minimum pour un tampon", "ar": "أدنى مبلغ طلب لختم" },
-      "x-help": { "fr": "En DT ; 0 = chaque commande.", "ar": "بالدينار؛ 0 = كل طلب." },
+      "x-labels": {
+        "fr": "Commande minimum pour un tampon",
+        "en": "Minimum order for a stamp"
+      },
+      "x-help": {
+        "fr": "En DT ; 0 = chaque commande.",
+        "en": "In DT; 0 = every order."
+      },
       "x-format": "money",
       "type": "integer",
       "minimum": 0,

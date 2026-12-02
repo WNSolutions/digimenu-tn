@@ -22,7 +22,7 @@ test('a build without --brand has the styles and fonts, and no logo files', asyn
   for (const font of BRAND_FONTS) {
     assert.ok(existsSync(path.join(out, 'brand/fonts', path.basename(font))), font);
   }
-  for (const licence of ['OFL-jost.txt', 'OFL-cairo.txt']) {
+  for (const licence of ['OFL-jost.txt']) {
     assert.match(readFileSync(path.join(out, 'brand/fonts', licence), 'utf8'), /Open Font License/);
   }
   // The fonts are named by brand.css, and brand.css is not part of the customer page.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted — retention decided (24 months, D-067); legal points open with Ahmed (see Consequences) |
+| **Status** | Accepted — retention decided (24 months, D-067); legal points open with Ahmed (see Consequences) · notice in FR/EN by [ADR-0015](0015-languages-french-english.md) |
 | **Date** | 2026-10-21 (decision approved 2026-10-14) |
 | **Source decisions** | D-027 · C-15, US-40 to US-43, NFR-13, NFR-14, NFR-15, NFR-16, NFR-22 |
 | **Deciders** | Ahmed (project lead) for keeping the data; Software Architect for the protection design |

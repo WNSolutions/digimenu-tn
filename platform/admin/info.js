@@ -13,7 +13,7 @@ import { parsePrice, formatPrice } from '../../core/money.js';
 
 const DAYS = /** @type {const} */ (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const INFO_TEXT = {
   fr: {
     tab: 'Infos',
@@ -22,7 +22,6 @@ export const INFO_TEXT = {
     place: 'Adresse et contact',
     address: 'Adresse',
     lang_fr: 'français',
-    lang_ar: 'arabe',
     lang_en: 'anglais',
     addressIn: 'Adresse en {l}',
     map: 'Lien du plan (Google Maps)',
@@ -86,98 +85,98 @@ export const INFO_TEXT = {
     f_settings: 'réglages',
     someone: 'quelqu’un',
   },
-  ar: {
-    tab: 'المعلومات',
+  en: {
+    tab: 'Info',
     intro:
-      'ما يراه الحرفاء في «معلومات» وأعلى القائمة. كل حفظ ينشئ نسخة: يمكنك الرجوع إلى نسخة سابقة.',
-    place: 'العنوان والاتصال',
-    address: 'العنوان',
-    lang_fr: 'الفرنسية',
-    lang_ar: 'العربية',
-    lang_en: 'الإنجليزية',
-    addressIn: 'العنوان بـ{l}',
-    map: 'رابط الخريطة (Google Maps)',
-    mapHelp: 'في Google Maps: مشاركة ثم نسخ الرابط.',
-    phone: 'هاتف المقهى',
-    phoneHelp: 'رقم مهني، مثلًا ‎+216 54 313 334‎.',
-    social: 'الشبكات الاجتماعية والموقع',
-    socialHelp: 'حتى 6 روابط، كل منها يبدأ بـ https://.',
-    addLink: 'إضافة رابط',
-    remove: 'حذف',
-    hours: 'أوقات العمل',
-    hoursHelp: 'بتوقيت تونس. نهاية قبل البداية تعني بعد منتصف الليل (12:00 إلى 00:00).',
-    open: 'مفتوح',
-    closed: 'مغلق',
-    addSpan: 'إضافة فترة',
-    from: 'من',
-    to: 'إلى',
-    day_mon: 'الاثنين',
-    day_tue: 'الثلاثاء',
-    day_wed: 'الأربعاء',
-    day_thu: 'الخميس',
-    day_fri: 'الجمعة',
-    day_sat: 'السبت',
-    day_sun: 'الأحد',
-    colours: 'الألوان',
-    brand: 'لون العلامة',
-    button: 'لون الأزرار (اختياري)',
-    buttonHelp: 'لعلامة فاتحة جدًا: تأخذ الأزرار هذا اللون.',
-    noButton: 'استعمال لون العلامة',
-    preview: 'معاينة',
-    previewButton: 'اطلب',
-    previewLink: 'عرض البطاقة',
-    themeNote: 'لهذا المقهى مظهر خاص: المعاينة تعرض الأزرار على خلفيته.',
-    settings: 'إعدادات الوحدات',
-    moduleOff: 'الوحدة متوقفة',
-    needed: 'ضروري لتشغيل الوحدة.',
-    save: 'حفظ',
-    saved: 'تم الحفظ. يراه الحرفاء خلال دقيقة.',
-    unchanged: 'لم يتغير شيء.',
-    fix: 'صحّح النقاط باللون الأحمر.',
-    bad_text: 'الفرنسية إلزامية، 200 حرف على الأكثر.',
-    bad_url: 'يجب أن يبدأ الرابط بـ https://.',
-    bad_phone: 'الصيغة: ‎+216‎ متبوعة بـ 8 أرقام.',
-    bad_hours: 'أوقات غير صالحة: بداية ونهاية مختلفتان، 3 فترات على الأكثر.',
-    bad_colour: 'لون غير صالح.',
-    contrast: 'فاتح جدًا لأزرار مقروءة. جرّب {s}.',
-    useSuggestion: 'استعمال {s}',
-    theme_contrast: 'لا يظهر بوضوح على خلفية القائمة: اختر لونًا أكثر تباينًا.',
-    bad_setting: 'قيمة غير صالحة.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    history: 'السجل',
-    noHistory: 'لا تغييرات حتى الآن.',
-    restore: 'الرجوع إلى هذه النسخة',
-    undo: 'إلغاء آخر تغيير',
-    restored: 'أُعيدت النسخة {v}. يراها الحرفاء خلال دقيقة.',
-    hRestore: 'رجوع إلى النسخة {v}',
-    f_info: 'العنوان والاتصال',
-    f_hours: 'أوقات العمل',
-    f_branding: 'الألوان',
-    f_settings: 'الإعدادات',
-    someone: 'شخص ما',
+      'What customers see in “Info” and at the top of the menu. Each save makes a version: you can go back.',
+    place: 'Address and contact',
+    address: 'Address',
+    lang_fr: 'French',
+    lang_en: 'English',
+    addressIn: 'Address in {l}',
+    map: 'Map link (Google Maps)',
+    mapHelp: 'In Google Maps: Share, then Copy link.',
+    phone: "Café's phone",
+    phoneHelp: 'A business number, for example +216 54 313 334.',
+    social: 'Social media and website',
+    socialHelp: 'Up to 6 links, each starting with https://.',
+    addLink: 'Add a link',
+    remove: 'Remove',
+    hours: 'Opening hours',
+    hoursHelp: 'Tunis time. An end earlier than the start means after midnight (12:00 to 00:00).',
+    open: 'Open',
+    closed: 'Closed',
+    addSpan: 'Add a time slot',
+    from: 'From',
+    to: 'to',
+    day_mon: 'Monday',
+    day_tue: 'Tuesday',
+    day_wed: 'Wednesday',
+    day_thu: 'Thursday',
+    day_fri: 'Friday',
+    day_sat: 'Saturday',
+    day_sun: 'Sunday',
+    colours: 'Colours',
+    brand: 'Brand colour',
+    button: 'Button colour (optional)',
+    buttonHelp: 'For a brand colour that is too light: the buttons take this colour.',
+    noButton: 'Use the brand colour',
+    preview: 'Preview',
+    previewButton: 'Order',
+    previewLink: 'See the menu',
+    themeNote: 'This café has its own theme: the preview shows the buttons on its background.',
+    settings: 'Module settings',
+    moduleOff: 'module switched off',
+    needed: 'Needed to switch the module on.',
+    save: 'Save',
+    saved: 'Saved. Customers see it within a minute.',
+    unchanged: 'Nothing changed.',
+    fix: 'Fix the points in red.',
+    bad_text: 'French is required, 200 characters at most.',
+    bad_url: 'The link must start with https://.',
+    bad_phone: 'Format: +216 followed by 8 digits.',
+    bad_hours: 'Invalid hours: start and end must differ, 3 time slots at most.',
+    bad_colour: 'Invalid colour.',
+    contrast: 'Too light for readable buttons. Try {s}.',
+    useSuggestion: 'Use {s}',
+    theme_contrast:
+      "Does not stand out on the menu's background: choose a colour with more contrast.",
+    bad_setting: 'Invalid value.',
+    error: 'Something went wrong. Try again.',
+    history: 'History',
+    noHistory: 'No changes yet.',
+    restore: 'Go back to this version',
+    undo: 'Undo the last change',
+    restored: 'Version {v} restored. Customers see it within a minute.',
+    hRestore: 'back to version {v}',
+    f_info: 'address and contact',
+    f_hours: 'opening hours',
+    f_branding: 'colours',
+    f_settings: 'settings',
+    someone: 'someone',
   },
 };
 
 /**
  * @typedef {object} InfoDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {() => void} signedOut
  */
 
-/** "25/11 18:47", isolated left to right inside Arabic text. @param {string} iso */
+/** "25/11 18:47". @param {string} iso */
 const when = (iso) =>
-  `⁦${new Date(iso).toLocaleString('fr-TN', {
+  `${new Date(iso).toLocaleString('fr-TN', {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  })}⁩`;
+  })}`;
 
-/** @param {any} text @param {'fr' | 'ar'} lang */
+/** @param {any} text @param {'fr' | 'en'} lang */
 const pick = (text, lang) => (text ? text[lang] || text.fr || '' : '');
 
 /**
@@ -254,7 +253,6 @@ export function infoView(body, d) {
         maxlength: 200,
         autocomplete: 'street-address',
         lang: l,
-        dir: l === 'ar' ? 'rtl' : 'ltr',
       }),
     );
     // One problem slot for the address, after the last language.
@@ -567,7 +565,6 @@ export function infoView(body, d) {
             const one = input(`${label} (${t(`lang_${l}`)})`, field, {
               value: value?.[l] ?? '',
               lang: l,
-              dir: l === 'ar' ? 'rtl' : 'ltr',
               maxlength: schema.properties[l].maxLength ?? 200,
             });
             one.node.lastElementChild?.remove();

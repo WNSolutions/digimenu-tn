@@ -30,7 +30,6 @@ export function openLanguageMenu(button, ctx) {
         role: 'menuitemradio',
         'aria-checked': String(lang === ctx.lang),
         lang,
-        dir: lang === 'ar' ? 'rtl' : 'ltr',
         class: 'dm-menu-item',
         onclick: () => {
           close();
@@ -52,8 +51,7 @@ export function openLanguageMenu(button, ctx) {
   );
   const rect = button.getBoundingClientRect();
   menu.style.top = `${rect.bottom + 6}px`;
-  if (ctx.dir === 'rtl') menu.style.left = `${Math.max(8, rect.left)}px`;
-  else menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+  menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
   document.body.appendChild(menu);
   button.setAttribute('aria-expanded', 'true');
   /** @type {HTMLElement} */ (

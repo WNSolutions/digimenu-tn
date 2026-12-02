@@ -28,7 +28,6 @@ export function panel(api) {
       const input = h('input', {
         class: 'a-input',
         id: 'loyalty-find',
-        dir: 'ltr',
         autocomplete: 'off',
         autocapitalize: 'characters',
         spellcheck: 'false',
@@ -132,7 +131,7 @@ export function panel(api) {
                       transferBox.replaceChildren(
                         h(
                           'p',
-                          { class: 'a-number', dir: 'ltr' },
+                          { class: 'a-number' },
                           t('transfer.code', {
                             code: String(res.data.code).replace(/(.{5})(?=.)/, '$1 '),
                           }),
@@ -155,7 +154,7 @@ export function panel(api) {
             h(
               'div',
               { class: 'a-row a-spread' },
-              h('span', { class: 'a-number', dir: 'ltr' }, card.number),
+              h('span', { class: 'a-number' }, card.number),
               h(
                 'span',
                 { class: 'a-muted' },

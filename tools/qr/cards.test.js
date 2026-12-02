@@ -61,7 +61,7 @@ test('demo cards: one page per table, marked DEMO, each QR code holding its link
   assert.match(html, /TABLE 05/);
   assert.match(html, /TABLE T1/);
   assert.match(html, /Scan for the menu · Scannez pour le menu/);
-  assert.match(html, /امسح للقائمة/);
+  assert.doesNotMatch(html, /[\u0600-\u06FF]/, 'French and English only (D-071)');
   assert.match(html, /preview\.example\/demo</);
   assert.match(html, /@font-face\{font-family:'Jost'/, 'fonts are embedded');
   // The drawn modules are exactly the encoder's for that link.

@@ -22,12 +22,12 @@ Every pull request that changes what people **see or hear** gets a short design 
 
 ## Screenshots to attach
 
-The pull request template asks for before/after screenshots in French or English and in Arabic. For UI changes we ask for this set:
+The pull request template asks for before/after screenshots in French and in English ([ADR-0015](../adr/0015-languages-french-english.md)). For UI changes we ask for this set:
 
 | # | Device and browser | Language | Appearance and setting |
 |---|---|---|---|
 | 1 | iPhone, Safari | FR or EN | Light |
-| 2 | iPhone, Safari | AR (right-to-left) | Dark |
+| 2 | iPhone, Safari | EN | Dark |
 | 3 | Android, Chrome, 360 px wide | Any | Light |
 | 4 | iPhone, Safari | Any | Largest Text Size (Settings › Accessibility › Display & Text Size › Larger Text) |
 | 5 | Staff or admin change only: tablet in landscape, or a browser window ≥ 1024 px | Any | Light |
@@ -58,7 +58,7 @@ Always: `accessibility.md`, `layout.md`, `typography.md`, `color.md`, `designing
 | Item rows, list lines, the editor | `lists-and-tables.md`, `entering-data.md`, `text-fields.md`, `toggles.md` |
 | Top bar, category bar, admin tab bar, glass | `toolbars.md`, `tab-bars.md`, `scroll-views.md`, `liquid-glass.md`, `materials.md` |
 | Dark appearance | `dark-mode.md` |
-| Icons | `icons.md`, `right-to-left.md` |
+| Icons | `icons.md` |
 | Loading, errors, empty states, staff alerts | `loading.md`, `feedback.md`, `progress-indicators.md`, `alerts.md`, `writing.md` |
 | Motion | `motion.md` |
 | Branding, the café's colour | `branding.md`, `design-principles.md` |
@@ -70,7 +70,7 @@ Read before you cite: quote a short phrase and cite `file.md › Heading`. If no
 **Lens 1 — Accessibility.** A failure is **Critical**.
 
 - Contrast computed from the token values, never guessed: 4.5:1 for all text, 3:1 for borders, focus rings and icons that carry meaning. A new colour gets its figures with the method in [foundations §13](foundations.md#13-how-the-figures-were-computed).
-- Text: body ≥ 16 px, nothing under 13 px (14 px in Arabic); sizes in `rem`; the screen survives the largest Text Size and 200 % zoom.
+- Text: body ≥ 16 px, nothing under 13 px; sizes in `rem`; the screen survives the largest Text Size and 200 % zoom.
 - Targets ≥ 44 × 44 px (staff actions 56 px), with enough space between them.
 - VoiceOver and TalkBack: every icon-only control has a name; state changes are announced.
 - Nothing by colour alone; reduced motion, reduced transparency and increased contrast each change something; `lang` and `dir` are right.
@@ -99,8 +99,8 @@ Read before you cite: quote a short phrase and cite `file.md › Heading`. If no
 
 **Lens 5 — Content and writing.** Usually **Medium**.
 
-- FR, AR and EN texts exist with the same keys; no text in code.
-- Buttons start with a verb, and an action keeps its name through the flow; English in Title Case, French and Arabic in sentence case.
+- FR and EN texts exist with the same keys; no text in code.
+- Buttons start with a verb, and an action keeps its name through the flow; English in Title Case, French in sentence case.
 - Errors say what happened and how to fix it; no "Oups", no "we"; empty screens give the next step ([foundations §10](foundations.md#10-writing)).
 
 ### Step 4: write the report
@@ -111,7 +111,7 @@ Post it as a pull request review. Include only the sections that have content; t
 ## Design review: <screen or pull request>
 
 Platforms checked: iPhone Safari (iOS version) · Android Chrome 360 px · tablet (if staff/admin)
-Languages: FR, AR (RTL) · Appearances: light, dark · Text Size: default and largest
+Languages: FR, EN · Appearances: light, dark · Text Size: default and largest
 
 ### Summary
 Two or three sentences: the screen's job, whether the change keeps the café as the content
@@ -140,7 +140,7 @@ iPhone, Android, counter tablet.
 
 | Severity | Examples | Merge rule |
 |---|---|---|
-| **Critical** | Contrast or target size below the minimum; content unreadable at a large Text Size; a sheet that cannot be closed; Arabic layout broken; a price shown wrongly | Blocks the merge |
+| **Critical** | Contrast or target size below the minimum; content unreadable at a large Text Size; a sheet that cannot be closed; a price shown wrongly | Blocks the merge |
 | **High** | Looks foreign on iPhone (for example a custom back gesture), a second prominent button, raw colours instead of tokens, glass on content | Fix before merge, or a linked issue agreed by the Tech Lead |
 | **Medium** | A missed standard pattern, inconsistent wording, an alert where inline feedback would do | Fix now or open an issue |
 | **Low** | Polish and edge cases | Optional |
@@ -162,7 +162,7 @@ The rating follows the skill: **Critical issues** if any Critical finding; **Nee
 Short enough to run in ten minutes. Tick each line in the pull request, or write what is wrong.
 
 1. I opened the screen on an **iPhone** (or WebKit) and on an **Android phone at 360 px**.
-2. In **Arabic** the layout is mirrored, but prices, phone numbers, order numbers and logos are not.
+2. In **English** every text is translated, or shows the French one; nothing is cut off.
 3. Every price looks like **4,500 DT**, in every language.
 4. Everything I can tap is at least **44 × 44 px** (staff action buttons 56 px).
 5. There is **one coloured button** on the screen at most.
@@ -172,5 +172,5 @@ Short enough to run in ten minutes. Tick each line in the pull request, or write
 9. With **Reduce Motion** on, nothing slides; things fade.
 10. **VoiceOver or TalkBack** reads a sensible name for every icon button.
 11. The CSS uses only **`var(--dm-…)` tokens** and logical properties (`margin-inline-start`, not `margin-left`).
-12. Texts are in the **FR, AR and EN files**, and buttons start with a verb.
+12. Texts are in the **FR and EN files**, and buttons start with a verb.
 13. Screenshots show **only the demo café** and made-up data.

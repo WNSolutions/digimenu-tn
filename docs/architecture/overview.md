@@ -26,7 +26,7 @@ DigiMenu TN gives each partner café a QR-code menu that customers open on their
 |---|---|
 | **$0/month** running cost | Cloudflare free plan and GitHub free only. Every daily quota keeps at least 10× headroom over the sizing load (5 cafés, 2,000 visits and 500 orders per day). No payment card on project accounts. |
 | **Works on any phone, on 3G** | First visit ≤ 200 KB and ≤ 15 requests; menu usable in ≤ 3 s on typical 3G. No UI framework. |
-| **French, Arabic, English** | All texts outside the code; Arabic laid out right-to-left; Western digits; prices in TND with 3 decimals. |
+| **French, English** | All texts outside the code ([ADR-0015](../adr/0015-languages-french-english.md)); Western digits; prices in TND with 3 decimals. |
 | **Maintained by trained youth** | Plain JavaScript, few dependencies, routine tasks done in the admin app without code, written guides. |
 | **Safe change** | Same code for every café; features are modules switched per café; each café is pinned to a tested release; rollback in ≤ 15 minutes. |
 | **Open source, private data** | Public MIT toolkit with a fictional demo café; real café content and all customer data stay private. |

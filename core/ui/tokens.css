@@ -34,7 +34,7 @@
   --dm-bar-bg: var(--dm-surface);
   --dm-bar-filter: none;
 
-  --dm-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+  --dm-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --dm-min: 13px;
   --dm-display: min(2.824rem, 64px);
   --dm-large-title: min(2rem, 48px);
@@ -74,13 +74,6 @@
   --dm-dur-2: 240ms;
   --dm-dur-3: 360ms;
   --dm-dur-fade: 160ms;
-}
-
-:root:lang(ar) {
-  --dm-min: 14px;
-  --dm-lh-tight: 1.4;
-  --dm-lh-ui: 1.5;
-  --dm-lh-text: 1.7;
 }
 
 /* iOS Text Size (Dynamic Type) */

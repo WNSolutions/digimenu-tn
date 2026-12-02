@@ -12,7 +12,7 @@
 ## Rules
 
 - Fixtures follow the same [`cafe-config.schema.json`](../../core/schemas/cafe-config.schema.json) as any café, with `"status": "fixture"`.
-- Content is fictional and deliberately awkward: long names, all three languages, Arabic with numbers and Latin brand names, maximum quantities.
+- Content is fictional and deliberately awkward: long names, both languages (French and English), names mixing numbers and brand names, maximum quantities.
 - A pull request that changes a snapshot of a fixture must explain the change in the changelog.
 
 ## Must not live here

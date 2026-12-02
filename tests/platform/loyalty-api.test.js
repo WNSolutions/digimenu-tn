@@ -250,7 +250,6 @@ test('staff find a card, stamp at the counter (once per 10 minutes, with undo) a
   assert.equal(full.data.rewards, 1);
   assert.deepEqual(full.data.reward, {
     fr: 'Un café offert',
-    ar: 'قهوة مجانية',
     en: 'A free coffee',
   });
   const used = await s.staff('redeem', { number });
@@ -298,7 +297,7 @@ test('leaving clears the stamps and records the choice; joining again starts a n
   const joined = await s.order({ consents: { orderUpdates: true, loyalty: true } });
   const { number, token } = joined.data.modules.loyalty;
   await s.setStatus(joined.data.id, 'accepted');
-  assert.equal((await s.customer('leave', { token, lang: 'ar' })).data.left, true);
+  assert.equal((await s.customer('leave', { token, lang: 'en' })).data.left, true);
   assert.equal((await s.customer('card', { token })).status, 404);
   assert.equal((await s.staff('find', { number })).status, 404);
   const consents = await s.DB.prepare(

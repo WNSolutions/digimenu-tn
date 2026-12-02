@@ -7,7 +7,7 @@
  *   ├── index.html, boot.js        the static boot page (same file for every café and table)
  *   ├── _headers                   security headers and caching for the asset layer
  *   ├── brand/                     DigiMenu's brand layer for its own screens (D-068):
- *   │   ├── brand.css, fonts/      styles, Jost and Cairo (SIL OFL, from @fontsource)
+ *   │   ├── brand.css, fonts/      styles, Jost (SIL OFL, from @fontsource)
  *   │   └── *.svg, *.png           the logo files, from --brand (the deploy repo's brand/)
  *   ├── media/<café>/              café logos and covers: the demo café's, and --media (deploy repo);
  *   │   ├── items/                 item photos, a thumbnail and an enlarged file each (#29)
@@ -83,9 +83,6 @@ export function configSchema() {
 /** The brand fonts the build copies to /brand/fonts/ (platform/brand/brand.css names them). */
 export const BRAND_FONTS = [
   ...[300, 400, 500].map((w) => `node_modules/@fontsource/jost/files/jost-latin-${w}-normal.woff2`),
-  ...[300, 400, 500].map(
-    (w) => `node_modules/@fontsource/cairo/files/cairo-arabic-${w}-normal.woff2`,
-  ),
 ];
 /** Display fonts café themes may choose (ADR-0014), copied to /fonts/ (core/ui/menu.css). */
 export const THEME_FONT_FILES = [
@@ -130,7 +127,7 @@ async function buildBrand(out, brand) {
   for (const font of BRAND_FONTS) {
     cpSync(path.join(root, font), path.join(dir, 'fonts', path.basename(font)));
   }
-  for (const family of ['jost', 'cairo']) {
+  for (const family of ['jost']) {
     cpSync(
       path.join(root, `node_modules/@fontsource/${family}/LICENSE`),
       path.join(dir, 'fonts', `OFL-${family}.txt`),
@@ -346,7 +343,7 @@ export async function buildRelease({ version, out, keep, brand, media }) {
       // Settings without which the boot leaves the module out (module-needs.js).
       ...(needs.length ? { needs } : {}),
       texts: Object.fromEntries(
-        ['fr', 'ar', 'en'].map((lang) => [
+        ['fr', 'en'].map((lang) => [
           lang,
           JSON.parse(readFileSync(path.join(modulesDir, key, 'i18n', `${lang}.json`), 'utf8')),
         ]),

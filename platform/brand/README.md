@@ -11,7 +11,7 @@
 | Part | Source | Licence |
 |---|---|---|
 | Colours, frame, type rules | Brand kit v1.2 (D-052, D-059, D-060), design system "WNS & DigiMenu" | Why Not Solutions |
-| Jost (Latin) and Cairo (Arabic), weights 300, 400 and 500 | `@fontsource/jost`, `@fontsource/cairo`, copied by the release build to `/brand/fonts/` with their licence files | SIL Open Font License 1.1 |
+| Jost, weights 300, 400 and 500 | `@fontsource/jost`, copied by the release build to `/brand/fonts/` with its licence file | SIL Open Font License 1.1 |
 | Logo files (`digimenu-logo-reversed.svg`, `digimenu-mark-reversed.svg`, favicons) | The private deploy repository's `brand/` folder, copied by `tools/release/build.js --brand` | Why Not Solutions trademarks, **not** covered by this repository's MIT licence |
 
 Without the logo files (a fork, or `npm run dev` without `--brand`), the screens show the name "DigiMenu" in plain text.

@@ -10,13 +10,12 @@
  * core loads at start.
  */
 import fr from '../i18n/info/fr.json' with { type: 'json' };
-import ar from '../i18n/info/ar.json' with { type: 'json' };
 import en from '../i18n/info/en.json' with { type: 'json' };
 
 /** @typedef {import('./context.js').Ctx} Ctx */
 
 /** The texts of the sheet, per language (same keys in each, French fallback). */
-export const INFO_TEXT = /** @type {Record<string, Record<string, string>>} */ ({ fr, ar, en });
+export const INFO_TEXT = /** @type {Record<string, Record<string, string>>} */ ({ fr, en });
 
 /**
  * Two icons only this sheet uses, added to the page's sprite the first time it opens.
@@ -135,7 +134,7 @@ export function openInfoSheet(ctx, kit) {
               href: `tel:${info.phone}`,
               'aria-label': `${t('info.call')} ${phoneText(info.phone)}`,
             },
-            h('bdi', { dir: 'ltr' }, phoneText(info.phone)),
+            h('bdi', null, phoneText(info.phone)),
           ),
         )
       : null,
@@ -159,6 +158,5 @@ export function openInfoSheet(ctx, kit) {
     closeLabel: ctx.t('sheet.close'),
     grabberLabels: [ctx.t('sheet.expand'), ctx.t('sheet.collapse')],
     lang: ctx.lang,
-    dir: ctx.dir,
   });
 }

@@ -56,61 +56,61 @@ export const CUSTOMER_TEXT = {
     c_active: 'active',
     c_left: 'quittée',
   },
-  ar: {
-    tab: 'الحرفاء',
-    q: 'الهاتف، آخر 3 أرقام أو الاسم',
-    allCafes: 'كل المقاهي',
-    anyChoice: 'كل الاختيارات',
-    marketing: 'يقبل العروض',
-    loyalty: 'عضو الوفاء',
-    search: 'بحث',
-    more: 'عرض المزيد',
-    none: 'لا يوجد حريف.',
-    exportAll: 'تصدير الكل (CSV)',
-    exporting: 'جارٍ التصدير… {n}',
-    exported: 'تم تصدير {n} حريف.',
-    open: 'فتح',
-    back: 'رجوع إلى القائمة',
-    orders: '{n} طلب',
-    last: 'آخرها في {d}',
-    phone: 'الهاتف',
-    since: 'حريف منذ {d}',
-    optIns: 'الاختيارات الحالية',
-    offersAt: 'العروض: {c}',
-    loyaltyAt: 'الوفاء: {c}',
-    noOptIn: 'لا عروض ولا وفاء',
-    history: 'الطلبات',
-    consents: 'سجلّ الاختيارات',
-    yes: 'نعم',
-    no: 'لا',
-    cards: 'بطاقات الوفاء',
-    exportOne: 'تصدير هذا الحريف (JSON)',
-    withdraw: 'إيقاف العروض · {c}',
-    withdrawn: 'تم إيقاف العروض.',
-    delete: 'حذف هذا الحريف…',
+  en: {
+    tab: 'Customers',
+    q: 'Phone, last 3 digits or first name',
+    allCafes: 'All cafés',
+    anyChoice: 'All choices',
+    marketing: 'Accepts offers',
+    loyalty: 'Loyalty member',
+    search: 'Search',
+    more: 'Show more',
+    none: 'No customer found.',
+    exportAll: 'Export all (CSV)',
+    exporting: 'Exporting… {n}',
+    exported: '{n} customers exported.',
+    open: 'Open',
+    back: 'Back to the list',
+    orders: '{n} order(s)',
+    last: 'last on {d}',
+    phone: 'Phone',
+    since: 'Customer since {d}',
+    optIns: 'Current choices',
+    offersAt: 'offers: {c}',
+    loyaltyAt: 'loyalty: {c}',
+    noOptIn: 'no offers, no loyalty',
+    history: 'Orders',
+    consents: 'History of choices',
+    yes: 'yes',
+    no: 'no',
+    cards: 'Loyalty cards',
+    exportOne: 'Export this customer (JSON)',
+    withdraw: 'Withdraw offers · {c}',
+    withdrawn: 'Offers withdrawn.',
+    delete: 'Delete this customer…',
     deleteWarn:
-      'حذف نهائي: يُمحى الاسم والهاتف والاختيارات وبطاقة الوفاء؛ تبقى الطلبات بدون اسم للحسابات. تأكّد أولًا أن الشخص يملك هذا الرقم. لا يمكن التراجع.',
-    deleteConfirm: 'اكتب آخر 3 أرقام من الهاتف للتأكيد',
-    deleteBtn: 'حذف نهائي',
-    deleted: 'تم حذف الحريف. {n} طلب أصبح بدون اسم.',
-    mismatch: 'الأرقام الثلاثة غير مطابقة.',
-    badPhone: 'رقم غير صالح.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    p_marketing: 'العروض',
-    p_order_updates: 'متابعة الطلب',
-    p_loyalty: 'الوفاء',
-    s_checkout: 'عند الطلب',
-    s_admin: 'من الإدارة',
-    s_loyalty_card: 'من البطاقة',
-    c_active: 'مفعّلة',
-    c_left: 'ملغاة',
+      'Permanent deletion: first name, phone, choices and loyalty card are erased; the orders stay without a name, for the accounts. First check that the person controls this number. This cannot be undone.',
+    deleteConfirm: 'Type the last 3 digits of the number to confirm',
+    deleteBtn: 'Delete permanently',
+    deleted: 'Customer deleted. {n} order(s) made anonymous.',
+    mismatch: 'The 3 digits do not match.',
+    badPhone: 'Not a valid number.',
+    error: 'Something went wrong. Try again.',
+    p_marketing: 'offers',
+    p_order_updates: 'order updates',
+    p_loyalty: 'loyalty',
+    s_checkout: 'at ordering',
+    s_admin: 'by Admin',
+    s_loyalty_card: 'from the card',
+    c_active: 'active',
+    c_left: 'left',
   },
 };
 
 /**
  * @typedef {object} Deps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {{ slug: string, name: any }[]} cafes
  * @property {(millimes: number) => string} price
@@ -146,7 +146,7 @@ export function customersView(body, d) {
       String(vars[k] ?? ''),
     );
   const date = (/** @type {string} */ iso) =>
-    new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+    new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-TN', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -283,7 +283,7 @@ export function customersView(body, d) {
       if (!res.data.next) break;
       cursor = res.data.next;
     }
-    // The byte-order mark lets spreadsheet programs read Arabic names correctly.
+    // The byte-order mark lets spreadsheet programs read accented names correctly.
     download(`clients-${value(cafe) || 'all'}.csv`, '﻿' + lines.join('\r\n') + '\r\n', 'text/csv');
     say(t('exported', { n }), 'ok');
   }

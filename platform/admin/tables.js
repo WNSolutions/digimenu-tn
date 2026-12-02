@@ -12,7 +12,7 @@
  */
 import { encodeQr } from '../../core/qr.js';
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const TABLES_TEXT = {
   fr: {
     tab: 'Tables',
@@ -33,24 +33,24 @@ export const TABLES_TEXT = {
     qr: 'Code QR de la table {t}',
     error: 'Impossible d’afficher les tables. Réessayez.',
   },
-  ar: {
-    tab: 'الطاولات',
-    title: 'الطاولات ورموز QR',
+  en: {
+    tab: 'Tables',
+    title: 'Tables and QR codes',
     intro:
-      'رابط كل طاولة ورمز QR الخاص بها. امسح الرمز بهاتف آخر: يجب أن تُفتح القائمة على الطاولة الصحيحة.',
+      "Each table's link and its QR code. Scan the code with another phone: the menu must open at the right table.",
     printNote:
-      'هذه الرموز للتحقق. تُصنع البطاقات المطبوعة بأداة البطاقات (دليل الصيانة): يُسجَّل كل رابط مطبوع، وتُختبر به كل نسخة جديدة.',
-    none: 'لا توجد طاولات لهذا المقهى.',
-    table: 'الطاولة {t}',
-    off: 'معطّلة',
-    show: 'عرض رمز QR',
-    hide: 'إخفاء رمز QR',
-    open: 'فتح الرابط',
-    copy: 'نسخ الرابط',
-    copied: 'تم نسخ الرابط',
+      "These codes are for checking. Cards to print are made with the card tool (maintainer's guide): every printed link is recorded, and every new version is tested with it.",
+    none: 'No tables for this café.',
+    table: 'Table {t}',
+    off: 'switched off',
+    show: 'Show the QR code',
+    hide: 'Hide the QR code',
+    open: 'Open the link',
+    copy: 'Copy the link',
+    copied: 'Link copied',
     scan: 'Scannez pour le menu · Scan for the menu',
-    qr: 'رمز QR للطاولة {t}',
-    error: 'تعذّر عرض الطاولات. حاول مجددًا.',
+    qr: 'QR code of table {t}',
+    error: 'Could not show the tables. Try again.',
   },
 };
 

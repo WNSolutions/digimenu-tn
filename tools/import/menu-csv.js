@@ -5,12 +5,14 @@
  * One row per price: a single-price item has one row; an item with sizes has one row per size.
  * Columns (any order; the first line names them; separator `;` as Excel saves it in French, or `,`):
  *
- *   category_fr category_ar category_en  group_fr group_ar group_en   (group: optional sub-group)
- *   item_fr item_ar item_en              description_fr description_ar description_en
- *   variant_fr variant_ar variant_en     (only when an item has several prices)
+ *   category_fr category_en   group_fr group_en   (group: optional sub-group)
+ *   item_fr item_en           description_fr description_en
+ *   variant_fr variant_en     (only when an item has several prices)
  *   price                                4,500 · 4.5 · 12 (never "4500": ambiguous, D-045)
  *   available                            oui / non / yes / no / 1 / 0 (empty = yes)
  *
+ * French and English only (D-071, ADR-0015): columns ending in `_ar` from an older template are
+ * ignored, with one warning.
  * Bad rows are skipped and reported in plain language; the rest of the menu still imports, and
  * the last valid menu stays live (the caller publishes only a menu with at least one item).
  * Prices are converted to whole millimes here, once.
@@ -88,8 +90,8 @@ export function stableId(prefix, key) {
 /** @param {string} value */
 function yesNo(value) {
   const v = value.trim().toLowerCase();
-  if (v === '' || ['oui', 'yes', '1', 'o', 'y', 'نعم'].includes(v)) return true;
-  if (['non', 'no', '0', 'n', 'لا', 'épuisé', 'epuise', 'sold out'].includes(v)) return false;
+  if (v === '' || ['oui', 'yes', '1', 'o', 'y'].includes(v)) return true;
+  if (['non', 'no', '0', 'n', 'épuisé', 'epuise', 'sold out'].includes(v)) return false;
   return null;
 }
 
@@ -100,29 +102,28 @@ function yesNo(value) {
  */
 function text(r, base) {
   const fr = (r[`${base}_fr`] ?? '').trim();
-  const ar = (r[`${base}_ar`] ?? '').trim();
   const en = (r[`${base}_en`] ?? '').trim();
-  if (!fr && !ar && !en) return undefined;
-  return { fr, ...(ar ? { ar } : {}), ...(en ? { en } : {}) };
+  if (!fr && !en) return undefined;
+  return { fr, ...(en ? { en } : {}) };
 }
 
 /**
  * @typedef {{ row: number, message: string }} Problem
  * @typedef {{ source: MenuSource, skipped: Problem[], warnings: Problem[],
- *   missing: { where: string, lang: 'fr' | 'ar' | 'en' }[],
+ *   missing: { where: string, lang: 'fr' | 'en' }[],
  *   counts: { categories: number, items: number, variants: number } }} ImportResult
  */
 
 /**
  * Turns the spreadsheet into a menu tree.
  * @param {string} csvText
- * @param {{ languages?: ('fr' | 'ar' | 'en')[], cafe?: string }} [options]  `cafe`: the café's
+ * @param {{ languages?: ('fr' | 'en')[], cafe?: string }} [options]  `cafe`: the café's
  *   slug, so two cafés with the same category or item names get different ids (the database
  *   keeps one id space for every café)
  * @returns {ImportResult}
  */
 export function importMenuCsv(csvText, options = {}) {
-  const langs = options.languages ?? ['fr', 'ar', 'en'];
+  const langs = options.languages ?? ['fr', 'en'];
   const rows = parseCsv(csvText);
   /** @type {Problem[]} */
   const skipped = [];
@@ -136,6 +137,13 @@ export function importMenuCsv(csvText, options = {}) {
         message: `The first line has no "${needed}" column. Start from the template.`,
       });
     }
+  }
+  const arabic = header.filter((h) => h.endsWith('_ar'));
+  if (arabic.length > 0) {
+    warnings.push({
+      row: 1,
+      message: `Columns ${arabic.join(', ')} are ignored: DigiMenu shows French and English only. Delete them from the spreadsheet.`,
+    });
   }
   if (skipped.length > 0) {
     return {

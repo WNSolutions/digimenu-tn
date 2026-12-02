@@ -1,6 +1,6 @@
 # tests/a11y/
 
-**Accessibility tests** with axe-core inside Playwright, in left-to-right (French, English) and right-to-left (Arabic) layouts.
+**Accessibility tests** with axe-core inside Playwright, in French and English.
 
 **Status:** Planned — with the first customer pages (Sprint 1), extended to the staff screen in Sprint 2.
 
@@ -18,7 +18,7 @@ Menu, item detail, list, checkout, show-to-waiter, order status, and the staff s
 ## Rules
 
 - A violation blocks the release. A rule may be disabled only for a documented false positive, with a comment.
-- Automated checks do not replace a quick manual check on a real phone with Arabic before each release.
+- Automated checks do not replace a quick manual check on a real phone before each release.
 
 ## Must not live here
 

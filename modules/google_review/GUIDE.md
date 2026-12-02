@@ -62,7 +62,7 @@ At most **3 automatic checks** per order (architecture overview, Tech Lead revie
 | `server.js` | `POST /api/m/google_review/count` (`shown`, `tap`) |
 | `staff.js` | the **Avis Google** card on Visites (`admin.dashboardCard`) |
 | `settings.schema.json` | `reviewUrl`, Google addresses only |
-| `i18n/` | customer texts FR/AR/EN, staff texts FR/AR |
+| `i18n/` | customer texts FR/EN, staff texts FR/EN |
 
 ## Related
 

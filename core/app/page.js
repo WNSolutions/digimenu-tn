@@ -132,7 +132,7 @@ export function renderPage(root, ctx) {
           title: t('header.tableHelp'),
         },
         icon('utensils', 'dm-icon--text'),
-        t('header.table', { table: '\u2068' + boot.table.label + '\u2069' }),
+        t('header.table', { table: boot.table.label }),
       ),
     );
   }

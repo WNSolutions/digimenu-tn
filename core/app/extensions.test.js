@@ -22,7 +22,7 @@ test('a module adds a list action with its own texts and settings', () => {
       api.contribute('list.action', () => ({
         kind: 'link',
         href: 'https://example.org/x',
-        label: api.texts('ar')('go', { n: /** @type {number} */ (api.settings.n) }),
+        label: api.texts('en')('go', { n: /** @type {number} */ (api.settings.n) }),
       }));
     },
   );

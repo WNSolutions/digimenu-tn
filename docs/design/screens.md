@@ -10,7 +10,7 @@ Symbols: `(+)` add button, `(−)` remove one, `(x)` Close, `(<)` Back, `(i)` in
 ## Contents
 
 1. [Customer menu, left to right (French)](#1-customer-menu-left-to-right-french)
-2. [Customer menu, right to left (Arabic)](#2-customer-menu-right-to-left-arabic)
+2. [Customer menu in English](#2-customer-menu-in-english)
 3. [Item sheet](#3-item-sheet)
 4. [My list, checkout and the ticket](#4-my-list-checkout-and-the-ticket)
 5. [Staff screen — counter tablet, landscape](#5-staff-screen--counter-tablet-landscape)
@@ -80,46 +80,9 @@ At rest (top of the page), and after scrolling: the café name moves into the to
 
 Android shows the same layout in Roboto; on a 2 GB phone the bar is solid with a 1 px line once content scrolls under it.
 
-## 2. Customer menu, right to left (Arabic)
+## 2. Customer menu in English
 
-**Intent:** the same screen for an Arabic reader: everything that shows reading order mirrors; prices, numbers, the logo and icons of real objects do not.
-
-Arabic text cannot be drawn reliably inside a fixed-width frame, so numbers in brackets stand for the Arabic strings listed below the frame.
-
-```text
-┌────────────────────────────────────────────┐
-│· · · status bar (safe area) · · · · · · ·  │
-│  (i)   [AR ▾]                              │   bar buttons move left
-│                                    ┌────┐  │
-│                           (1)      │logo│  │   (1) café name, right-aligned
-│                                    └────┘  │
-│                    (2)   ·   (3)           │   (2) open status, (3) table 5
-│                                ╭───────╮   │
-│ (8)    (7)    (6)    (5)       │  (4)  │   │   chips start on the right
-│                                ╰───────╯   │
-│                                       (4)  │   Title 2, right-aligned
-│ (+)  1,500 DT                         (9)  │   prices stay "1,500 DT"
-│                                      (10)  │
-│ ─────────────────────────────────────────  │
-│ (+)  2,800 DT                        (11)  │
-│                                      (12)  │
-┆                                            ┆
-│  ╭──────────────────────────────────╮      │
-│  │ 8,400 DT             (13) · 3  ▤ │      │   capsule mirrored, icon not flipped
-│  ╰──────────────────────────────────╯      │
-│ · · · · · home indicator (safe area) · · · │
-└────────────────────────────────────────────┘
-```
-
-| # | Content (Arabic proposals, to be reviewed by a native speaker) |
-|---|---|
-| (1) | مقهى ياسمين التجريبي — café name from [`info.json`](../../cafes/demo/info.json), Large Title |
-| (2) | Opening status, e.g. مفتوح · يغلق الساعة 23:00 (times stay `23:00`) |
-| (3) | طاولة 5 (table 5; the digit stays a Western digit) |
-| (4)–(8) | Category names, the first one selected, starting at the right edge |
-| (9), (10) | Item name and description, right-aligned |
-| (11), (12) | Next item; a French description without translation stays left-aligned in its own block |
-| (13) | قائمتي (My List) with the count |
+The same layout as [screen 1](#1-customer-menu-left-to-right-french), with the English texts and the café's English names; an item without an English name shows its French name, marked `lang="fr"` for screen readers. Until 2 Dec 2026 this section showed the Arabic, right-to-left menu; DigiMenu is French and English only since [ADR-0015](../adr/0015-languages-french-english.md).
 
 ## 3. Item sheet
 
@@ -303,8 +266,6 @@ The amber strip and banner (`--dm-warning-fill`, Ink text) mean "waiting"; the r
 │ ╭────────────────────────────────────────╮ │
 │ │ Nom (français)                         │ │
 │ │ Café crème                             │ │
-│ │ ────────────────────────────────────── │ │
-│ │   ‹ Arabic name field, right-aligned › │ │   dir=rtl, label in Arabic
 │ │ ────────────────────────────────────── │ │
 │ │ Name (English)                         │ │
 │ │ Vide : le français sera affiché        │ │   missing translation hint

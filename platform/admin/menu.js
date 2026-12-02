@@ -14,7 +14,7 @@
  */
 import { parsePrice, formatPrice } from '../../core/money.js';
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const MENU_TEXT = {
   fr: {
     intro:
@@ -36,7 +36,6 @@ export const MENU_TEXT = {
     description: 'Description (facultatif)',
     in: '{f} ({l})',
     lang_fr: 'français',
-    lang_ar: 'arabe',
     lang_en: 'anglais',
     price: 'Prix (DT)',
     variant: 'Variante (facultatif, ex. « Grand »)',
@@ -92,101 +91,101 @@ export const MENU_TEXT = {
     yes: 'disponible',
     no: 'épuisé',
   },
-  ar: {
-    intro: 'اضغط «تعديل» لتغيير اسم أو سعر أو ترتيب. يرى الحرفاء كل تغيير خلال دقيقة.',
-    staffIntro: 'ضع أو أزل علامة «متوفر» عند نفاد صنف.',
-    available: 'متوفر',
-    edit: 'تعديل',
-    close: 'إغلاق',
-    save: 'حفظ',
-    saved: 'حُفظ',
-    up: 'إلى الأعلى',
-    down: 'إلى الأسفل',
-    delete: 'حذف',
-    confirmDelete: 'تأكيد: حذف',
-    hidden: 'مخفية',
-    visible: 'ظاهرة للحرفاء',
-    title: 'الاسم',
-    subtitle: 'عنوان فرعي (اختياري)',
-    description: 'وصف (اختياري)',
+  en: {
+    intro:
+      'Tap “Edit” to change a name, a price or the order. Customers see each change within a minute.',
+    staffIntro: 'Tick or untick “Available” when an item is sold out.',
+    available: 'Available',
+    edit: 'Edit',
+    close: 'Close',
+    save: 'Save',
+    saved: 'Saved',
+    up: 'Move up',
+    down: 'Move down',
+    delete: 'Delete',
+    confirmDelete: 'Confirm: delete',
+    hidden: 'Hidden',
+    visible: 'Visible to customers',
+    title: 'Name',
+    subtitle: 'Subtitle (optional)',
+    description: 'Description (optional)',
     in: '{f} ({l})',
-    lang_fr: 'الفرنسية',
-    lang_ar: 'العربية',
-    lang_en: 'الإنجليزية',
-    price: 'السعر (DT)',
-    variant: 'النوع (اختياري، مثلًا «كبير»)',
-    variants: 'الأنواع والأسعار',
-    group: 'مجموعة فرعية',
-    moveTo: 'نقل إلى',
-    addCategory: 'إضافة فئة',
-    addGroup: 'إضافة مجموعة فرعية',
-    addItem: 'إضافة صنف',
-    addVariant: 'إضافة نوع',
-    untitled: 'بدون عنوان',
-    priceAsk: '«{v}»: {a} أو {b}؟',
-    priceBad: 'سعر غير صالح.',
-    bad_text: 'الاسم بالفرنسية إلزامي (120 حرفًا على الأكثر).',
-    bad_price: 'سعر غير صالح.',
-    not_empty: 'أفرغها أولًا (انقل أصنافها أو احذفها).',
-    noPhoto: 'بدون صورة',
-    photoGone: '{name} (لم تعد على الموقع)',
+    lang_fr: 'French',
+    lang_en: 'English',
+    price: 'Price (DT)',
+    variant: 'Variant (optional, e.g. “Large”)',
+    variants: 'Variants and prices',
+    group: 'Sub-group',
+    moveTo: 'Place in',
+    addCategory: 'Add a category',
+    addGroup: 'Add a sub-group',
+    addItem: 'Add an item',
+    addVariant: 'Add a variant',
+    untitled: 'Untitled',
+    priceAsk: '“{v}”: {a} or {b}?',
+    priceBad: 'Not a valid price.',
+    bad_text: 'The French name is required (120 characters at most).',
+    bad_price: 'Not a valid price.',
+    not_empty: 'Empty it first (move or delete its items).',
+    noPhoto: 'No photo',
+    photoGone: '{name} (no longer on the site)',
     noPhotos:
-      'لا توجد صور منشورة لهذا المقهى. تُضاف في المجلد media/<café>/items في مستودع النشر، بموافقة المقهى الكتابية.',
-    photo_missing: 'هذه الصورة ليست على الموقع. اختر واحدة من القائمة.',
-    bad_item_data: 'هذه المعلومات غير مقبولة. أعد تحميل الصفحة وحاول مجددًا.',
-    last_group: 'تحتفظ الفئة بمجموعة فرعية واحدة على الأقل.',
-    last_variant: 'يحتفظ الصنف بسعر واحد على الأقل.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    versions: 'النسخ',
-    noVersions: 'لا تغييرات حتى الآن.',
-    undo: 'إلغاء آخر تغيير',
-    restore: 'الرجوع إلى هذه النسخة',
-    restored: 'أُعيدت القائمة. يراها الحرفاء خلال دقيقة.',
-    someone: 'شخص ما',
-    r_manager: 'مسيّر',
-    r_maintainer: 'صيانة',
-    r_admin: 'إدارة',
-    r_staff: 'فريق',
-    e_category: 'فئة',
-    e_group: 'مجموعة فرعية',
-    e_item: 'صنف',
-    e_variant: 'نوع',
-    e_menu: 'القائمة',
-    f_added: 'أضيف',
-    f_deleted: 'حُذف',
-    f_title: 'الاسم',
-    f_name: 'الاسم',
-    f_subtitle: 'العنوان الفرعي',
-    f_description: 'الوصف',
-    f_visible: 'الظهور',
-    f_available: 'التوفر',
-    f_price: 'السعر',
-    f_sort: 'الترتيب',
-    f_group: 'النقل',
-    f_restored: 'رجوع إلى النسخة {v}',
-    yes: 'متوفر',
-    no: 'نفد',
+      "No photos published for this café. They are added in the media/<café>/items folder of the deploy repository, with the café's written OK.",
+    photo_missing: 'This photo is not on the site. Choose one from the list.',
+    bad_item_data: 'This information is not accepted. Reload the page and try again.',
+    last_group: 'A category keeps at least one sub-group.',
+    last_variant: 'An item keeps at least one price.',
+    error: 'Something went wrong. Try again.',
+    versions: 'Versions',
+    noVersions: 'No changes yet.',
+    undo: 'Undo the last change',
+    restore: 'Go back to this version',
+    restored: 'Menu restored. Customers see it within a minute.',
+    someone: 'someone',
+    r_manager: 'manager',
+    r_maintainer: 'maintenance',
+    r_admin: 'admin',
+    r_staff: 'staff',
+    e_category: 'Category',
+    e_group: 'Sub-group',
+    e_item: 'Item',
+    e_variant: 'Variant',
+    e_menu: 'Menu',
+    f_added: 'added',
+    f_deleted: 'deleted',
+    f_title: 'name',
+    f_name: 'name',
+    f_subtitle: 'subtitle',
+    f_description: 'description',
+    f_visible: 'visibility',
+    f_available: 'availability',
+    f_price: 'price',
+    f_sort: 'order',
+    f_group: 'placement',
+    f_restored: 'back to version {v}',
+    yes: 'available',
+    no: 'sold out',
   },
 };
 
 /**
  * @typedef {object} MenuDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {() => void} signedOut
  */
 
-/** "25/11 18:47", isolated left to right inside Arabic text. @param {string} iso */
+/** "25/11 18:47". @param {string} iso */
 const when = (iso) =>
-  `⁦${new Date(iso).toLocaleString('fr-TN', {
+  `${new Date(iso).toLocaleString('fr-TN', {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  })}⁩`;
+  })}`;
 
 /**
  * @param {HTMLElement} body
@@ -227,7 +226,6 @@ export function menuView(body, d) {
           value: value?.[l] ?? '',
           maxlength: max,
           lang: l,
-          dir: l === 'ar' ? 'rtl' : 'ltr',
         })
       );
       return {

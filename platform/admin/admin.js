@@ -103,82 +103,83 @@ const TEXT = {
     paused: 'Commandes en pause depuis {time}. Les clients montrent leur liste au serveur.',
     resume: 'Reprendre les commandes',
   },
-  ar: {
-    signIn: 'تسجيل الدخول',
-    username: 'اسم المستخدم',
-    password: 'كلمة السر',
-    remember: 'تذكّر هذا الجهاز',
-    signInBtn: 'دخول',
-    firstTime: 'أول دخول أو رمز مُستلم',
-    code: 'الرمز المُستلم',
-    newPassword: 'كلمة سر جديدة (10 أحرف على الأقل)',
-    confirm: 'أكّد كلمة السر',
-    setBtn: 'اختر كلمة السر',
-    back: 'رجوع',
-    wrong: 'اسم المستخدم أو كلمة السر غير صحيحة.',
-    wrongCode: 'رمز خاطئ أو منتهي. اطلب رمزًا جديدًا.',
-    wait: 'محاولات كثيرة. أعد بعد بضع دقائق.',
-    mismatch: 'كلمتا السر غير متطابقتين.',
-    short: '10 أحرف على الأقل.',
-    working: 'جارٍ التحقق…',
-    orders: 'الطلبات',
-    menu: 'القائمة',
-    signOut: 'خروج',
-    sound: 'بدء الخدمة',
-    soundOn: 'الخدمة جارية',
-    shiftHelp: 'اضغط «بدء الخدمة»: يُفعَّل الصوت ويرنّ تنبيه تجريبي وتبقى الشاشة مضاءة.',
+  en: {
+    signIn: 'Sign in',
+    username: 'Username',
+    password: 'Password',
+    remember: 'Remember this device',
+    signInBtn: 'Sign in',
+    firstTime: 'First sign-in or code received',
+    code: 'Code received',
+    newPassword: 'New password (at least 10 characters)',
+    confirm: 'Confirm the password',
+    setBtn: 'Set my password',
+    back: 'Back',
+    wrong: 'Wrong username or password.',
+    wrongCode: 'Wrong or expired code. Ask for a new one.',
+    wait: 'Too many tries. Try again in a few minutes.',
+    mismatch: 'The two passwords are not the same.',
+    short: 'At least 10 characters.',
+    working: 'Checking…',
+    orders: 'Orders',
+    menu: 'Menu',
+    signOut: 'Sign out',
+    sound: 'Start the shift',
+    soundOn: 'Shift running',
+    shiftHelp: 'Tap “Start the shift”: the sound turns on, a test rings and the screen stays on.',
     awakeTip:
-      'هذا الجهاز لا يستطيع إبقاء الشاشة مضاءة وحده: اضبط إطفاء الشاشة على 30 دقيقة أو «أبدًا» (الإعدادات › العرض)، ووصّله بالشاحن.',
-    waiting1: 'طلب واحد ينتظر من يأخذه.',
-    waitingN: '{n} طلبات تنتظر من يأخذها.',
-    by: 'بواسطة {n}',
-    live: 'مباشر',
-    reconnecting: 'إعادة الاتصال…',
-    none: 'لا طلبات اليوم بعد.',
-    table: 'الطاولة {t}',
-    takeaway: 'للأخذ',
-    whatsapp: 'واتساب',
-    received: 'وصلت',
-    notReceived: 'لم تصل',
-    accept: 'قبول',
-    reject: 'رفض',
-    rejectWhy: 'لماذا الرفض؟',
-    r_sold_out: 'صنف نفد',
-    r_kitchen_closed: 'المطبخ مغلق',
-    r_duplicate: 'طلب مكرّر',
-    r_other: 'سبب آخر',
-    cancel: 'إلغاء',
-    ready: 'جاهزة',
-    served: 'قُدّمت',
-    st_received: 'جديدة',
-    st_handoff: 'واتساب · للتأكيد',
-    st_accepted: 'مقبولة',
-    st_ready: 'جاهزة',
-    st_served: 'قُدّمت',
-    st_rejected: 'مرفوضة',
-    st_unconfirmed: 'لم تصل',
-    total: 'المجموع',
-    save: 'حفظ',
-    offline: 'انقطع الاتصال. إعادة المحاولة…',
-    noAccess: 'هذا الحساب لا يصل إلى أي مقهى.',
-    cafe: 'المقهى',
-    error: 'حدث خطأ. أعد المحاولة.',
-    scanTitle: 'مسح رمز QR',
-    scanHint: 'ضع رمز QR داخل الإطار.',
-    scanCancel: 'إلغاء',
-    scanDenied: 'الكاميرا غير متاحة. اسمح بها في المتصفح، أو اكتب الرقم.',
-    staffArea: 'فضاء الفريق',
-    tabs: 'الأقسام',
-    pause: 'إيقاف الطلبات مؤقتًا',
-    pauseAsk: 'لن يتمكّن الحرفاء من إرسال طلب: سيعرضون قائمتهم على النادل. هل توقف الطلبات؟',
-    paused: 'الطلبات متوقّفة منذ {time}. يعرض الحرفاء قائمتهم على النادل.',
-    resume: 'استئناف الطلبات',
+      'This device cannot stay on by itself: set the screen timeout to 30 minutes or “Never” (Settings › Display), and plug it in.',
+    waiting1: '1 order is waiting for someone.',
+    waitingN: '{n} orders are waiting for someone.',
+    by: 'by {n}',
+    live: 'Live',
+    reconnecting: 'Reconnecting…',
+    none: 'No orders yet today.',
+    table: 'Table {t}',
+    takeaway: 'Takeaway',
+    whatsapp: 'WhatsApp',
+    received: 'Received',
+    notReceived: 'Not received',
+    accept: 'Accept',
+    reject: 'Refuse',
+    rejectWhy: 'Why refuse?',
+    r_sold_out: 'Item sold out',
+    r_kitchen_closed: 'Kitchen closed',
+    r_duplicate: 'Duplicate order',
+    r_other: 'Other reason',
+    cancel: 'Cancel',
+    ready: 'Ready',
+    served: 'Served',
+    st_received: 'New',
+    st_handoff: 'WhatsApp · to confirm',
+    st_accepted: 'Accepted',
+    st_ready: 'Ready',
+    st_served: 'Served',
+    st_rejected: 'Refused',
+    st_unconfirmed: 'Not received',
+    total: 'Total',
+    save: 'Save',
+    offline: 'Connection lost. Trying again…',
+    noAccess: 'This account has access to no café.',
+    cafe: 'Café',
+    error: 'Something went wrong. Try again.',
+    scanTitle: 'Scan a QR code',
+    scanHint: 'Hold the QR code inside the frame.',
+    scanCancel: 'Cancel',
+    scanDenied: 'The camera is not available. Allow it in the browser, or type the number.',
+    staffArea: 'Staff area',
+    tabs: 'Sections',
+    pause: 'Pause orders',
+    pauseAsk:
+      'Customers will no longer be able to send orders: they will show their list to the waiter. Pause?',
+    paused: 'Orders paused since {time}. Customers show their list to the waiter.',
+    resume: 'Resume orders',
   },
 };
-let lang = (navigator.language || 'fr').startsWith('ar') ? 'ar' : 'fr';
+let lang = (navigator.language || 'fr').startsWith('en') ? 'en' : 'fr';
 try {
   const saved = localStorage.getItem('dm:admin:lang');
-  if (saved === 'fr' || saved === 'ar') lang = saved;
+  if (saved === 'fr' || saved === 'en') lang = saved;
 } catch {
   /* private mode */
 }
@@ -205,7 +206,6 @@ function h(tag, attrs, ...children) {
 
 const app = /** @type {HTMLElement} */ (document.getElementById('app'));
 document.documentElement.lang = lang;
-document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
 /**
  * @param {string} path
@@ -253,17 +253,17 @@ function langSwitch(className = 'a-btn a-btn--link') {
     {
       type: 'button',
       class: className,
-      lang: lang === 'fr' ? 'ar' : 'fr',
+      lang: lang === 'fr' ? 'en' : 'fr',
       onclick: () => {
         try {
-          localStorage.setItem('dm:admin:lang', lang === 'fr' ? 'ar' : 'fr');
+          localStorage.setItem('dm:admin:lang', lang === 'fr' ? 'en' : 'fr');
         } catch {
           /* ignore */
         }
         location.reload();
       },
     },
-    lang === 'fr' ? 'عربي' : 'Français',
+    lang === 'fr' ? 'English' : 'Français',
   );
 }
 
@@ -486,8 +486,8 @@ const state = {
 function staffApi(key, mod, role) {
   return {
     key,
-    lang: /** @type {'fr' | 'ar'} */ (lang),
-    t: staffTexts(mod.texts[/** @type {'fr' | 'ar'} */ (lang)] ?? {}, mod.texts.fr),
+    lang: /** @type {'fr' | 'en'} */ (lang),
+    t: staffTexts(mod.texts[/** @type {'fr' | 'en'} */ (lang)] ?? {}, mod.texts.fr),
     h,
     call: (route, body = {}) => api(`/m/${key}/${route}`, { ...body, cafe: state.cafe }),
     role,
@@ -555,7 +555,7 @@ async function start() {
   if (state.admin) {
     state.notice = await noticeBar({
       h,
-      lang: /** @type {'fr' | 'ar'} */ (lang),
+      lang: /** @type {'fr' | 'en'} */ (lang),
       api,
       open: (slug) => goCafe(slug, 'modules'),
       seen: () => (state.notice = null),
@@ -731,34 +731,34 @@ function topBar() {
               render();
             },
           },
-          TEAM_TEXT[/** @type {'fr' | 'ar'} */ (lang)].account,
+          TEAM_TEXT[/** @type {'fr' | 'en'} */ (lang)].account,
         ),
       ),
     ),
     h(
       'nav',
       { class: 'a-wrap a-tabs', 'aria-label': t('tabs') },
-      state.admin ? tab('overview', OVERVIEW_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab) : null,
+      state.admin ? tab('overview', OVERVIEW_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab) : null,
       tab('orders', t('orders')),
       tab('menu', t('menu')),
       ...state.panels.map((p) => tab(`m:${p.key}`, p.label)),
       ['manager', 'admin'].includes(cafeRole())
-        ? tab('sales', SALES_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('sales', SALES_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
-        ? tab('visits', VISITS_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('visits', VISITS_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'admin'].includes(cafeRole())
-        ? tab('team', TEAM_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('team', TEAM_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
-        ? tab('info', INFO_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('info', INFO_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
-        ? tab('tables', TABLES_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('tables', TABLES_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
-        ? tab('modules', MODULES_TEXT[/** @type {'fr' | 'ar'} */ (lang)].tab)
+        ? tab('modules', MODULES_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       state.admin ? tab('customers', CUSTOMER_TEXT[lang].tab) : null,
     ),
@@ -815,7 +815,7 @@ function render() {
   );
   const teamDeps = {
     h,
-    lang: /** @type {'fr' | 'ar'} */ (lang),
+    lang: /** @type {'fr' | 'en'} */ (lang),
     api,
     cafe: state.cafe,
     role: cafeRole(),
@@ -831,7 +831,7 @@ function render() {
   } else if (state.view === 'overview' && state.admin) {
     overviewView(body, {
       h,
-      lang: /** @type {'fr' | 'ar'} */ (lang),
+      lang: /** @type {'fr' | 'en'} */ (lang),
       api,
       openCafe: (slug) => goCafe(slug, 'orders'),
       signedOut: signInView,
@@ -849,7 +849,7 @@ function render() {
   } else if (state.view === 'customers' && state.admin) {
     customersView(body, {
       h,
-      lang: /** @type {'fr' | 'ar'} */ (lang),
+      lang: /** @type {'fr' | 'en'} */ (lang),
       api,
       cafes: state.cafes,
       price: formatPrice,
@@ -950,7 +950,7 @@ function pauseBar(paused, role, body) {
       h('button', { type: 'button', class: 'a-btn', onclick: () => toggle(true) }, t('pause')),
     );
   }
-  const time = new Date(paused).toLocaleTimeString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+  const time = new Date(paused).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-TN', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -970,7 +970,7 @@ function pauseBar(paused, role, body) {
 
 /** @param {any} o @param {boolean} isNew */
 function orderCard(o, isNew) {
-  const time = new Date(o.createdAt).toLocaleTimeString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+  const time = new Date(o.createdAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-TN', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,

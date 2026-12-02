@@ -9,7 +9,7 @@ DigiMenu TN is a free, open-source QR menu and ordering system for small cafés 
 1. [Ways to help](#1-ways-to-help)
 2. [Set up your computer](#2-set-up-your-computer)
 3. [How a change gets in](#3-how-a-change-gets-in)
-4. [Writing French, Arabic and English texts](#4-writing-french-arabic-and-english-texts)
+4. [Writing French and English texts](#4-writing-french-and-english-texts)
 5. [Modules](#5-modules)
 6. [What never goes in this repository](#6-what-never-goes-in-this-repository)
 7. [Security problems](#7-security-problems)
@@ -18,7 +18,7 @@ DigiMenu TN is a free, open-source QR menu and ordering system for small cafés 
 ## 1. Ways to help
 
 - **Report a bug or suggest a feature** with the issue forms (Issues → New issue).
-- **Fix or add translations** (French, Arabic, English) and improve the guides.
+- **Fix or add translations** (French, English) and improve the guides.
 - **Pick an issue** labelled `good first issue` or `help wanted`. Comment "I would like to work on this" first, so nobody else starts the same thing.
 - **Test the demo café on your phone** and tell us what is slow or confusing.
 
@@ -71,7 +71,7 @@ Adding the issue number helps: `feat/42-menu-search`. The full rules (other pref
 
 ```text
 feat(menu): add search for menus with more than 40 items
-fix(i18n): keep prices left-to-right in Arabic
+fix(i18n): keep the English price format in the order summary
 docs(onboarding): explain how to print QR cards
 ```
 
@@ -83,15 +83,14 @@ A change that breaks existing café configuration or menu data adds `!` after th
 
 **6. Merge and release.** A maintainer merges. Merged code reaches a café only inside a release that Ahmed approves, pilot café first. A change is finished when it meets the [definition of done](docs/product/definition-of-done.md).
 
-## 4. Writing French, Arabic and English texts
+## 4. Writing French and English texts
 
-Every screen exists in French, Arabic and English.
+Every screen exists in French and English ([ADR-0015](docs/adr/0015-languages-french-english.md): no Arabic since 2 Dec 2026).
 
-- **Texts never go in code.** They live in `i18n/fr.json`, `i18n/ar.json` and `i18n/en.json` (`core/i18n/` for the core, `modules/<key>/i18n/` for a module).
-- **Same keys in all three interface files.** CI checks it. Menu content is different: if an item has no Arabic or English name yet, the menu shows the French text and the maintainer report lists it.
+- **Texts never go in code.** They live in `i18n/fr.json` and `i18n/en.json` (`core/i18n/` for the core, `modules/<key>/i18n/` for a module).
+- **Same keys in both interface files.** CI checks it. Menu content is different: if an item has no English name yet, the menu shows the French text and the maintainer report lists it.
 - **Short and plain.** A waiter reads it in a rush; a customer reads it on a small phone.
 - **Use placeholders, do not glue pieces together:** `"cart.count": "{count} articles"`, not `count + " articles"`. Word order changes between languages.
-- **Arabic:** simple Modern Standard Arabic; check the screen right-to-left; do not write "left" or "right" in a text.
 - **Numbers:** Western digits (0–9) in every language. Prices in TND with 3 decimals, for example `4,500 DT`.
 - **Machine translation** is fine as a draft, but a person who reads the language checks it before merge.
 - **Cannot write one of the languages?** Say so in your pull request; a reviewer will help before merge.
@@ -100,7 +99,7 @@ Every screen exists in French, Arabic and English.
 
 Every optional feature is a **module**: one folder `modules/<key>/` that a café switches on or off by configuration. Before you write one, read the [module contract](docs/architecture/modules.md) and open a **Module proposal** issue.
 
-The short version: off by default · no café-specific code · talks to the core only through extension points, never to another module · texts in FR/AR/EN · tests and a one-page guide.
+The short version: off by default · no café-specific code · talks to the core only through extension points, never to another module · texts in FR/EN · tests and a one-page guide.
 
 ## 6. What never goes in this repository
 

@@ -8,7 +8,7 @@
  * text on ivory, and below 14 px it is weight 500 or heavier. No lighter tint of the green, no
  * gradients, shadows or glass; square corners.
  *
- * Type: Jost (Latin) and Cairo (Arabic), 300/400/500, both SIL Open Font License, from
+ * Type: Jost, 300/400/500, SIL Open Font License, from
  * @fontsource and served from /brand/fonts/ (copied at build time). The logo files come from
  * the deployment's brand folder (tools/release/build.js --brand); without them a plain
  * wordmark is shown.
@@ -47,39 +47,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@font-face {
-  font-family: 'Cairo';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 300;
-  src: url('/brand/fonts/cairo-arabic-300-normal.woff2') format('woff2');
-  unicode-range:
-    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
-    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
-}
-
-@font-face {
-  font-family: 'Cairo';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/brand/fonts/cairo-arabic-400-normal.woff2') format('woff2');
-  unicode-range:
-    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
-    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
-}
-
-@font-face {
-  font-family: 'Cairo';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/brand/fonts/cairo-arabic-500-normal.woff2') format('woff2');
-  unicode-range:
-    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
-    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
-}
-
 :root {
   --b-emerald: #004532;
   --b-ivory: #fbf7ee;
@@ -87,8 +54,7 @@
   --b-frame-light: #e6e0d2;
   --b-ink: #1a1a1a;
   --b-danger: #a3261a;
-  --b-font:
-    'Jost', 'Cairo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+  --b-font: 'Jost', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* ---- A brand screen: emerald, with the champagne frame set inside the edge ---------------- */
@@ -169,11 +135,6 @@
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-}
-
-:lang(ar) .b-caps,
-:lang(ar) .b-wordmark {
-  letter-spacing: 0;
 }
 
 .b-rule {

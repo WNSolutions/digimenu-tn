@@ -47,15 +47,18 @@ test('anything that is not a café slug is refused', () => {
 test('one boot call carries café, table, code, language and the new-visit flag', () => {
   const link = { cafe: 'demo', table: '5', code: '7QF3K9' };
   assert.equal(
-    bootUrl(link, { lang: 'ar', newVisit: true }),
-    '/api/boot?cafe=demo&t=5&k=7QF3K9&lang=ar&nv=1',
+    bootUrl(link, { lang: 'en', newVisit: true }),
+    '/api/boot?cafe=demo&t=5&k=7QF3K9&lang=en&nv=1',
   );
   assert.equal(bootUrl({ cafe: 'demo', table: null, code: null }), '/api/boot?cafe=demo');
 });
 
 test('the boot page speaks the saved or phone language before the café is known', () => {
-  assert.equal(bootLanguage('ar', ['en-US']), 'ar');
+  assert.equal(bootLanguage('en', ['fr-FR']), 'en');
   assert.equal(bootLanguage(null, ['de-DE', 'en-GB']), 'en');
+  // A phone that chose Arabic before D-071 gets its next language, or French.
+  assert.equal(bootLanguage('ar', ['ar-TN', 'en-US']), 'en');
+  assert.equal(bootLanguage('ar', ['ar-TN']), 'fr');
   assert.equal(bootLanguage('xx', []), 'fr');
 });
 

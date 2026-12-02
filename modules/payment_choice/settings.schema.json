@@ -6,27 +6,44 @@
   "additionalProperties": false,
   "properties": {
     "methods": {
-      "x-labels": { "fr": "Moyens de paiement acceptés", "ar": "طرق الدفع المقبولة" },
+      "x-labels": {
+        "fr": "Moyens de paiement acceptés",
+        "en": "Payment methods accepted"
+      },
       "x-help": {
         "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
-        "ar": "ما يقبله المقهى فعلًا، عند الصندوق أو على الطاولة. يختار الحريف من بينها. إذا اخترت طريقة واحدة فقط، لا يُطرح السؤال."
+        "en": "What the café really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
       },
       "type": "array",
       "uniqueItems": true,
       "maxItems": 3,
-      "items": { "enum": ["cash", "card", "mobile"] },
+      "items": {
+        "enum": ["cash", "card", "mobile"]
+      },
       "default": ["cash", "card"],
       "x-enumLabels": {
-        "cash": { "fr": "Espèces", "ar": "نقدًا" },
-        "card": { "fr": "Carte bancaire", "ar": "بطاقة بنكية" },
-        "mobile": { "fr": "Paiement mobile", "ar": "الدفع عبر الهاتف" }
+        "cash": {
+          "fr": "Espèces",
+          "en": "Cash"
+        },
+        "card": {
+          "fr": "Carte bancaire",
+          "en": "Bank card"
+        },
+        "mobile": {
+          "fr": "Paiement mobile",
+          "en": "Mobile payment"
+        }
       }
     },
     "required": {
-      "x-labels": { "fr": "Choix obligatoire", "ar": "الاختيار إجباري" },
+      "x-labels": {
+        "fr": "Choix obligatoire",
+        "en": "Choice required"
+      },
       "x-help": {
         "fr": "Coché : le client doit choisir avant d’envoyer. Sinon, il peut ne rien choisir.",
-        "ar": "إذا كان مفعّلًا: على الحريف أن يختار قبل الإرسال. وإلا يمكنه ألّا يختار."
+        "en": "Ticked: the customer must choose before sending. Otherwise they may choose nothing."
       },
       "type": "boolean",
       "default": false

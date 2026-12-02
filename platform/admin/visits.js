@@ -11,7 +11,7 @@
 
 import { bars as drawBars, columns as drawColumns, csvCell } from './charts.js';
 
-/** @type {Record<'fr' | 'ar', Record<string, string>>} */
+/** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const VISITS_TEXT = {
   fr: {
     tab: 'Visites',
@@ -48,46 +48,46 @@ export const VISITS_TEXT = {
     badRange: 'Choisissez des dates valides (au plus 400 jours).',
     visitsOf: '{d} : {n} visite(s)',
   },
-  ar: {
-    tab: 'الزيارات',
-    intro: 'كم شخصًا يفتح القائمة. أعداد فقط: لا يمكن التعرّف على أي حريف.',
-    d7: '7 أيام',
-    d28: '28 يومًا',
-    d365: '12 شهرًا',
-    test: 'المقهى ليس على الخط بعد: هذه زيارات تجريبية (الفريق، العروض). لا تُحتسب في أرقام الأثر.',
-    since: 'الزيارات محسوبة منذ الانطلاق في {d}.',
-    visits: 'الزيارات',
-    table: 'من طاولة',
-    langs: 'اللغات',
-    perDay: 'حسب اليوم',
-    perWeek: 'حسب الأسبوع',
-    week: 'أسبوع {d}',
-    tables: 'حسب الطاولة',
-    noTable: 'بدون طاولة (رابط المقهى، إنستغرام…)',
-    hours: 'ساعات الذروة',
-    numbers: 'عرض الأرقام',
-    day: 'اليوم',
-    none: 'لا زيارات في هذه الفترة بعد.',
-    other: 'أخرى',
-    exportTitle: 'أرقام الأثر (الإدارة)',
+  en: {
+    tab: 'Visits',
+    intro: 'How many people open the menu. Counts only: no customer can be identified.',
+    d7: '7 days',
+    d28: '28 days',
+    d365: '12 months',
+    test: 'The café is not live yet: these visits are tests (staff, demonstrations). They do not count in the impact figures.',
+    since: 'Visits counted since going live, on {d}.',
+    visits: 'Visits',
+    table: 'From a table',
+    langs: 'Languages',
+    perDay: 'Per day',
+    perWeek: 'Per week',
+    week: 'Week of {d}',
+    tables: 'Per table',
+    noTable: 'No table (café link, Instagram…)',
+    hours: 'Busy hours',
+    numbers: 'See the figures',
+    day: 'Day',
+    none: 'No visits yet in this period.',
+    other: 'other',
+    exportTitle: 'Impact figures (Admin)',
     exportIntro:
-      'الزيارات الحقيقية للمقاهي التي على الخط، منذ انطلاقها. ملف لكل المقاهي وملف لكل مقهى، أعداد فقط.',
-    from: 'من',
-    to: 'إلى',
-    exportBtn: 'تحضير الملفات',
-    allCafes: 'كل المقاهي',
-    ready: '{n} مقهى في الملفات.',
-    noLive: 'لا مقهى على الخط في هذه الفترة.',
-    error: 'حدث خطأ. أعد المحاولة.',
-    badRange: 'اختر تواريخ صالحة (400 يوم على الأكثر).',
-    visitsOf: '{d}: {n} زيارة',
+      'Real visits to live cafés, from their go-live. One file for all cafés and one per café, counts only.',
+    from: 'From',
+    to: 'To',
+    exportBtn: 'Prepare the files',
+    allCafes: 'All cafés',
+    ready: '{n} café(s) in the files.',
+    noLive: 'No live café in this period.',
+    error: 'Something went wrong. Try again.',
+    badRange: 'Choose valid dates (400 days at most).',
+    visitsOf: '{d}: {n} visit(s)',
   },
 };
 
 /**
  * @typedef {object} VisitsDeps
  * @property {(tag: string, attrs?: Record<string, any> | null, ...children: any[]) => HTMLElement} h
- * @property {'fr' | 'ar'} lang
+ * @property {'fr' | 'en'} lang
  * @property {(path: string, body?: any) => Promise<{ status: number, data: any }>} api
  * @property {string} cafe
  * @property {boolean} admin
@@ -132,12 +132,10 @@ export function byWeek(days) {
  * @param {{ from: string, to: string, cafes: { slug: string, days: any[], totals: any }[] }} data
  */
 export function impactCsv(data) {
-  const head = ['cafe', 'day', 'visits', 'with_table', 'without_table', 'fr', 'ar', 'en', 'other'];
+  const head = ['cafe', 'day', 'visits', 'with_table', 'without_table', 'fr', 'en', 'other'];
   /** @param {string} slug @param {any} r */
   const line = (slug, r) =>
-    [slug, r.day, r.visits, r.withTable, r.noTable, r.fr, r.ar, r.en, r.other]
-      .map(csvCell)
-      .join(',');
+    [slug, r.day, r.visits, r.withTable, r.noTable, r.fr, r.en, r.other].map(csvCell).join(',');
   /** @param {{ slug: string, days: any[], totals: any }[]} cafes */
   const file = (cafes) =>
     [
@@ -162,7 +160,7 @@ export function visitsView(body, d) {
       String(vars[k] ?? ''),
     );
   const dayName = (/** @type {string} */ day, /** @type {Intl.DateTimeFormatOptions} */ opts) =>
-    new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-TN' : 'fr-TN', {
+    new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-TN', {
       timeZone: 'UTC',
       numberingSystem: 'latn',
       ...opts,
@@ -292,7 +290,6 @@ export function visitsView(body, d) {
           { class: 'a-tile-small' },
           ...[
             ['FR', v.totals.fr],
-            ['AR', v.totals.ar],
             ['EN', v.totals.en],
             ...(v.totals.other ? [[t('other'), v.totals.other]] : []),
           ].map(([name, n]) => h('span', { class: 'a-nowrap' }, `${name} ${pct(n, total)}`)),
@@ -369,7 +366,7 @@ export function visitsView(body, d) {
           h(
             'tr',
             null,
-            ...[t('day'), t('visits'), t('table'), 'FR', 'AR', 'EN'].map((x) =>
+            ...[t('day'), t('visits'), t('table'), 'FR', 'EN'].map((x) =>
               h('th', { scope: 'col' }, x),
             ),
           ),
@@ -382,9 +379,7 @@ export function visitsView(body, d) {
               'tr',
               null,
               h('th', { scope: 'row' }, dayName(x.day, { day: '2-digit', month: '2-digit' })),
-              ...[x.visits, x.withTable, x.fr ?? 0, x.ar ?? 0, x.en ?? 0].map((n) =>
-                h('td', null, String(n)),
-              ),
+              ...[x.visits, x.withTable, x.fr ?? 0, x.en ?? 0].map((n) => h('td', null, String(n))),
             ),
           ),
         ),

@@ -23,10 +23,10 @@ The front face of the tent, 100 × 145 mm plus 3 mm bleed (each page is 106 × 1
 - "DIGIMENU", with the DigiMenu mark when `--mark` gives the brand kit's SVG. The brand files are not in this public repository.
 - The café's name.
 - The table's QR code in emerald on an ivory panel, about 50 mm wide with its 4-module quiet zone, and "TABLE 07" under it.
-- "Scan for the menu · Scannez pour le menu" and the Arabic line "امسح للقائمة".
+- "Scan for the menu · Scannez pour le menu" (English and French, D-071).
 - The short address `<host>/<café>` in champagne, for phones that cannot scan.
 
-Fonts are Jost and Cairo (SIL Open Font License), embedded in the file, so it prints the same on any computer. The QR codes come from `core/qr.js`: error correction M, never typed by hand.
+The font is Jost (SIL Open Font License), embedded in the file, so it prints the same on any computer. The QR codes come from `core/qr.js`: error correction M, never typed by hand.
 
 The approved tent design (D-060) replaces the issue's first idea of a "DigiMenu by Why Not Solutions" line on the card.
 

@@ -44,7 +44,6 @@ export function openListSheet(ctx) {
     grabberLabels: [t('sheet.expand'), t('sheet.collapse')],
     size: ctx.list.lines.length > 3 ? 'large' : 'auto',
     lang: ctx.lang,
-    dir: ctx.dir,
   });
   let confirming = false;
   /** Key of the action the customer has tapped (its "after" line is shown). */
@@ -75,7 +74,7 @@ export function openListSheet(ctx) {
           'p',
           { class: 'dm-where' },
           icon('utensils', 'dm-icon--text'),
-          t('list.table', { table: '\u2068' + ctx.boot.table.label + '\u2069' }),
+          t('list.table', { table: ctx.boot.table.label }),
         )
       : h('p', { class: 'dm-where' }, t('list.noTable'));
 
@@ -373,7 +372,7 @@ export function openWaiter(ctx) {
     'div',
     { class: 'dm-segmented', role: 'radiogroup', 'aria-label': ctx.t('waiter.language') },
     langs.map((l) => {
-      const label = { fr: 'FR', ar: 'عربي', en: 'EN' }[l];
+      const label = { fr: 'FR', en: 'EN' }[l];
       const b = h(
         'button',
         {
@@ -397,7 +396,6 @@ export function openWaiter(ctx) {
     closeLabel: ctx.t('sheet.close'),
     headerExtra: langs.length > 1 ? seg : undefined,
     lang: ctx.lang,
-    dir: ctx.dir,
   });
 
   /** @param {import('../i18n.js').Lang} lang */
@@ -410,7 +408,7 @@ export function openWaiter(ctx) {
     ticketWrap.replaceChildren(
       h(
         'section',
-        { class: 'dm-ticket', lang, dir: p.dir, 'aria-labelledby': 'ticket-h' },
+        { class: 'dm-ticket', lang, 'aria-labelledby': 'ticket-h' },
         h(
           'p',
           { class: 'dm-ticket-meta' },
