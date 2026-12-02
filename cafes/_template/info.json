@@ -1,0 +1,51 @@
+{
+  "$comment": "TEMPLATE: copy this folder to the deploy repository as cafes/<slug>/onboarding/ and replace every placeholder. Placeholders only, never a real café's content here (D-022). Must stay valid against ../../core/schemas/cafe-config.schema.json.",
+  "schemaVersion": 0,
+  "slug": "mon-cafe",
+  "status": "onboarding",
+  "names": {
+    "fr": "Nom du café",
+    "en": "Café name"
+  },
+  "languages": {
+    "enabled": ["fr", "en"],
+    "default": "fr"
+  },
+  "menu": {
+    "unavailable": "grey"
+  },
+  "info": {
+    "address": {
+      "fr": "Adresse du café, Monastir"
+    }
+  },
+  "hours": {
+    "mon": [["08:00", "23:00"]],
+    "tue": [["08:00", "23:00"]],
+    "wed": [["08:00", "23:00"]],
+    "thu": [["08:00", "23:00"]],
+    "fri": [["08:00", "23:00"]],
+    "sat": [["08:00", "23:00"]],
+    "sun": [["08:00", "23:00"]]
+  },
+  "branding": {
+    "primaryColor": "#1F6F5C",
+    "logo": "logo.webp"
+  },
+  "ordering": {
+    "types": {
+      "dine_in": { "channel": "send_order" }
+    },
+    "dineInDetails": "required",
+    "maxQtyPerLine": 20,
+    "maxOrderTotal": 300000
+  },
+  "modules": {
+    "languages": { "enabled": true },
+    "order_types": { "enabled": true },
+    "send_order": { "enabled": true, "settings": { "ackAlertMinutes": 3 } }
+  },
+  "release": {
+    "pinned": "0.1.0"
+  }
+}
