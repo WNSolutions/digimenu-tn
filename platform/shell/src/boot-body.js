@@ -116,6 +116,8 @@ export function enabledModules(config, available) {
 /** A plain file name at the top of the café's media folder: the release build publishes those
  * files only (tools/release/build.js), so anything else would be a broken image. */
 const LOGO_FILE = /^[a-z0-9][a-z0-9._-]*\.(svg|png|webp)$/;
+/** An image uploaded in the staff app (D-073): served by the Worker from the database. */
+const UPLOADED = /^up-[0-9a-f]{12}\.(png|webp|jpg)$/;
 
 /**
  * Where the café's logo is served: the deployment's media folder is published with the static
@@ -132,6 +134,7 @@ export function logoUrl(config) {
  * @param {string | undefined} file
  */
 function mediaUrl(config, file) {
+  if (file && UPLOADED.test(file)) return `/api/media/${config.slug}/${file}`;
   return file && LOGO_FILE.test(file) ? `/media/${config.slug}/${file}` : null;
 }
 

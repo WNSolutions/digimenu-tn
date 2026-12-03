@@ -22,6 +22,7 @@ import { tablesView, TABLES_TEXT } from './tables.js';
 import { connectLive } from './live.js';
 import { LATE_TEXT, lateOrders, due } from './late.js';
 import { ratingsView, RATINGS_TEXT, starLine } from './ratings.js';
+import { venuesView, VENUES_TEXT } from './venues.js';
 
 const API = '/admin/api';
 /** Without the café hub (or while it reconnects): check every 10 s. With it: every minute. */
@@ -595,14 +596,34 @@ async function loadPanels() {
   return panels;
 }
 
+/** The venues this account works in (every venue for Admin), and whether it is Admin. */
+async function reloadCafes() {
+  const list = await api('/cafes');
+  state.cafes = list.status === 200 ? list.data.cafes : [];
+  state.admin = list.status === 200 && list.data.admin === true;
+}
+
+/**
+ * An image sent as it is (the venues' logo and cover, D-073).
+ * @param {string} path
+ * @param {Blob} blob
+ */
+async function upload(path, blob) {
+  const response = await fetch(API + path, {
+    method: 'POST',
+    headers: { 'content-type': blob.type || 'application/octet-stream' },
+    credentials: 'same-origin',
+    body: blob,
+  });
+  return { status: response.status, data: await response.json().catch(() => null) };
+}
+
 async function start() {
   const me = await api('/auth/me');
   if (me.status !== 200) return signInView();
   state.me = me.data;
   // The cafés this account works in; Admin sees every café and the Clients tab.
-  const list = await api('/cafes');
-  state.cafes = list.status === 200 ? list.data.cafes : [];
-  state.admin = list.status === 200 && list.data.admin === true;
+  await reloadCafes();
   const fromUrl = new URLSearchParams(location.search).get('cafe');
   state.cafe = state.cafes.some((c) => c.slug === fromUrl)
     ? /** @type {string} */ (fromUrl)
@@ -928,6 +949,7 @@ function topBar() {
       'nav',
       { class: 'a-wrap a-tabs', 'aria-label': t('tabs') },
       state.admin ? tab('overview', OVERVIEW_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab) : null,
+      state.admin ? tab('venues', VENUES_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab) : null,
       tab('orders', t('orders')),
       tab('menu', t('menu')),
       ...state.panels.map((p) => tab(`m:${p.key}`, p.label)),
@@ -1046,6 +1068,16 @@ function render() {
     tablesView(body, teamDeps);
   } else if (state.view === 'ratings' && ['manager', 'admin'].includes(cafeRole())) {
     ratingsView(body, teamDeps);
+  } else if (state.view === 'venues' && state.admin) {
+    venuesView(body, {
+      h,
+      lang: /** @type {'fr' | 'en'} */ (lang),
+      api,
+      upload,
+      open: (slug, view) => goCafe(slug, view),
+      reload: reloadCafes,
+      signedOut: signInView,
+    });
   } else if (state.view === 'notice' && state.admin) {
     noticeView(body, {
       h,

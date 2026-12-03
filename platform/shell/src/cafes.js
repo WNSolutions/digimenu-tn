@@ -16,6 +16,9 @@
  * @property {number} menuRev
  * @property {CafeConfig} config
  * @property {string | null} [orderingPausedAt]   staff paused new orders at that time (#29)
+ * @property {boolean} [private]   set up in the staff app and not public yet: its menu opens only
+ *   through its table links (D-073)
+ * @property {string | null} [writtenOkAt]   when Admin recorded the venue's written OK (D-069)
  */
 
 const TTL_MS = 30_000;
@@ -38,7 +41,8 @@ export async function resolveCafe(db, slug, now) {
   if (hit && now - hit.at < TTL_MS) return hit.value;
   const row = await db
     .prepare(
-      `SELECT c.id, c.slug, c.status, c.pinned_release, c.menu_rev, c.ordering_paused_at, v.body
+      `SELECT c.id, c.slug, c.status, c.pinned_release, c.menu_rev, c.ordering_paused_at, c.private,
+              c.written_ok_at, v.body
          FROM cafes c
          JOIN config_versions v ON v.cafe_id = c.id AND v.version_no = c.active_config_version
         WHERE c.slug = ?1 AND c.status != 'closed'`,
@@ -55,6 +59,8 @@ export async function resolveCafe(db, slug, now) {
         menuRev: Number(row.menu_rev),
         config: JSON.parse(String(row.body)),
         orderingPausedAt: row.ordering_paused_at ? String(row.ordering_paused_at) : null,
+        private: Number(row.private) === 1,
+        writtenOkAt: row.written_ok_at ? String(row.written_ok_at) : null,
       }
     : null;
   cafeCache.set(slug, { at: now, value });

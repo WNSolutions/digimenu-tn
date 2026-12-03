@@ -103,7 +103,7 @@ const TYPES = {
  * Handles one request. Exported for tests.
  * @param {string} method
  * @param {URL} url
- * @param {string} [body]
+ * @param {string | Buffer} [body]
  * @param {Record<string, string>} [headers]
  * @returns {Promise<{ status: number, type?: string, body?: string | Buffer, location?: string, cookie?: string }>}
  */
@@ -271,7 +271,7 @@ const devAssets = {
 /**
  * @param {string} method
  * @param {URL} url
- * @param {string} [body]
+ * @param {string | Buffer} [body]
  * @param {Record<string, string>} [headers]
  */
 async function api(method, url, body, headers = {}) {
@@ -286,7 +286,9 @@ async function api(method, url, body, headers = {}) {
   const request = new Request(url, {
     method,
     headers,
-    ...(body && method !== 'GET' && method !== 'HEAD' ? { body } : {}),
+    ...(body && body.length && method !== 'GET' && method !== 'HEAD'
+      ? { body: /** @type {BodyInit} */ (/** @type {unknown} */ (body)) }
+      : {}),
   });
   // --now (dev only): pretend it is another time, to try ordering at night.
   const response =
@@ -297,7 +299,8 @@ async function api(method, url, body, headers = {}) {
     status: response.status,
     type: response.headers.get('content-type') ?? undefined,
     cookie: response.headers.get('set-cookie') ?? undefined,
-    body: await response.text(),
+    // As bytes: an uploaded image (D-073) is served as it was stored.
+    body: Buffer.from(await response.arrayBuffer()),
   };
 }
 
@@ -380,12 +383,8 @@ function run() {
       /** @type {Buffer[]} */
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
-      const out = await handle(
-        req.method ?? 'GET',
-        url,
-        Buffer.concat(chunks).toString('utf8'),
-        headers,
-      );
+      // As bytes: an image upload (D-073) must arrive as it was sent.
+      const out = await handle(req.method ?? 'GET', url, Buffer.concat(chunks), headers);
       res.statusCode = out.status;
       if (out.type) res.setHeader('content-type', out.type);
       if (out.location) res.setHeader('location', out.location);

@@ -12,7 +12,17 @@ import path from 'node:path';
 const MIGRATIONS = fileURLToPath(new URL('../../platform/migrations/', import.meta.url));
 
 /** @param {unknown} v */
-const toSqlite = (v) => (typeof v === 'boolean' ? (v ? 1 : 0) : v === undefined ? null : v);
+const toSqlite = (v) =>
+  typeof v === 'boolean'
+    ? v
+      ? 1
+      : 0
+    : v === undefined
+      ? null
+      : // D1 takes an ArrayBuffer for a BLOB; node:sqlite a typed array.
+        v instanceof ArrayBuffer
+        ? new Uint8Array(v)
+        : v;
 
 export function createD1() {
   const db = new DatabaseSync(':memory:');

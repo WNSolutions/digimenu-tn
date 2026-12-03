@@ -132,6 +132,8 @@ export async function handleCreateOrder(request, env, now = new Date()) {
 
   const type = body.type;
   if (type !== 'dine_in' && type !== 'takeaway') return problem(400, 'bad_request');
+  // Not public yet (D-073): only its tables order (their links check the table code below).
+  if (cafe.private && type !== 'dine_in') return problem(404, 'unknown_cafe');
   const channels = channelsFor(config, type);
   if (!channels.includes(String(body.channel))) return problem(409, 'ordering_off');
 

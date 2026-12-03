@@ -72,6 +72,8 @@ classDiagram
     +JSON hostnames
     +INT active_config_version, menu_rev
     +DATE go_live_on
+    +BOOL private - set up in the staff app, not public yet, D-073
+    +DATETIME written_ok_at - the venue's written OK, D-069
   }
   class ReleasePin {
     +TEXT release, previous_release, pinned_by, reason
@@ -145,6 +147,11 @@ classDiagram
     +JSON ext per module key
     +BOOL is_test
     +DATETIME created_at, accepted_at, ready_by, ready_at, closed_at
+  }
+  class Media {
+    +TEXT cafe_id, name - up-hash.ext, D-073
+    +TEXT type
+    +BLOB bytes - logo at most 30 KB, cover at most 120 KB
   }
   class Rating {
     +TEXT order_id - one per served order, D-073
