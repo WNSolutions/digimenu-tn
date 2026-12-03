@@ -375,17 +375,6 @@ export function openCheckout(ctx, channel, kit) {
 
     if (details.firstName || details.phone) saveDetails(details);
     ctx.setList(emptyList());
-    // "Ma commande": follow this order's status on the menu page (order-track.js).
-    if (typeof out.number === 'string') {
-      const tracked = {
-        key: clientKey,
-        number: out.number,
-        at: Date.now(),
-        status: typeof out.status === 'string' ? out.status : 'received',
-      };
-      saveTracked(ctx.storage ?? null, boot.cafe.slug, tracked);
-      ctx.trackOrder?.(tracked);
-    }
     const next = channel.complete?.(out);
     ctx.announce(t('checkout.saved', { number: out.number }));
     // Modules' blocks under the number (postOrder.block), from their own server answer.
@@ -396,6 +385,20 @@ export function openCheckout(ctx, channel, kit) {
       draw(blocks);
       return holder;
     });
+    // "Ma commande": follow this order's status on the menu page (order-track.js). Sent
+    // straight to staff, the live waiting screen replaces this sheet as soon as it has loaded,
+    // with the modules' blocks under it (D-073); until then, and with a next step to take
+    // (WhatsApp), this one shows the number.
+    if (typeof out.number === 'string') {
+      const tracked = {
+        key: clientKey,
+        number: out.number,
+        at: Date.now(),
+        status: typeof out.status === 'string' ? out.status : 'received',
+      };
+      saveTracked(ctx.storage ?? null, boot.cafe.slug, tracked);
+      ctx.trackOrder?.(tracked, next ? {} : { open: true, extra: after });
+    }
     content.replaceChildren(
       h(
         'div',

@@ -5,7 +5,7 @@
  */
 import { json, problem } from './http.js';
 import { handleBoot } from './boot-api.js';
-import { handleCreateOrder, handleOrderStatus } from './orders-api.js';
+import { handleCreateOrder, handleOrderStatus, handleOrderLive } from './orders-api.js';
 import { handleAuth } from './auth.js';
 import { handleAdmin, handleCafeList } from './admin-api.js';
 import { handleCustomers } from './customers-api.js';
@@ -58,6 +58,10 @@ export default {
       if (url.pathname === '/api/orders') {
         if (request.method !== 'POST') return problem(405, 'method_not_allowed');
         return await handleCreateOrder(request, env);
+      }
+      if (url.pathname === '/api/orders/live') {
+        if (request.method !== 'GET') return problem(405, 'method_not_allowed');
+        return await handleOrderLive(request, env);
       }
       if (url.pathname === '/api/orders/status') {
         if (request.method !== 'GET') return problem(405, 'method_not_allowed');

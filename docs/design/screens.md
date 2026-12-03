@@ -213,7 +213,7 @@ Step 3, the order is stored: the sheet's content becomes the ticket (the one orc
 ││  ● Acceptée — maintenant                 ││   current: Headline
 ││  ○ Prête                                 ││
 ││  ○ Servie                                ││
-││  (↻) Actualiser · mis à jour à 14:33     ││   after 3 automatic checks
+││  (↻) Actualiser · mis à jour à 14:33     ││   without the live line (D-073)
 │╰──────────────────────────────────────────╯│
 └────────────────────────────────────────────┘
 ```

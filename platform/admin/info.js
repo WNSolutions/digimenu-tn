@@ -20,6 +20,12 @@ export const INFO_TEXT = {
     tab: 'Infos',
     intro:
       'Ce que les clients voient dans « Infos » et en haut du menu. Chaque enregistrement crée une version : vous pouvez revenir en arrière.',
+    orders: 'Commandes',
+    prep: 'Temps de préparation habituel (minutes)',
+    prepHelp:
+      'Proposé en premier quand l’équipe accepte une commande ; le client voit l’heure annoncée. Un rappel sonne 5 minutes après si la commande n’est pas prête.',
+    bad_minutes: 'Entre 5 et 120 minutes.',
+    f_ordering: 'temps de préparation',
     identity: 'Nom et type',
     nameIn: 'Nom en {l}',
     nameHelp: 'Tel que les clients le lisent en haut du menu.',
@@ -98,6 +104,12 @@ export const INFO_TEXT = {
     tab: 'Info',
     intro:
       'What customers see in “Info” and at the top of the menu. Each save makes a version: you can go back.',
+    orders: 'Orders',
+    prep: 'Usual preparation time (minutes)',
+    prepHelp:
+      'Offered first when staff accept an order; the customer sees the time given. A reminder rings 5 minutes after it if the order is not ready.',
+    bad_minutes: 'Between 5 and 120 minutes.',
+    f_ordering: 'preparation time',
     identity: 'Name and type',
     nameIn: 'Name in {l}',
     nameHelp: 'As customers read it at the top of the menu.',
@@ -292,6 +304,19 @@ export function infoView(body, d) {
       { class: 'a-stack a-field' },
       h('label', { class: 'a-label', for: typeId }, t('type'), type),
       slot('type'),
+    );
+    const prep = input(
+      t('prep'),
+      'ordering.prepMinutes',
+      {
+        type: 'number',
+        inputmode: 'numeric',
+        min: 5,
+        max: 120,
+        step: 1,
+        value: v.prepMinutes ?? 15,
+      },
+      t('prepHelp'),
     );
 
     // ---- Address and contact ----
@@ -687,6 +712,12 @@ export function infoView(body, d) {
       h(
         'section',
         { class: 'a-card a-stack' },
+        h('h2', { class: 'a-title' }, t('orders')),
+        prep.node,
+      ),
+      h(
+        'section',
+        { class: 'a-card a-stack' },
         h('h2', { class: 'a-title' }, t('place')),
         ...address.map((a) => a.node),
         map.node,
@@ -739,6 +770,10 @@ export function infoView(body, d) {
       const payload = {
         names: Object.fromEntries(names.map((n, i) => [langs[i], n.el.value])),
         type: type.value,
+        // Sent only when changed, so the usual 15 minutes shown is not saved as a change.
+        ...(prep.el.value !== String(v.prepMinutes ?? 15)
+          ? { ordering: { prepMinutes: Number(prep.el.value) } }
+          : {}),
         info: {
           address: Object.fromEntries(address.map((a, i) => [langs[i], a.el.value])),
           mapUrl: map.el.value,

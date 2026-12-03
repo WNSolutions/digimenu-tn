@@ -1936,6 +1936,271 @@ a.dm-prominent {
   font-size: var(--dm-footnote);
 }
 
+/* ---------- Live waiting screen (D-073): where the order is, in the venue's colour ---------- */
+
+.dm-orderchip-pulse {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dm-accent);
+}
+
+.dm-orderchip-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: dm-ping 1.6s ease-out infinite;
+}
+
+@keyframes dm-ping {
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+.dm-track-art {
+  width: 88px;
+  height: 88px;
+  color: var(--dm-accent-text);
+  overflow: visible;
+}
+
+.dm-track-ring,
+.dm-track-arc,
+.dm-track-line,
+.dm-track-steam {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dm-track-ring {
+  stroke-width: 2;
+  opacity: 0.2;
+}
+
+.dm-track--ready .dm-track-ring,
+.dm-track--served .dm-track-ring {
+  opacity: 1;
+}
+
+.dm-track-arc {
+  stroke-width: 3;
+  stroke-dasharray: 40 142;
+  transform-origin: 32px 32px;
+  animation: dm-turn 1.8s linear infinite;
+}
+
+@keyframes dm-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dm-track-line,
+.dm-track-steam {
+  stroke-width: 2.5;
+}
+
+.dm-track-dot {
+  fill: currentColor;
+  animation: dm-bounce 1.2s ease-in-out infinite;
+}
+
+.dm-track-dot--1 {
+  animation-delay: 0.15s;
+}
+
+.dm-track-dot--2 {
+  animation-delay: 0.3s;
+}
+
+@keyframes dm-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+}
+
+.dm-track-steam {
+  opacity: 0;
+  animation: dm-steam 2.1s ease-in-out infinite;
+}
+
+.dm-track-steam--1 {
+  animation-delay: 0.35s;
+}
+
+.dm-track-steam--2 {
+  animation-delay: 0.7s;
+}
+
+@keyframes dm-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+.dm-track-bell {
+  transform-origin: 32px 18px;
+  animation: dm-ring 1.8s ease-in-out infinite;
+}
+
+@keyframes dm-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(14deg);
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  30% {
+    transform: rotate(8deg);
+  }
+  40% {
+    transform: rotate(-5deg);
+  }
+}
+
+.dm-track-tick {
+  stroke-width: 3;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: dm-draw 0.6s var(--dm-ease) 0.1s forwards;
+}
+
+@keyframes dm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.dm-track-time {
+  margin: 0;
+  color: var(--dm-accent-text);
+  font-weight: 600;
+}
+
+.dm-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--dm-ink-2);
+  font-size: var(--dm-footnote);
+  line-height: var(--dm-lh-ui);
+  text-align: center;
+}
+
+/* The line from the step before. */
+.dm-step::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  inset-inline-end: calc(50% + 10px);
+  width: calc(100% - 20px);
+  height: 2px;
+  background: var(--dm-sep);
+}
+
+.dm-step:first-child::before {
+  display: none;
+}
+
+.dm-step.is-done::before,
+.dm-step.is-now::before {
+  background: var(--dm-accent);
+}
+
+.dm-step-dot {
+  position: relative;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--dm-border);
+  border-radius: 50%;
+  background: var(--dm-surface);
+}
+
+.dm-step.is-done .dm-step-dot {
+  border-color: var(--dm-accent);
+  background: var(--dm-accent);
+}
+
+.dm-step.is-now {
+  color: var(--dm-ink);
+  font-weight: 600;
+}
+
+.dm-step.is-now .dm-step-dot {
+  border-color: var(--dm-accent);
+}
+
+.dm-step.is-now .dm-step-dot::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--dm-accent);
+  animation: dm-ping 1.6s ease-out infinite;
+}
+
+.dm-order-live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dm-space-2);
+  margin: var(--dm-space-4) 0 0;
+  color: var(--dm-ink-2);
+  font-size: var(--dm-footnote);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-orderchip-pulse::after,
+  .dm-step.is-now .dm-step-dot::after,
+  .dm-track-art * {
+    animation: none;
+  }
+  .dm-track-steam {
+    opacity: 0.8;
+  }
+  .dm-track-tick {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* ---------- Info sheet: map, phone and social links (#20) ---------- */
 
 .dm-info-link {

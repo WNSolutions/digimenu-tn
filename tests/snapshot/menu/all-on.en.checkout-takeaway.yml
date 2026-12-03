@@ -8,10 +8,10 @@
   - text: Phone
   - textbox "Phone":
     - /placeholder: e.g. 20 123 456
-  - checkbox "Receive this café's offers"
-  - text: Receive this café's offers
-  - checkbox "Join this café's loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order."
-  - text: Join this café's loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order.
+  - checkbox "Receive offers from Jasmin Demo Café"
+  - text: Receive offers from Jasmin Demo Café
+  - checkbox "Join the Jasmin Demo Café loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order."
+  - text: Join the Jasmin Demo Café loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order.
   - group "How will you pay? (optional)":
     - text: How will you pay? (optional)
     - radio "Cash"

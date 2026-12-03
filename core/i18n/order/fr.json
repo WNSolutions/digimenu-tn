@@ -22,5 +22,13 @@
   "order.help.unconfirmed": "L’équipe n’a pas reçu ce message. Montrez votre liste au serveur.",
   "order.help.cancelled": "Cette commande a été annulée.",
   "order.refresh": "Actualiser",
-  "order.checked": "Mis à jour à {time}"
+  "order.checked": "Mis à jour à {time}",
+  "order.steps": "Où en est votre commande",
+  "order.step.sent": "Envoyée",
+  "order.step.accepted": "En préparation",
+  "order.step.ready": "Prête",
+  "order.step.served": "Servie",
+  "order.readyAt": "Prête vers {time} (dans {n} min environ)",
+  "order.soon": "Presque prête…",
+  "order.live": "En direct : cet écran se met à jour tout seul."
 }

@@ -1,7 +1,10 @@
 // @ts-check
 /**
  * POST /api/orders           store an order (dine-in or takeaway), with customer and consent
- * GET  /api/orders/status    ?cafe=&key=<client key>: number and status of the phone's order
+ * GET  /api/orders/status    ?cafe=&key=<client key>: number and status of the phone's order, and
+ *                            the time staff said it would be ready (D-073)
+ * GET  /api/orders/live      ?cafe=&key=  (WebSocket) the phone hears its order's changes as they
+ *                            happen, through the café hub (D-073)
  *
  * The phone sends ids and quantities only; every price is recomputed here from the published
  * menu snapshot (client totals are ignored). The order, the customer record and the consent
@@ -18,7 +21,7 @@ import { normalizePhone } from '../../../core/phone.js';
 import { indexSnapshot, isOrderable } from '../../../core/menu/snapshot.js';
 import { lineTotal, sum } from '../../../core/money.js';
 import { cleanNote, NOTE_MAX } from '../../../core/list.js';
-import { notifyHub } from './cafe-hub.js';
+import { notifyHub, hubOf } from './cafe-hub.js';
 import { openStatus } from '../../../core/hours.js';
 import { runValidate, orderCards, runAfterStore } from './module-host.js';
 import { acceptedNotice } from './privacy.js';
@@ -376,6 +379,50 @@ async function findByClientKey(env, cafe, clientKey) {
 }
 
 /**
+ * What "Ma commande" needs of the phone's order (D-073): no lines, no customer.
+ * @param {OrdersEnv} env
+ * @param {{ id: string }} cafe
+ * @param {string} clientKey
+ */
+async function phoneOrder(env, cafe, clientKey) {
+  const row = await env.DB.prepare(
+    `SELECT id, number, status, reject_reason, ready_by, created_at FROM orders
+      WHERE cafe_id = ?1 AND client_key = ?2`,
+  )
+    .bind(cafe.id, clientKey)
+    .first();
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    number: String(row.number),
+    status: String(row.status),
+    ...(row.reject_reason ? { rejectReason: String(row.reject_reason) } : {}),
+    readyBy: row.ready_by ? String(row.ready_by) : null,
+    createdAt: String(row.created_at),
+  };
+}
+
+/** Statuses after which an order changes no more. */
+const CLOSED = ['served', 'rejected', 'cancelled'];
+/** A phone follows its order for 3 hours (core/app/order-store.js KEEP_MS). */
+const FOLLOW_MS = 3 * 60 * 60_000;
+
+/**
+ * What the phone is told about its order: number, status, why refused, when it will be ready.
+ * @param {{ number: string, status: string, rejectReason?: string, readyBy: string | null }} order
+ */
+export function orderNews(order) {
+  const reason = order.status === 'rejected' ? order.rejectReason : null;
+  const readyBy = ['accepted', 'ready'].includes(order.status) ? order.readyBy : null;
+  return {
+    number: order.number,
+    status: order.status,
+    ...(reason ? { reason } : {}),
+    ...(readyBy ? { readyBy } : {}),
+  };
+}
+
+/**
  * The modules' lines of an order (e.g. "Paiement : carte bancaire"), in the answer to the phone,
  * so a WhatsApp message carries them too (#29). Nothing when there are none.
  * @param {any} config
@@ -397,9 +444,39 @@ export async function handleOrderStatus(request, env, now = new Date()) {
   if (!CLIENT_KEY.test(key)) return problem(400, 'bad_request');
   const cafe = await resolveCafe(env.DB, url.searchParams.get('cafe') ?? '', now.getTime());
   if (!cafe) return problem(404, 'unknown_cafe');
-  const order = await findByClientKey(env, cafe, key);
+  const order = await phoneOrder(env, cafe, key);
   if (!order) return problem(404, 'unknown_order');
-  // Why it was refused, when staff said (#15).
-  const reason = order.status === 'rejected' ? order.rejectReason : null;
-  return json(200, { number: order.number, status: order.status, ...(reason ? { reason } : {}) });
+  // Why it was refused, when staff said (#15); when it will be ready (D-073).
+  return json(200, orderNews(order));
+}
+
+/**
+ * The phone's live line to its order (D-073): a WebSocket through the café hub, open while the
+ * customer waits. Refused for an order that changes no more or is older than 3 hours, and for a
+ * device opening too many (the table-code limiter, #17). Where there is no hub (local server,
+ * tests) the phone checks now and then instead.
+ * @param {Request} request
+ * @param {OrdersEnv & { CODE_LIMIT?: import('./code-guard.js').RateLimit, ENVIRONMENT?: string }} env
+ * @param {Date} [now]
+ */
+export async function handleOrderLive(request, env, now = new Date()) {
+  const url = new URL(request.url);
+  const origin = request.headers.get('origin');
+  if (origin && origin !== url.origin) return problem(403, 'forbidden');
+  if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket')
+    return problem(426, 'websocket_expected');
+  const key = url.searchParams.get('key') ?? '';
+  if (!CLIENT_KEY.test(key)) return problem(400, 'bad_request');
+  const cafe = await resolveCafe(env.DB, url.searchParams.get('cafe') ?? '', now.getTime());
+  if (!cafe) return problem(404, 'unknown_cafe');
+  if (!(await codeCheckAllowed(request, env, cafe.id, 'live'))) return problem(429, 'too_many');
+  const order = await phoneOrder(env, cafe, key);
+  if (!order) return problem(404, 'unknown_order');
+  if (CLOSED.includes(order.status) || now.getTime() - Date.parse(order.createdAt) > FOLLOW_MS)
+    return problem(410, 'order_closed');
+  const hub = hubOf(env, cafe.id);
+  if (!hub) return problem(501, 'no_hub');
+  return hub.fetch(
+    new Request(`https://hub/connect?order=${encodeURIComponent(order.id)}`, request),
+  );
 }

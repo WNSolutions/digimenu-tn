@@ -20,6 +20,7 @@ import { infoView, INFO_TEXT } from './info.js';
 import { menuView } from './menu.js';
 import { tablesView, TABLES_TEXT } from './tables.js';
 import { connectLive } from './live.js';
+import { LATE_TEXT, lateOrders, due } from './late.js';
 
 const API = '/admin/api';
 /** Without the café hub (or while it reconnects): check every 10 s. With it: every minute. */
@@ -27,6 +28,12 @@ const POLL_MS = 10_000;
 const SAFETY_POLL_MS = 60_000;
 /** While an order waits for someone to take it, the alert repeats this often (#16: ≤ 60 s). */
 const ALERT_MS = 30_000;
+/** Late orders are looked for this often (D-073); off the Orders tab without the live line,
+ * the list is fetched again at most this often. */
+const LATE_TICK_MS = 15_000;
+const LATE_FETCH_MS = 30_000;
+/** The ready times offered when accepting an order, in minutes (D-073), with the venue's own. */
+const READY_CHOICES = [10, 15, 20, 30];
 
 /** @type {Record<string, Record<string, string>>} */
 const TEXT = {
@@ -335,11 +342,16 @@ function applyLook(cafe) {
 
 function signInView() {
   applyLook(undefined);
-  // Signed out: no live line, no alert.
+  // Signed out: no live line, no alert, no late-order reminder.
   state.live?.close();
   state.live = null;
   state.liveCafe = '';
   setWaiting(0);
+  clearInterval(state.ticker);
+  state.ticker = 0;
+  state.orders = [];
+  state.late = [];
+  state.rung.clear();
   const username = h('input', {
     class: 'a-input',
     id: 'u',
@@ -487,6 +499,9 @@ function setupView() {
  *   audio: AudioContext | null, shift: boolean, awake: boolean | null, waiting: number,
  *   alert: number, live: import('./live.js').Live | null, liveCafe: string, panels: { key: string, label: string, render: (root: HTMLElement) => void }[],
  *   cards: import('./visits.js').ModuleCard[], notice: HTMLElement | null,
+ *   orders: import('./late.js').StaffOrder[], ordersAt: number, prep: number,
+ *   late: import('./late.js').Late[], rung: Map<string, number>, lateBar: HTMLElement | null,
+ *   ticker: number,
  *   admin: boolean, cafes: { slug: string, name: any, role: string, look?: { accent?: Record<string, string>, logo?: string, theme?: { dark?: boolean, font?: string, logo?: string } } }[] }}
  *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'tables', 'account', 'customers', 'notice' (Admin) or 'm:<module>';
  *   cards: the switched-on modules' cards on "Visites"
@@ -509,7 +524,21 @@ const state = {
   notice: null,
   admin: false,
   cafes: [],
+  orders: [],
+  ordersAt: 0,
+  prep: 15,
+  late: [],
+  rung: new Map(),
+  lateBar: null,
+  ticker: 0,
 };
+
+/** The late-order texts in the staff app's language. */
+const LT = (/** @type {string} */ key, /** @type {Record<string, string>} */ vars = {}) =>
+  (LATE_TEXT[/** @type {'fr' | 'en'} */ (lang)][key] ?? LATE_TEXT.fr[key] ?? key).replace(
+    /\{(\w+)\}/g,
+    (_, k) => String(vars[k] ?? ''),
+  );
 
 /**
  * What a module's staff code receives for the café on screen.
@@ -613,7 +642,42 @@ async function startShift() {
   beep();
   state.shift = true;
   await keepAwake();
+  await allowNotifications();
   render();
+}
+
+/**
+ * Late-order reminders also come as phone notifications (D-073) once the person allows them,
+ * through the staff app's service worker (Android needs one; a desktop browser shows them
+ * directly). Asked when the shift starts, a tap the browser requires.
+ */
+async function allowNotifications() {
+  try {
+    if ('serviceWorker' in navigator)
+      await navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' });
+    if ('Notification' in window && Notification.permission === 'default')
+      await Notification.requestPermission();
+  } catch {
+    /* refused or not offered: the banner, the sound and the vibration remain */
+  }
+}
+
+/**
+ * A phone notification for a late order, when the person allowed them and is not looking.
+ * @param {string} title
+ * @param {string} body
+ * @param {string} tag
+ */
+async function notify(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const options = { body, tag, renotify: true, icon: '/brand/apple-touch-icon-180.png' };
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration('/admin/');
+    if (reg) return await reg.showNotification(title, options);
+    new Notification(title, options);
+  } catch {
+    /* not shown: the banner and the sound remain */
+  }
 }
 
 /** Asks the browser to keep the screen on (released when the page is hidden: asked again). */
@@ -666,6 +730,7 @@ async function checkWaiting() {
   const res = await api(`/orders?cafe=${encodeURIComponent(state.cafe)}`);
   if (res.status !== 200) return;
   const orders = /** @type {any[]} */ (res.data.orders);
+  keepOrders(orders, res.data.prepMinutes);
   const fresh = orders.some((o) => !state.known.has(o.id) && state.known.size > 0);
   for (const o of orders) state.known.add(o.id);
   setWaiting(orders.filter((o) => WAITING.includes(o.status)).length);
@@ -688,16 +753,106 @@ function setWaiting(n) {
   }
 }
 
-function beep() {
+/** @param {number} [frequency] 880 Hz for a new order; lower for a late one */
+function beep(frequency = 880) {
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   if (!state.audio) return;
   const o = state.audio.createOscillator();
   const g = state.audio.createGain();
-  o.frequency.value = 880;
+  o.frequency.value = frequency;
   g.gain.value = 0.2;
   o.connect(g).connect(state.audio.destination);
   o.start();
   o.stop(state.audio.currentTime + 0.35);
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+/**
+ * The venue's orders as last fetched, for the late-order reminders (D-073).
+ * @param {any[]} orders
+ * @param {unknown} prep
+ */
+function keepOrders(orders, prep) {
+  state.orders = orders;
+  state.ordersAt = Date.now();
+  if (Number.isInteger(prep)) state.prep = Number(prep);
+  checkLate();
+}
+
+/** Every 15 s while signed in: late orders ring and show on every screen (D-073). */
+function tickLate() {
+  if (!state.me || !state.cafe) return;
+  // Off the Orders tab and without the live line, the list is fetched again now and then.
+  if (
+    state.view !== 'orders' &&
+    !state.live?.connected() &&
+    Date.now() - state.ordersAt >= LATE_FETCH_MS
+  )
+    return void checkWaiting();
+  checkLate();
+}
+
+/** Rings for orders newly late (and every 5 minutes after), and redraws the banner. */
+function checkLate() {
+  const now = Date.now();
+  state.late = lateOrders(state.orders, now, state.prep);
+  const ring = due(state.late, state.rung, now);
+  if (ring.length) {
+    beep(520);
+    window.setTimeout(() => beep(520), 450);
+    if (document.hidden)
+      for (const l of ring) notify(LT('notifyTitle'), lateLine(l), `late-${l.order.id}`);
+  }
+  drawLateBar();
+  // The Orders tab marks the late cards (redrawn by its own refresh); the badge text is kept.
+  for (const l of state.late) {
+    const badge = document.querySelector(`[data-order="${l.order.id}"] .a-badge--late`);
+    if (badge) badge.textContent = `${LT('late')} · ${LT('min', { n: String(l.minutes) })}`;
+  }
+}
+
+/** "Commande A12 en retard de 6 min (table 5)". @param {import('./late.js').Late} l */
+function lateLine(l) {
+  const k = LT(`k_${l.kind}`, { n: String(l.minutes) });
+  const where = l.order.table ? ` · ${LT('tableShort', { t: l.order.table })}` : '';
+  return `${LT('banner1', { o: l.order.number, k })}${where}`;
+}
+
+/** The late-order banner under the top bar, on every screen. */
+function drawLateBar() {
+  const bar = state.lateBar;
+  if (!bar) return;
+  if (!state.late.length) {
+    bar.replaceChildren();
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+  const first = state.late[0];
+  bar.replaceChildren(
+    h(
+      'div',
+      { class: 'a-card a-row a-spread a-late' },
+      h(
+        'strong',
+        null,
+        state.late.length === 1 ? lateLine(first) : LT('bannerN', { n: String(state.late.length) }),
+      ),
+      state.view === 'orders'
+        ? null
+        : h(
+            'button',
+            {
+              type: 'button',
+              class: 'a-btn a-btn--main',
+              onclick: () => {
+                state.view = 'orders';
+                render();
+              },
+            },
+            LT('see'),
+          ),
+    ),
+  );
 }
 
 function topBar() {
@@ -843,11 +998,15 @@ function render() {
   ensureLive();
   applyLook(state.cafes.find((c) => c.slug === state.cafe));
   const body = h('main', { class: 'a-wrap a-stack' });
+  state.lateBar = h('div', { class: 'a-wrap a-latewrap', 'aria-live': 'assertive', hidden: true });
   app.replaceChildren(
     topBar(),
+    state.lateBar,
     ...(state.notice ? [h('div', { class: 'a-wrap a-noticewrap' }, state.notice)] : []),
     body,
   );
+  drawLateBar();
+  if (!state.ticker) state.ticker = window.setInterval(tickLate, LATE_TICK_MS);
   const teamDeps = {
     h,
     lang: /** @type {'fr' | 'en'} */ (lang),
@@ -925,6 +1084,7 @@ async function ordersView(body) {
     body.replaceChildren(h('p', { class: 'a-error' }, t('offline')));
   } else {
     const orders = res.data.orders;
+    keepOrders(orders, res.data.prepMinutes);
     let fresh = false;
     for (const o of orders) {
       if (!state.known.has(o.id) && state.known.size) fresh = true;
@@ -1019,8 +1179,11 @@ function orderCard(o, isNew) {
     hour12: false,
     numberingSystem: 'latn',
   });
-  /** @param {string} status @param {string} label @param {string} [cls] @param {string} [reason] */
-  const act = (status, label, cls = 'a-btn', reason = undefined) =>
+  /**
+   * @param {string} status @param {string} label @param {string} [cls] @param {string} [reason]
+   * @param {number} [minutes]   when accepting: ready in that many minutes (D-073)
+   */
+  const act = (status, label, cls = 'a-btn', reason = undefined, minutes = undefined) =>
     h(
       'button',
       {
@@ -1028,12 +1191,53 @@ function orderCard(o, isNew) {
         class: cls,
         onclick: async (/** @type {Event} */ e) => {
           /** @type {HTMLButtonElement} */ (e.currentTarget).disabled = true;
-          await api('/orders/status', { cafe: state.cafe, id: o.id, status, reason });
+          await api('/orders/status', { cafe: state.cafe, id: o.id, status, reason, minutes });
           render();
         },
       },
       label,
     );
+  // Accepting says when it will be ready (D-073): one tap on the time; the venue's usual time
+  // stands out. The customer's waiting screen shows it.
+  const choices = [...new Set([...READY_CHOICES, state.prep])].sort((a, b) => a - b);
+  /** @param {string} lead */
+  const acceptAt = (lead) =>
+    h(
+      'div',
+      { class: 'a-stack a-readyin' },
+      h('span', { class: 'a-muted' }, lead),
+      h(
+        'div',
+        { class: 'a-row' },
+        ...choices.map((m) =>
+          act(
+            'accepted',
+            LT('min', { n: String(m) }),
+            m === state.prep ? 'a-btn a-btn--main' : 'a-btn',
+            undefined,
+            m,
+          ),
+        ),
+      ),
+    );
+  const late = state.late.find((l) => l.order.id === o.id);
+  const readyBy = o.readyBy ? Date.parse(o.readyBy) : NaN;
+  /** "+5 min": the ready time moves 5 minutes later (from now, once it has passed). */
+  const more = h(
+    'button',
+    {
+      type: 'button',
+      class: 'a-btn',
+      onclick: async (/** @type {Event} */ e) => {
+        /** @type {HTMLButtonElement} */ (e.currentTarget).disabled = true;
+        const base = Math.max(Date.now(), Number.isNaN(readyBy) ? 0 : readyBy);
+        const minutes = Math.max(1, Math.ceil((base + 5 * 60_000 - Date.now()) / 60_000));
+        await api('/orders/time', { cafe: state.cafe, id: o.id, minutes });
+        render();
+      },
+    },
+    LT('more'),
+  );
   // Refusing (#15): one tap on the reason the customer will read in their language.
   const why = h(
     'div',
@@ -1055,24 +1259,27 @@ function orderCard(o, isNew) {
   /** @type {Record<string, Node[]>} */
   const actions = {
     handoff: [
-      act('accepted', t('received'), 'a-btn a-btn--main'),
+      acceptAt(`${t('received')} · ${LT('readyIn')}`),
       act('unconfirmed', t('notReceived')),
     ],
     received: [
-      act('accepted', t('accept'), 'a-btn a-btn--main'),
+      acceptAt(`${t('accept')} · ${LT('readyIn')}`),
       h(
         'button',
         { type: 'button', class: 'a-btn a-btn--danger', onclick: () => (why.hidden = false) },
         t('reject'),
       ),
     ],
-    accepted: [act('ready', t('ready')), act('served', t('served'), 'a-btn a-btn--main')],
+    accepted: [act('ready', t('ready')), act('served', t('served'), 'a-btn a-btn--main'), more],
     ready: [act('served', t('served'), 'a-btn a-btn--main')],
     unconfirmed: [act('accepted', t('received'))],
   };
   return h(
     'article',
-    { class: `a-card a-order${isNew ? ' is-new' : ''}` },
+    {
+      class: `a-card a-order${isNew ? ' is-new' : ''}${late ? ' is-late' : ''}`,
+      'data-order': o.id,
+    },
     h(
       'div',
       { class: 'a-row a-spread' },
@@ -1080,6 +1287,13 @@ function orderCard(o, isNew) {
       h(
         'span',
         { class: 'a-row' },
+        late
+          ? h(
+              'span',
+              { class: 'a-badge a-badge--late' },
+              `${LT('late')} · ${LT('min', { n: String(late.minutes) })}`,
+            )
+          : null,
         o.channel === 'whatsapp_handoff'
           ? h('span', { class: 'a-badge a-badge--wa' }, t('whatsapp'))
           : null,
@@ -1099,6 +1313,21 @@ function orderCard(o, isNew) {
         `${time}${o.contact?.firstName ? ' · ' + o.contact.firstName : ''}${o.contact?.phone ? ' · ' + o.contact.phone : ''}`,
       ),
     ),
+    // The ready time given when it was accepted, as the customer sees it (D-073).
+    o.status === 'accepted' && !Number.isNaN(readyBy)
+      ? h(
+          'p',
+          { class: 'a-readyby' },
+          LT('readyBy', {
+            t: new Date(readyBy).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-TN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+              numberingSystem: 'latn',
+            }),
+          }),
+        )
+      : null,
     h(
       'ul',
       { class: 'a-lines' },

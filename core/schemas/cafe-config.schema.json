@@ -254,6 +254,13 @@
         "maxOrderTotal": {
           "$ref": "#/$defs/millimes",
           "description": "Largest order total accepted, in millimes (300000 = 300,000 DT)."
+        },
+        "prepMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 120,
+          "default": 15,
+          "description": "Usual time to prepare an order, in minutes (D-073): the ready time staff are offered first when they accept an order. Staff remind each other 5 minutes after the time they picked."
         }
       }
     },
