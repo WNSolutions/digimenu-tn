@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Type of business (D-073):** a configuration may say what the business is (`type`: `restaurant`, `cafe`, `tea_room`, `bakery`, `fast_food`, `bar`, `hotel` or `other`; missing means `cafe`). The Manager sets it, with the business's name in each of its languages, in a new "Nom et type" box at the top of **Infos**; both are versioned and restorable like the rest. Admin's overview shows it.
+
 - CI stage 8 (#14, MOD-06): **page snapshots** on every pull request ([`tests/snapshot/`](tests/snapshot/README.md)). For the demo café and the all-on and all-off fixtures, in French and English: the menu at a table, the list with a fixed basket and the checkout for each order type, stored as the page's accessibility tree (readable YAML). A change fails until it is accepted on purpose (`UPDATE_SNAPSHOTS=1 npm run e2e`) and explained here.
 - **Google Wallet loyalty cards** (#43, US-50, ADR-0013, loyalty 0.3.0): with the café setting `googleWallet` and the deployment's issuer (`GOOGLE_WALLET_ISSUER`, secret `GOOGLE_WALLET_KEY`), the card page offers **Ajouter à Google Wallet** on Android phones, through a link signed by the WNS service account (`platform/shell/src/google-wallet.js`, RS256 with WebCrypto, no dependency). The wallet card shows the café's name, colour and logo (`branding.walletLogo`, square PNG; else the DigiMenu icon), the stamps, rewards ready, the rule, the card number, a link to the card page and a QR code staff scan like the card page's (card number and the server's signature, no expiry, never a name or phone number). Every stamp, undo, reward and reversed order is sent to Google, fail-open; a missed change is sent again on the next change or when the customer opens the card. Leaving or deletion expires the wallet card. Migration `0010` (one additive column). Cards show "[TEST ONLY]" until Google grants publishing access.
 - **Erasing what test orders left behind** (ADR-0010 §10, follow-up to the 3 Dec fix): Admin's **Clients** tab shows what orders at the demo and practice cafés kept before 3 Dec (customers who ordered only there, customers who also ordered at a real café, test orders still holding a contact) and erases it after Admin types SUPPRIMER. Customers who ordered only at test cafés are erased like a deletion on request (modules first, orders made anonymous), without blocking their number; others lose only their test orders' contacts and consents. One line in the audit log.
@@ -96,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Wording for any business (D-073):** the staff app says "établissement" / "venue" instead of "café"; customer texts no longer name the type of business: "Infos pratiques" / "Info and hours" (was "Infos du café"), "Votre commande arrive directement à l’équipe", "Les commandes sont fermées pour le moment", "L’équipe prépare votre commande", the dietary note "Étiquettes fournies par l’établissement…", and the Google review invitation "Ça l’aide beaucoup". Page snapshots updated for the info button's new name.
+
 - **The staff app wears the café's look** (D-072): once signed in, the colours, theme (page, cards, text, rules, buttons, display font) and logo of the café on screen, from the same contrast-checked tokens as its menu (`cafeLook`, now in `/admin/api/cafes`). Before, it wore the DigiMenu brand everywhere. The sign-in and first-time screens keep the DigiMenu brand. For Admin, the look follows the café chosen.
 - The seed (`tools/seed/seed.js --notice`) adds a privacy notice only to a database that has none: later versions are published by Admin, so a file in a deploy can never overwrite or skip past them.
 - The customer's menu carries modules' item data (photos, tags) only for the modules switched on at the café (MOD-03: a switched-off module leaves no trace on the page); the stored menu keeps it for when the module is switched on again.
@@ -109,6 +113,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Arabic (D-071): its interface texts (`ar.json` files in the core and modules), the right-to-left layout code and styles (`dir`, direction marks, Arabic line heights), the Cairo font (`@fontsource/cairo` and its licence file), the Arabic line on the QR cards, and the Arabic design wireframe and screenshot.
 
 ### Fixed
+
+- **Infos**: saving without touching a module setting recorded its default (a choice, a box or a list shown on screen) as a change, so the first save of every café made a version. Only settings the Manager changed are sent now.
+- Sign-in and first-time screens: on a short phone, the champagne frame stayed fixed while the form scrolled and crossed its text. It now frames the whole screen and scrolls with it.
 
 - What modules add to the page (checkout fields, top-bar buttons…) now always comes in the café's order: modules still download together, but register in a fixed order. Before, the payment choice and the loyalty box could swap places from one visit to the next. Found by the new page snapshots.
 - The language button's name for screen readers now starts with the code it shows ("FR, Langue : Français"), so a voice-control user can say what they see (WCAG 2.5.3). Found by the new accessibility check.

@@ -8,7 +8,7 @@
   },
   "summary": {
     "fr": "Le client envoie sa commande au WhatsApp de l'établissement : le message est déjà écrit, il appuie sur Envoyer.",
-    "en": "The customer sends the order to the café's WhatsApp: the message is written for them, they tap Send."
+    "en": "The customer sends the order to the venue's WhatsApp: the message is written for them, they tap Send."
   },
   "version": "0.1.0",
   "stability": "experimental",

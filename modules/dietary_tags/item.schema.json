@@ -12,8 +12,8 @@
         "en": "Diets and allergens"
       },
       "x-help": {
-        "fr": "Cochez ce qui s’applique à cet article. Le café en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
-        "en": "Tick what applies to this item. The café is responsible for it; customers also read “ask the staff if you have an allergy”."
+        "fr": "Cochez ce qui s’applique à cet article. L’établissement en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
+        "en": "Tick what applies to this item. The venue is responsible for it; customers also read “ask the staff if you have an allergy”."
       },
       "type": "array",
       "uniqueItems": true,

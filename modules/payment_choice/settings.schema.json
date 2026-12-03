@@ -11,8 +11,8 @@
         "en": "Payment methods accepted"
       },
       "x-help": {
-        "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
-        "en": "What the café really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
+        "fr": "Ce que l’établissement accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
+        "en": "What the venue really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
       },
       "type": "array",
       "uniqueItems": true,

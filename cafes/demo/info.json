@@ -3,6 +3,7 @@
   "schemaVersion": 0,
   "slug": "demo",
   "status": "demo",
+  "type": "cafe",
   "names": {
     "fr": "Café Démo Jasmin",
     "en": "Jasmin Demo Café"

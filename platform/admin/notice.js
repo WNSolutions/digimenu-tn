@@ -16,12 +16,12 @@ export const NOTICE_TEXT = {
       'Ce que les clients lisent avant de donner leur prénom et leur numéro. Chaque publication crée une nouvelle version : les anciennes restent lisibles, et chaque accord garde la version que le client a lue.',
     live: 'En ligne : version {v}, publiée le {d}{by}.',
     by: ' par {n}',
-    none: 'Aucun avis publié : les cafés ne peuvent pas encore demander de coordonnées aux clients (les commandes sans coordonnées marchent).',
+    none: 'Aucun avis publié : les établissements ne peuvent pas encore demander de coordonnées aux clients (les commandes sans coordonnées marchent).',
     askAgain:
       'La version {v} ajoute un usage ou un destinataire des données. {n} client(s) ont accepté les offres avec une version plus ancienne : redemandez leur accord avant d’utiliser ce nouvel usage.',
     newVersion: 'Nouvelle version ({v})',
     placeholder:
-      'Écrivez {cafe} là où le nom du café doit apparaître : « {cafe} et Why Not Solutions gardent votre prénom… ». Les clients voient le texte de leur langue.',
+      'Écrivez {cafe} là où le nom de l’établissement doit apparaître : « {cafe} et Why Not Solutions gardent votre prénom… ». Les clients voient le texte de leur langue.',
     short: 'Avis court',
     shortHelp: '2 ou 3 lignes, juste au-dessus du bouton qui envoie la commande.',
     full: 'Avis complet',
@@ -35,7 +35,7 @@ export const NOTICE_TEXT = {
     count: '{n} / {max}',
     newPurpose: 'Cette version ajoute un usage ou un destinataire des données',
     newPurposeHelp:
-      'Par exemple : donner les numéros aux cafés pour leurs propres offres. Les clients qui ont accepté avant devront être redemandés.',
+      'Par exemple : donner les numéros aux établissements pour leurs propres offres. Les clients qui ont accepté avant devront être redemandés.',
     preview: 'Aperçu',
     hidePreview: 'Masquer l’aperçu',
     previewTitle: 'Comme au moment de commander, chez {cafe}',
@@ -66,12 +66,12 @@ export const NOTICE_TEXT = {
       'What customers read before they give their first name and number. Each publication makes a new version: earlier ones stay readable, and every consent keeps the version the customer read.',
     live: 'Live: version {v}, published on {d}{by}.',
     by: ' by {n}',
-    none: 'No notice published: cafés cannot ask customers for their details yet (orders without details work).',
+    none: 'No notice published: venues cannot ask customers for their details yet (orders without details work).',
     askAgain:
       'Version {v} adds a new use or recipient of the data. {n} customer(s) agreed to offers under an earlier version: ask them again before using the new purpose.',
     newVersion: 'New version ({v})',
     placeholder:
-      'Write {cafe} where the café’s name should appear: “{cafe} and Why Not Solutions keep your first name…”. Customers see the text in their language.',
+      'Write {cafe} where the venue’s name should appear: “{cafe} and Why Not Solutions keep your first name…”. Customers see the text in their language.',
     short: 'Short notice',
     shortHelp: '2 or 3 lines, just above the button that sends the order.',
     full: 'Full notice',
@@ -85,7 +85,7 @@ export const NOTICE_TEXT = {
     count: '{n} / {max}',
     newPurpose: 'This version adds a new use or recipient of the data',
     newPurposeHelp:
-      'For example: giving numbers to cafés for their own offers. Customers who agreed before must be asked again.',
+      'For example: giving numbers to venues for their own offers. Customers who agreed before must be asked again.',
     preview: 'Preview',
     hidePreview: 'Hide the preview',
     previewTitle: 'As when ordering, at {cafe}',

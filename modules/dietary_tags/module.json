@@ -7,8 +7,8 @@
     "en": "Allergens and dietary tags"
   },
   "summary": {
-    "fr": "Sur chaque article, des étiquettes avec icône : végétarien, vegan, sans gluten, sans lactose, épicé, et les 14 allergènes à déclarer. Avec la mention « Étiquettes fournies par le café : demandez au personnel en cas d’allergie ».",
-    "en": "On each item, labels with an icon: vegetarian, vegan, gluten-free, lactose-free, spicy, and the 14 allergens to declare. With the note “Tags are provided by the café: ask staff about allergies”."
+    "fr": "Sur chaque article, des étiquettes avec icône : végétarien, vegan, sans gluten, sans lactose, épicé, et les 14 allergènes à déclarer. Avec la mention « Étiquettes fournies par l’établissement : demandez au personnel en cas d’allergie ».",
+    "en": "On each item, labels with an icon: vegetarian, vegan, gluten-free, lactose-free, spicy, and the 14 allergens to declare. With the note “Tags are provided by the venue: ask staff about allergies”."
   },
   "version": "0.1.0",
   "stability": "experimental",

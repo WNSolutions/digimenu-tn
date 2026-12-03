@@ -3,7 +3,7 @@
  * "Visites" in the staff app (issue #27, US-30, US-31): how the café's menu is used, per day
  * and per week, by table, language and hour, from counts only (platform/shell/src/visits-api.js).
  * Admin also exports the impact numbers of every live café for any dates: one CSV for all
- * cafés and one per café, built here in the browser.
+ * cafés and one per venue, built here in the browser.
  *
  * One series in one colour (the staff app's accent), thin bars with a value on the busiest one,
  * and the same numbers as a table: nothing depends on colour or on hovering.
@@ -20,7 +20,7 @@ export const VISITS_TEXT = {
     d7: '7 jours',
     d28: '28 jours',
     d365: '12 mois',
-    test: 'Le café n’est pas encore en ligne : ces visites sont des essais (équipe, démonstrations). Elles ne comptent pas dans les chiffres d’impact.',
+    test: 'L’établissement n’est pas encore en ligne : ces visites sont des essais (équipe, démonstrations). Elles ne comptent pas dans les chiffres d’impact.',
     since: 'Visites comptées depuis la mise en ligne, le {d}.',
     visits: 'Visites',
     table: 'Depuis une table',
@@ -29,7 +29,7 @@ export const VISITS_TEXT = {
     perWeek: 'Par semaine',
     week: 'Semaine du {d}',
     tables: 'Par table',
-    noTable: 'Sans table (lien du café, Instagram…)',
+    noTable: 'Sans table (lien de l’établissement, Instagram…)',
     hours: 'Heures d’affluence',
     numbers: 'Voir les chiffres',
     day: 'Jour',
@@ -37,13 +37,13 @@ export const VISITS_TEXT = {
     other: 'autre',
     exportTitle: 'Chiffres d’impact (Admin)',
     exportIntro:
-      'Visites réelles des cafés en ligne, à partir de leur mise en ligne. Un fichier pour tous les cafés et un par café, comptes seulement.',
+      'Visites réelles des établissements en ligne, à partir de leur mise en ligne. Un fichier pour tous les établissements et un par établissement, comptes seulement.',
     from: 'Du',
     to: 'Au',
     exportBtn: 'Préparer les fichiers',
-    allCafes: 'Tous les cafés',
-    ready: '{n} café(s) dans les fichiers.',
-    noLive: 'Aucun café en ligne sur cette période.',
+    allCafes: 'Tous les établissements',
+    ready: '{n} établissement(s) dans les fichiers.',
+    noLive: 'Aucun établissement en ligne sur cette période.',
     error: 'Une erreur est survenue. Réessayez.',
     badRange: 'Choisissez des dates valides (au plus 400 jours).',
     visitsOf: '{d} : {n} visite(s)',
@@ -54,7 +54,7 @@ export const VISITS_TEXT = {
     d7: '7 days',
     d28: '28 days',
     d365: '12 months',
-    test: 'The café is not live yet: these visits are tests (staff, demonstrations). They do not count in the impact figures.',
+    test: 'The venue is not live yet: these visits are tests (staff, demonstrations). They do not count in the impact figures.',
     since: 'Visits counted since going live, on {d}.',
     visits: 'Visits',
     table: 'From a table',
@@ -63,7 +63,7 @@ export const VISITS_TEXT = {
     perWeek: 'Per week',
     week: 'Week of {d}',
     tables: 'Per table',
-    noTable: 'No table (café link, Instagram…)',
+    noTable: 'No table (venue link, Instagram…)',
     hours: 'Busy hours',
     numbers: 'See the figures',
     day: 'Day',
@@ -71,13 +71,13 @@ export const VISITS_TEXT = {
     other: 'other',
     exportTitle: 'Impact figures (Admin)',
     exportIntro:
-      'Real visits to live cafés, from their go-live. One file for all cafés and one per café, counts only.',
+      'Real visits to live venues, from their go-live. One file for all venues and one per café, counts only.',
     from: 'From',
     to: 'To',
     exportBtn: 'Prepare the files',
-    allCafes: 'All cafés',
-    ready: '{n} café(s) in the files.',
-    noLive: 'No live café in this period.',
+    allCafes: 'All venues',
+    ready: '{n} venue(s) in the files.',
+    noLive: 'No live venue in this period.',
     error: 'Something went wrong. Try again.',
     badRange: 'Choose valid dates (400 days at most).',
     visitsOf: '{d}: {n} visit(s)',

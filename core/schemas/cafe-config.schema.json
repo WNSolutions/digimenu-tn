@@ -48,6 +48,11 @@
       "default": "onboarding",
       "description": "Lifecycle state. Only 'demo' and 'fixture' may appear in the public repository."
     },
+    "type": {
+      "enum": ["restaurant", "cafe", "tea_room", "bakery", "fast_food", "bar", "hotel", "other"],
+      "default": "cafe",
+      "description": "What kind of business it is (D-073): restaurant, café or coffee shop, tea room, bakery or pastry shop, fast food, bar, hotel, other. The staff app shows it; customer texts never depend on it. Missing means 'cafe'."
+    },
     "names": {
       "$ref": "#/$defs/localizedText",
       "description": "Café name as shown to customers. French is required; English falls back to French."

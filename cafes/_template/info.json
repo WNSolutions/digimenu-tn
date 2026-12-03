@@ -3,6 +3,7 @@
   "schemaVersion": 0,
   "slug": "mon-cafe",
   "status": "onboarding",
+  "type": "cafe",
   "names": {
     "fr": "Nom du café",
     "en": "Café name"

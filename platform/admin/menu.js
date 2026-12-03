@@ -55,7 +55,7 @@ export const MENU_TEXT = {
     noPhoto: 'Aucune photo',
     photoGone: '{name} (plus sur le site)',
     noPhotos:
-      'Aucune photo publiée pour ce café. Elles s’ajoutent dans le dossier media/<café>/items du dépôt de déploiement, avec l’accord écrit du café.',
+      'Aucune photo publiée pour cet établissement. Elles s’ajoutent dans le dossier media/<adresse>/items du dépôt de déploiement, avec l’accord écrit de l’établissement.',
     photo_missing: 'Cette photo n’est pas sur le site. Choisissez-en une de la liste.',
     bad_item_data: 'Ces informations ne sont pas acceptées. Rechargez la page et réessayez.',
     last_group: 'Une catégorie garde au moins un sous-groupe.',
@@ -130,7 +130,7 @@ export const MENU_TEXT = {
     noPhoto: 'No photo',
     photoGone: '{name} (no longer on the site)',
     noPhotos:
-      "No photos published for this café. They are added in the media/<café>/items folder of the deploy repository, with the café's written OK.",
+      "No photos published for this venue. They are added in the media/<adresse>/items folder of the deploy repository, with the venue's written OK.",
     photo_missing: 'This photo is not on the site. Choose one from the list.',
     bad_item_data: 'This information is not accepted. Reload the page and try again.',
     last_group: 'A category keeps at least one sub-group.',

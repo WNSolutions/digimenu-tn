@@ -16,8 +16,8 @@
 /** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const RELEASE_TEXT = {
   fr: {
-    title: 'Version de ce café',
-    runs: 'Ce café utilise la version {v}.',
+    title: 'Version de cet établissement',
+    runs: 'Cet établissement utilise la version {v}.',
     since: 'Depuis le {d}.',
     notOnSite: 'Cette version n’est plus sur le site : prévenez l’administrateur tout de suite.',
     managerNote:
@@ -33,11 +33,11 @@ export const RELEASE_TEXT = {
     confirmBack: 'Confirmer : revenir à {v}',
     reason: 'Pourquoi ? Une ligne, pour la note d’incident',
     reasonNeeded: 'Écrivez d’abord pourquoi, en une ligne.',
-    done: 'Fait : le café utilise maintenant la version {v}. Les clients l’ont en rechargeant la page (moins d’une minute).',
+    done: 'Fait : l’établissement utilise maintenant la version {v}. Les clients l’ont en rechargeant la page (moins d’une minute).',
     cannot: 'Pas possible :',
     notInSite: 'cette version n’est pas sur le site.',
     dataSchema: 'elle demande une mise à jour de la base de données qui n’est pas encore faite.',
-    configFormat: 'elle ne lit pas le format de configuration de ce café.',
+    configFormat: 'elle ne lit pas le format de configuration de cet établissement.',
     snapshotFormat: 'elle ne lit pas le format du menu publié.',
     moduleMissing:
       'elle n’a pas ces modules, activés ici : {m}. Désactivez-les d’abord, ou choisissez une autre version.',
@@ -55,8 +55,8 @@ export const RELEASE_TEXT = {
     someone: 'quelqu’un',
   },
   en: {
-    title: "This café's version",
-    runs: 'This café runs version {v}.',
+    title: "This venue's version",
+    runs: 'This venue runs version {v}.',
     since: 'Since {d}.',
     notOnSite: 'This version is no longer on the site: tell the administrator right away.',
     managerNote:
@@ -72,11 +72,11 @@ export const RELEASE_TEXT = {
     confirmBack: 'Confirm: go back to {v}',
     reason: 'Why? One line, for the incident note',
     reasonNeeded: 'First write why, in one line.',
-    done: 'Done: the café now runs version {v}. Customers get it when they reload the page (under a minute).',
+    done: 'Done: the venue now runs version {v}. Customers get it when they reload the page (under a minute).',
     cannot: 'Not possible:',
     notInSite: 'this version is not on the site.',
     dataSchema: 'it needs a database update that has not been done yet.',
-    configFormat: "it cannot read this café's configuration format.",
+    configFormat: "it cannot read this venue's configuration format.",
     snapshotFormat: 'it cannot read the format of the published menu.',
     moduleMissing:
       'it does not have these modules, switched on here: {m}. Switch them off first, or choose another version.',

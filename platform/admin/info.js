@@ -2,7 +2,7 @@
 /**
  * "Infos" in the staff app (issue #20, US-28, C-06, C-07, C-08, ADR-0012): what customers see
  * in the café's Info sheet and at the top of the menu, run by the Manager from a phone.
- * Address, map link, phone, social links, opening hours per day, the brand colour and an
+ * The name and the type of business (D-073), address, map link, phone, social links, opening hours per day, the brand colour and an
  * optional button colour with a live preview, and the modules' settings (e.g. the Google
  * review link). A colour too light for buttons is refused with a deeper shade to use instead.
  * Every save is a version; the history lists them and restores any earlier one.
@@ -10,6 +10,7 @@
  */
 import { accentTokens } from '../../core/ui/accent.js';
 import { parsePrice, formatPrice } from '../../core/money.js';
+import { BUSINESS_TYPES, BUSINESS_TYPE_TEXT } from './business-types.js';
 
 const DAYS = /** @type {const} */ (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 
@@ -19,6 +20,10 @@ export const INFO_TEXT = {
     tab: 'Infos',
     intro:
       'Ce que les clients voient dans « Infos » et en haut du menu. Chaque enregistrement crée une version : vous pouvez revenir en arrière.',
+    identity: 'Nom et type',
+    nameIn: 'Nom en {l}',
+    nameHelp: 'Tel que les clients le lisent en haut du menu.',
+    type: 'Type d’établissement',
     place: 'Adresse et contact',
     address: 'Adresse',
     lang_fr: 'français',
@@ -26,7 +31,7 @@ export const INFO_TEXT = {
     addressIn: 'Adresse en {l}',
     map: 'Lien du plan (Google Maps)',
     mapHelp: 'Dans Google Maps : Partager, puis Copier le lien.',
-    phone: 'Téléphone du café',
+    phone: 'Téléphone de l’établissement',
     phoneHelp: 'Un numéro professionnel, par exemple +216 54 313 334.',
     social: 'Réseaux sociaux et site',
     socialHelp: 'Jusqu’à 6 liens, chacun commençant par https://.',
@@ -55,7 +60,7 @@ export const INFO_TEXT = {
     preview: 'Aperçu',
     previewButton: 'Commander',
     previewLink: 'Voir la carte',
-    themeNote: 'Ce café a son propre thème : l’aperçu montre les boutons sur son fond.',
+    themeNote: 'Cet établissement a son propre thème : l’aperçu montre les boutons sur son fond.',
     settings: 'Réglages des modules',
     moduleOff: 'module désactivé',
     needed: 'Nécessaire pour activer le module.',
@@ -64,6 +69,8 @@ export const INFO_TEXT = {
     unchanged: 'Rien n’a changé.',
     fix: 'Corrigez les points en rouge.',
     bad_text: 'Le français est obligatoire, 200 caractères au plus.',
+    bad_name: 'Le nom en français est obligatoire, 60 caractères au plus.',
+    bad_type: 'Choisissez un type.',
     bad_url: 'Le lien doit commencer par https://.',
     bad_phone: 'Format : +216 suivi de 8 chiffres.',
     bad_hours: 'Heures invalides : début et fin différents, 3 créneaux au plus.',
@@ -79,6 +86,8 @@ export const INFO_TEXT = {
     undo: 'Annuler le dernier changement',
     restored: 'Version {v} rétablie. Les clients la voient d’ici une minute.',
     hRestore: 'retour à la version {v}',
+    f_names: 'nom',
+    f_type: 'type',
     f_info: 'adresse et contact',
     f_hours: 'horaires',
     f_branding: 'couleurs',
@@ -89,6 +98,10 @@ export const INFO_TEXT = {
     tab: 'Info',
     intro:
       'What customers see in “Info” and at the top of the menu. Each save makes a version: you can go back.',
+    identity: 'Name and type',
+    nameIn: 'Name in {l}',
+    nameHelp: 'As customers read it at the top of the menu.',
+    type: 'Type of venue',
     place: 'Address and contact',
     address: 'Address',
     lang_fr: 'French',
@@ -96,7 +109,7 @@ export const INFO_TEXT = {
     addressIn: 'Address in {l}',
     map: 'Map link (Google Maps)',
     mapHelp: 'In Google Maps: Share, then Copy link.',
-    phone: "Café's phone",
+    phone: 'Venue phone',
     phoneHelp: 'A business number, for example +216 54 313 334.',
     social: 'Social media and website',
     socialHelp: 'Up to 6 links, each starting with https://.',
@@ -124,7 +137,7 @@ export const INFO_TEXT = {
     preview: 'Preview',
     previewButton: 'Order',
     previewLink: 'See the menu',
-    themeNote: 'This café has its own theme: the preview shows the buttons on its background.',
+    themeNote: 'This venue has its own theme: the preview shows the buttons on its background.',
     settings: 'Module settings',
     moduleOff: 'module switched off',
     needed: 'Needed to switch the module on.',
@@ -133,6 +146,8 @@ export const INFO_TEXT = {
     unchanged: 'Nothing changed.',
     fix: 'Fix the points in red.',
     bad_text: 'French is required, 200 characters at most.',
+    bad_name: 'The French name is required, 60 characters at most.',
+    bad_type: 'Choose a type.',
     bad_url: 'The link must start with https://.',
     bad_phone: 'Format: +216 followed by 8 digits.',
     bad_hours: 'Invalid hours: start and end must differ, 3 time slots at most.',
@@ -149,6 +164,8 @@ export const INFO_TEXT = {
     undo: 'Undo the last change',
     restored: 'Version {v} restored. Customers see it within a minute.',
     hRestore: 'back to version {v}',
+    f_names: 'name',
+    f_type: 'type',
     f_info: 'address and contact',
     f_hours: 'opening hours',
     f_branding: 'colours',
@@ -245,6 +262,37 @@ export function infoView(body, d) {
   function draw(v) {
     slots.clear();
     const langs = /** @type {string[]} */ (v.languages?.enabled ?? ['fr']);
+
+    // ---- Name and type of business ----
+    const names = langs.map((l) =>
+      input(
+        t('nameIn', { l: t(`lang_${l}`) }),
+        'names',
+        { value: v.names?.[l] ?? '', maxlength: 60, autocomplete: 'organization', lang: l },
+        l === langs[langs.length - 1] ? t('nameHelp') : undefined,
+      ),
+    );
+    for (const n of names.slice(0, -1)) n.node.lastElementChild?.remove();
+    const typeId = id('type');
+    const type = /** @type {HTMLSelectElement} */ (
+      h(
+        'select',
+        { class: 'a-input', id: typeId },
+        ...BUSINESS_TYPES.map((k) =>
+          h(
+            'option',
+            { value: k, selected: k === (v.type ?? 'cafe') },
+            BUSINESS_TYPE_TEXT[lang][k],
+          ),
+        ),
+      )
+    );
+    const typeField = h(
+      'div',
+      { class: 'a-stack a-field' },
+      h('label', { class: 'a-label', for: typeId }, t('type'), type),
+      slot('type'),
+    );
 
     // ---- Address and contact ----
     const address = langs.map((l) =>
@@ -623,9 +671,19 @@ export function infoView(body, d) {
 
     // ---- Saving ----
     const save = h('button', { type: 'submit', class: 'a-btn a-btn--main' }, t('save'));
+    // What each setting shows before any change: only settings the Manager changed are sent, so
+    // a default on screen (a choice, a box, a list) is never saved as a change of its own.
+    const shown = settingReaders.map((read) => JSON.stringify(read()));
     const form = h(
       'form',
       { class: 'a-stack', novalidate: true },
+      h(
+        'section',
+        { class: 'a-card a-stack' },
+        h('h2', { class: 'a-title' }, t('identity')),
+        ...names.map((n) => n.node),
+        typeField,
+      ),
       h(
         'section',
         { class: 'a-card a-stack' },
@@ -674,11 +732,13 @@ export function infoView(body, d) {
       say('');
       /** @type {Record<string, Record<string, unknown>>} */
       const settings = {};
-      for (const read of settingReaders) {
+      settingReaders.forEach((read, i) => {
         const [key, name, value] = read();
-        (settings[key] ??= {})[name] = value;
-      }
+        if (JSON.stringify([key, name, value]) !== shown[i]) (settings[key] ??= {})[name] = value;
+      });
       const payload = {
+        names: Object.fromEntries(names.map((n, i) => [langs[i], n.el.value])),
+        type: type.value,
         info: {
           address: Object.fromEntries(address.map((a, i) => [langs[i], a.el.value])),
           mapUrl: map.el.value,

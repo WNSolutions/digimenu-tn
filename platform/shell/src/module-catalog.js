@@ -10,8 +10,8 @@ export const MODULE_CATALOG = {
       "en": "Allergens and dietary tags"
     },
     "summary": {
-      "fr": "Sur chaque article, des étiquettes avec icône : végétarien, vegan, sans gluten, sans lactose, épicé, et les 14 allergènes à déclarer. Avec la mention « Étiquettes fournies par le café : demandez au personnel en cas d’allergie ».",
-      "en": "On each item, labels with an icon: vegetarian, vegan, gluten-free, lactose-free, spicy, and the 14 allergens to declare. With the note “Tags are provided by the café: ask staff about allergies”."
+      "fr": "Sur chaque article, des étiquettes avec icône : végétarien, vegan, sans gluten, sans lactose, épicé, et les 14 allergènes à déclarer. Avec la mention « Étiquettes fournies par l’établissement : demandez au personnel en cas d’allergie ».",
+      "en": "On each item, labels with an icon: vegetarian, vegan, gluten-free, lactose-free, spicy, and the 14 allergens to declare. With the note “Tags are provided by the venue: ask staff about allergies”."
     },
     "version": "0.1.0",
     "stability": "experimental",
@@ -30,8 +30,8 @@ export const MODULE_CATALOG = {
           "en": "Diets and allergens"
         },
         "x-help": {
-          "fr": "Cochez ce qui s’applique à cet article. Le café en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
-          "en": "Tick what applies to this item. The café is responsible for it; customers also read “ask the staff if you have an allergy”."
+          "fr": "Cochez ce qui s’applique à cet article. L’établissement en est responsable ; les clients lisent aussi « demandez au personnel en cas d’allergie ».",
+          "en": "Tick what applies to this item. The venue is responsible for it; customers also read “ask the staff if you have an allergy”."
         },
         "type": "array",
         "uniqueItems": true,
@@ -168,8 +168,8 @@ export const MODULE_CATALOG = {
           "en": "Google reviews link"
         },
         "x-help": {
-          "fr": "Sur la fiche Google du café : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
-          "en": "On the café's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
+          "fr": "Sur la fiche Google de l’établissement : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
+          "en": "On the venue's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
         },
         "type": "string",
         "maxLength": 300,
@@ -281,8 +281,8 @@ export const MODULE_CATALOG = {
       "en": "Payment choice"
     },
     "summary": {
-      "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que le café accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
-      "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the café accepts. Staff read it on the order. No online payment."
+      "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que l’établissement accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
+      "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the venue accepts. Staff read it on the order. No online payment."
     },
     "version": "0.1.0",
     "stability": "experimental",
@@ -300,8 +300,8 @@ export const MODULE_CATALOG = {
           "en": "Payment methods accepted"
         },
         "x-help": {
-          "fr": "Ce que le café accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
-          "en": "What the café really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
+          "fr": "Ce que l’établissement accepte vraiment, au comptoir ou à table. Le client choisit parmi ceux-ci. Avec un seul moyen coché, rien n’est demandé.",
+          "en": "What the venue really accepts, at the counter or at the table. The customer chooses among these. With only one ticked, nothing is asked."
         },
         "type": "array",
         "uniqueItems": true,
@@ -374,8 +374,8 @@ export const MODULE_CATALOG = {
           "en": "Photo"
         },
         "x-help": {
-          "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
-          "en": "One of the café's photos published on the site. Only with the café's written OK, and with no recognisable person."
+          "fr": "Une des photos de l’établissement publiées sur le site. Seulement avec l’accord écrit de l’établissement, et sans personne reconnaissable.",
+          "en": "One of the venue's photos published on the site. Only with the venue's written OK, and with no recognisable person."
         },
         "x-source": "photos",
         "type": "string",
@@ -391,7 +391,7 @@ export const MODULE_CATALOG = {
     },
     "summary": {
       "fr": "Le client envoie sa commande au WhatsApp de l'établissement : le message est déjà écrit, il appuie sur Envoyer.",
-      "en": "The customer sends the order to the café's WhatsApp: the message is written for them, they tap Send."
+      "en": "The customer sends the order to the venue's WhatsApp: the message is written for them, they tap Send."
     },
     "version": "0.1.0",
     "stability": "experimental",
@@ -405,12 +405,12 @@ export const MODULE_CATALOG = {
     "settings": {
       "number": {
         "x-labels": {
-          "fr": "Numéro WhatsApp du café",
-          "en": "Café's WhatsApp number"
+          "fr": "Numéro WhatsApp de l’établissement",
+          "en": "Venue's WhatsApp number"
         },
         "x-help": {
-          "fr": "Un numéro professionnel que le café accepte de publier, au format +216 suivi de 8 chiffres.",
-          "en": "A business number the café agrees to publish, as +216 followed by 8 digits."
+          "fr": "Un numéro professionnel que l’établissement accepte de publier, au format +216 suivi de 8 chiffres.",
+          "en": "A business number the venue agrees to publish, as +216 followed by 8 digits."
         },
         "type": "string",
         "pattern": "^\\+[1-9][0-9]{6,14}$",
@@ -423,8 +423,8 @@ export const MODULE_CATALOG = {
         },
         "x-enumLabels": {
           "default": {
-            "fr": "Langue principale du café",
-            "en": "The café's main language"
+            "fr": "Langue principale de l’établissement",
+            "en": "The venue's main language"
           },
           "fr": {
             "fr": "Français",

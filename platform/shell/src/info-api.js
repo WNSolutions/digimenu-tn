@@ -6,7 +6,7 @@
  *   POST /admin/api/info  { cafe, info?, hours?, branding?, settings? }
  *   POST /admin/api/info/restore  { cafe, version }      the information as it was at a version
  *
- * What a Manager runs from a phone: address, map link, business phone, social links, opening
+ * What a Manager runs from a phone: the name and the type of business (D-073), address, map link, business phone, social links, opening
  * hours per day, the brand colour and an optional button colour, and the modules' settings
  * (e.g. the Google review link). A colour that fails contrast is refused with a deeper shade
  * to use instead. Every save is a new configuration version (who, when, which fields), live in
@@ -30,13 +30,24 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const CLOCK = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const PHONE = /^\+[1-9][0-9]{6,14}$/;
 const HTTPS = /^https:\/\/[^\s/$.?#][^\s]*$/;
+/** The types of business (D-073; core/schemas/cafe-config.schema.json `type`). */
+export const BUSINESS_TYPES = /** @type {const} */ ([
+  'restaurant',
+  'cafe',
+  'tea_room',
+  'bakery',
+  'fast_food',
+  'bar',
+  'hotel',
+  'other',
+]);
 /** What a café may publish (the café configuration schema). */
-const MAX = { text: 200, url: 300, social: 6, spans: 3 };
+const MAX = { text: 200, url: 300, social: 6, spans: 3, name: 60 };
 
 /**
  * @typedef {object} Problem
- * @property {string} field   e.g. "info.phone", "hours.mon", "branding.primaryColor"
- * @property {string} code    bad_text, bad_url, bad_phone, bad_hours, bad_colour, contrast,
+ * @property {string} field   e.g. "names", "info.phone", "hours.mon", "branding.primaryColor"
+ * @property {string} code    bad_name, bad_type, bad_text, bad_url, bad_phone, bad_hours, bad_colour, contrast,
  *   theme_contrast, bad_setting, unknown_module
  * @property {string} [suggestion]   a colour that passes
  */
@@ -94,7 +105,7 @@ export function settingOk(schema, value) {
 /**
  * Applies an edit to a café's configuration and checks it. Nothing is changed in `config`.
  * @param {any} config
- * @param {any} input   { info?, hours?, branding?, settings? }
+ * @param {any} input   { names?, type?, info?, hours?, branding?, settings? }
  * @param {Record<string, import('./modules-api.js').CatalogEntry>} [catalog]
  * @returns {{ next: any, fields: string[], problems: Problem[] }}
  */
@@ -106,6 +117,26 @@ export function editInfo(config, input, catalog = MODULE_CATALOG) {
   const fields = new Set();
   /** @type {string[]} */
   const langs = cafeLanguages(config.languages).enabled;
+
+  // The name customers read, in the café's languages (French needed), and the type of business.
+  if ('names' in input) {
+    /** @type {Record<string, string>} */
+    const names = {};
+    for (const l of LANGS) {
+      const text = typeof input.names?.[l] === 'string' ? input.names[l].trim() : '';
+      if (text && langs.includes(l)) names[l] = text;
+    }
+    if (!names.fr || Object.values(names).some((n) => n.length > MAX.name))
+      problems.push({ field: 'names', code: 'bad_name' });
+    else next.names = names;
+    fields.add('names');
+  }
+  if ('type' in input) {
+    if (!BUSINESS_TYPES.includes(/** @type {any} */ (input.type)))
+      problems.push({ field: 'type', code: 'bad_type' });
+    else next.type = input.type;
+    fields.add('type');
+  }
 
   if (input.info && typeof input.info === 'object') {
     const info = { ...(next.info ?? {}) };
@@ -265,11 +296,12 @@ export function editInfo(config, input, catalog = MODULE_CATALOG) {
 function valueAt(config, field) {
   const [part, a, b] = field.split('.');
   if (part === 'settings') return config.modules?.[a]?.settings?.[b];
+  if (a === undefined) return config[part];
   return config[part]?.[a];
 }
 
 /** The parts of a configuration this editor changes (restored together). */
-const PARTS = /** @type {const} */ (['info', 'hours', 'branding']);
+const PARTS = /** @type {const} */ (['names', 'type', 'info', 'hours', 'branding']);
 
 /**
  * An earlier version's information, hours, colours and module settings on top of the current
@@ -280,8 +312,9 @@ const PARTS = /** @type {const} */ (['info', 'hours', 'branding']);
 export function restoreInfo(current, earlier) {
   const next = structuredClone(current);
   for (const part of PARTS) {
-    if (earlier[part] === undefined) delete next[part];
-    else next[part] = structuredClone(earlier[part]);
+    // A configuration always has its name; an older one without a type was a café.
+    if (earlier[part] !== undefined) next[part] = structuredClone(earlier[part]);
+    else if (part !== 'names') delete next[part];
   }
   for (const key of Object.keys({ ...(current.modules ?? {}), ...(earlier.modules ?? {}) })) {
     const settings = earlier.modules?.[key]?.settings;
@@ -350,6 +383,7 @@ export async function handleInfo(request, env, route, now = new Date()) {
       version: active.version,
       languages: cafeLanguages(c.languages),
       names: c.names,
+      type: c.type ?? 'cafe',
       info: c.info ?? {},
       hours: c.hours ?? {},
       branding: {

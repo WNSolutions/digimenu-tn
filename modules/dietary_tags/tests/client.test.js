@@ -78,7 +78,7 @@ test('unknown tags, missing or broken data show nothing; the note comes with any
     {
       kind: 'text',
       tone: 'muted',
-      text: 'Étiquettes fournies par le café : demandez au personnel en cas d’allergie.',
+      text: 'Étiquettes fournies par l’établissement : demandez au personnel en cas d’allergie.',
     },
   ]);
   assert.match(detail({ tags: ['spicy'] }, 'en')[0].text, /ask staff about allergies/);

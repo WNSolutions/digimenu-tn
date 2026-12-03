@@ -21,7 +21,7 @@ export const TABLES_TEXT = {
       'Le lien de chaque table et son code QR. Scannez le code avec un autre téléphone : le menu doit s’ouvrir sur la bonne table.',
     printNote:
       'Ces codes servent à vérifier. Les cartes à imprimer se font avec l’outil des cartes (guide du mainteneur) : chaque lien imprimé est noté, et chaque nouvelle version est testée avec.',
-    none: 'Aucune table pour ce café.',
+    none: 'Aucune table pour cet établissement.',
     table: 'Table {t}',
     off: 'désactivée',
     show: 'Voir le code QR',
@@ -40,7 +40,7 @@ export const TABLES_TEXT = {
       "Each table's link and its QR code. Scan the code with another phone: the menu must open at the right table.",
     printNote:
       "These codes are for checking. Cards to print are made with the card tool (maintainer's guide): every printed link is recorded, and every new version is tested with it.",
-    none: 'No tables for this café.',
+    none: 'No tables for this venue.',
     table: 'Table {t}',
     off: 'switched off',
     show: 'Show the QR code',

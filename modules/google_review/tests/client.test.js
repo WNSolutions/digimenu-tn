@@ -124,7 +124,7 @@ test('once served, everyone gets the same invitation; it is counted once per ord
   assert.equal(served[0].text, 'Vous avez aimé votre passage ?');
   assert.equal(
     served[1].text,
-    'Donnez votre avis sur Café Démo Jasmin sur Google. Ça aide beaucoup le café.',
+    'Donnez votre avis sur Café Démo Jasmin sur Google. Ça l’aide beaucoup.',
   );
   assert.equal(served[2].href, URL_OK);
   assert.equal(served[2].look, 'prominent');

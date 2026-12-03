@@ -12,8 +12,8 @@
         "en": "Photo"
       },
       "x-help": {
-        "fr": "Une des photos du café publiées sur le site. Seulement avec l’accord écrit du café, et sans personne reconnaissable.",
-        "en": "One of the café's photos published on the site. Only with the café's written OK, and with no recognisable person."
+        "fr": "Une des photos de l’établissement publiées sur le site. Seulement avec l’accord écrit de l’établissement, et sans personne reconnaissable.",
+        "en": "One of the venue's photos published on the site. Only with the venue's written OK, and with no recognisable person."
       },
       "x-source": "photos",
       "type": "string",

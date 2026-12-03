@@ -18,7 +18,7 @@ export const TEAM_TEXT = {
     tab: 'Équipe',
     account: 'Mon compte',
     intro:
-      'Les comptes de ce café. Chaque personne a son propre compte : ne partagez pas un mot de passe.',
+      'Les comptes de cet établissement. Chaque personne a son propre compte : ne partagez pas un mot de passe.',
     add: 'Ajouter une personne',
     name: 'Nom affiché',
     username: 'Identifiant (minuscules, sans espace)',
@@ -45,7 +45,7 @@ export const TEAM_TEXT = {
       'Donnez ce code à {n} en main propre (jamais par message public). Il sert une seule fois, jusqu’au {d}. {n} ouvre l’espace équipe, choisit « Première connexion », tape l’identifiant « {u} » et ce code, puis choisit son mot de passe.',
     codeOnce: 'Ce code ne sera plus affiché.',
     done: 'C’est noté',
-    taken: 'Cet identifiant est déjà pris (dans ce café ou un autre).',
+    taken: 'Cet identifiant est déjà pris (dans cet établissement ou un autre).',
     badInput:
       'Vérifiez le nom et l’identifiant : 3 à 40 caractères, lettres minuscules, chiffres, . _ -',
     forbidden: 'Votre rôle ne permet pas cette action.',
@@ -78,7 +78,7 @@ export const TEAM_TEXT = {
   en: {
     tab: 'Team',
     account: 'My account',
-    intro: "This café's accounts. Each person has their own account: do not share a password.",
+    intro: "This venue's accounts. Each person has their own account: do not share a password.",
     add: 'Add a person',
     name: 'Name shown',
     username: 'Username (lower case, no spaces)',
@@ -105,7 +105,7 @@ export const TEAM_TEXT = {
       'Give this code to {n} in person (never in a public message). It works once, until {d}. {n} opens the staff area, chooses “First sign-in”, types the username “{u}” and this code, then chooses their password.',
     codeOnce: 'This code will not be shown again.',
     done: 'Noted',
-    taken: 'This username is already taken (in this café or another).',
+    taken: 'This username is already taken (in this venue or another).',
     badInput: 'Check the name and username: 3 to 40 characters, lower-case letters, digits, . _ -',
     forbidden: 'Your role does not allow this action.',
     error: 'Something went wrong. Try again.',

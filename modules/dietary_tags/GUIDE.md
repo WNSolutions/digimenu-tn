@@ -9,7 +9,7 @@ On each item the café chooses, customers see small labels under the name, each 
 - one per diet: **Végétarien**, **Vegan**, **Sans gluten**, **Sans lactose**, **Épicé**;
 - one for the allergens it contains: **Contient : œufs, lait**, with a warning icon. The list is the 14 allergens to declare (gluten, crustaceans, eggs, fish, peanuts, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs).
 
-In the item sheet: the same labels, and the note **"Étiquettes fournies par le café : demandez au personnel en cas d'allergie."** French and English.
+In the item sheet: the same labels, and the note **"Étiquettes fournies par l'établissement : demandez au personnel en cas d'allergie."** French and English.
 
 ## Switching it on for a café
 
