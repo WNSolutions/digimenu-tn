@@ -22,5 +22,13 @@
   "order.help.unconfirmed": "The staff did not get this message. Show your list to the waiter.",
   "order.help.cancelled": "This order was cancelled.",
   "order.refresh": "Refresh",
-  "order.checked": "Updated at {time}"
+  "order.checked": "Updated at {time}",
+  "order.steps": "Where your order is",
+  "order.step.sent": "Sent",
+  "order.step.accepted": "Being prepared",
+  "order.step.ready": "Ready",
+  "order.step.served": "Served",
+  "order.readyAt": "Ready around {time} (in about {n} min)",
+  "order.soon": "Almost ready…",
+  "order.live": "Live: this screen updates by itself."
 }

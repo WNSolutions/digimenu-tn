@@ -304,14 +304,14 @@ export function renderPage(root, ctx) {
   // "Ma commande" loads only once there is an order to follow (its own file, outside the core's
   // budget); it gets the core's functions rather than importing them. A redraw (language
   // change) moves the follower into the new page; it never checks twice.
-  ctx.trackOrder = (t) => {
+  ctx.trackOrder = (t, o) => {
     followed?.stop();
     followed = null;
     wanted = t;
     import('./order-track.js')
       .then((m) => {
         if (wanted !== t) return;
-        followed = m.followOrder(ctx, orderSlot, t, {
+        followed = m.followOrder(ctx, orderSlot, t, o, {
           h,
           bdi,
           openSheet,

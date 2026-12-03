@@ -6,11 +6,20 @@
  * the orders as usual. Pushes cost no request; a sleeping hub costs nothing (spike 0005: two
  * sockets kept through hibernation on the free plan).
  *
- *   GET  /connect     (WebSocket)  a signed-in staff device; the Worker checked who it is
- *   POST /notify      { type, ... }  sent to every device of the café
- *   GET  /presence    { devices, lastSeen }  how many devices are connected, and since when none
+ * Since D-073 a customer's phone waiting for its order joins too, on its own line (tag
+ * `o:<order id>`): it hears only its own order's status and ready time, never the staff's
+ * messages, and staff never hear it. One connection per wait instead of a check every few
+ * seconds keeps the live waiting screen within the free plan.
  *
- * Messages carry no personal data: an order's id and number, a status, a staff first name.
+ *   GET  /connect               (WebSocket)  a signed-in staff device; the Worker checked who
+ *   GET  /connect?order=<id>    (WebSocket)  a customer's phone waiting for that order
+ *   POST /notify      { type, ... }  sent to every staff device of the café
+ *   POST /notify-order?id=<id>       sent to the phones waiting for that order
+ *   GET  /presence    { devices, lastSeen }  how many staff devices are connected, and since
+ *                                            when none
+ *
+ * Messages carry no personal data: an order's id and number, a status, a ready time, a staff
+ * first name (staff only).
  * "ping" is answered "pong" without waking the hub (auto-response), so devices can keep their
  * connection alive cheaply.
  *
@@ -23,10 +32,13 @@ import { resolveCafe } from './cafes.js';
 /**
  * @typedef {object} HubState   what the runtime gives a Durable Object (the parts used here)
  * @property {(ws: WebSocket, tags?: string[]) => void} acceptWebSocket
- * @property {() => WebSocket[]} getWebSockets
+ * @property {(tag?: string) => WebSocket[]} getWebSockets
  * @property {(pair: unknown) => void} [setWebSocketAutoResponse]
  * @property {{ get: (k: string) => Promise<any>, put: (k: string, v: any) => Promise<void> }} storage
  */
+
+/** The tag of staff devices' sockets; a customer's is `o:<order id>`. */
+const STAFF_TAG = 'staff';
 
 export class CafeHub {
   /** @param {HubState} ctx @param {unknown} env */
@@ -46,15 +58,19 @@ export class CafeHub {
         return new Response('expected a WebSocket', { status: 426 });
       const WSPair = /** @type {any} */ (globalThis).WebSocketPair;
       const [client, server] = Object.values(new WSPair());
-      this.ctx.acceptWebSocket(server);
-      await this.seen();
+      const order = url.searchParams.get('order');
+      if (order) this.ctx.acceptWebSocket(server, [`o:${order}`]);
+      else {
+        this.ctx.acceptWebSocket(server, [STAFF_TAG]);
+        await this.seen();
+      }
       // `webSocket` is the Workers runtime's own Response option.
       return new Response(null, /** @type {ResponseInit} */ ({ status: 101, webSocket: client }));
     }
     if (url.pathname === '/notify' && request.method === 'POST') {
       const text = (await request.text()).slice(0, 1000);
       let sent = 0;
-      for (const ws of this.ctx.getWebSockets()) {
+      for (const ws of this.ctx.getWebSockets(STAFF_TAG)) {
         try {
           ws.send(text);
           sent += 1;
@@ -64,8 +80,21 @@ export class CafeHub {
       }
       return json(200, { sent });
     }
+    if (url.pathname === '/notify-order' && request.method === 'POST') {
+      const text = (await request.text()).slice(0, 500);
+      let sent = 0;
+      for (const ws of this.ctx.getWebSockets(`o:${url.searchParams.get('id') ?? ''}`)) {
+        try {
+          ws.send(text);
+          sent += 1;
+        } catch {
+          /* the phone reconnects and asks */
+        }
+      }
+      return json(200, { sent });
+    }
     if (url.pathname === '/presence') {
-      const devices = this.ctx.getWebSockets().length;
+      const devices = this.ctx.getWebSockets(STAFF_TAG).length;
       if (devices) await this.seen();
       return json(200, { devices, lastSeen: (await this.ctx.storage.get('lastSeen')) ?? null });
     }
@@ -84,7 +113,7 @@ export class CafeHub {
 
   /** @param {WebSocket} ws @param {number} code @param {string} reason */
   async webSocketClose(ws, code, reason) {
-    await this.seen();
+    if (this.isStaff(ws)) await this.seen();
     try {
       ws.close(code, reason);
     } catch {
@@ -92,8 +121,15 @@ export class CafeHub {
     }
   }
 
-  async webSocketError() {
-    await this.seen();
+  /** @param {WebSocket} ws */
+  async webSocketError(ws) {
+    if (this.isStaff(ws)) await this.seen();
+  }
+
+  /** @param {WebSocket} ws */
+  isStaff(ws) {
+    const tags = /** @type {any} */ (this.ctx).getTags?.(ws);
+    return !Array.isArray(tags) || tags.includes(STAFF_TAG);
   }
 }
 
@@ -124,6 +160,26 @@ export async function notifyHub(env, cafeId, event) {
   if (!hub) return;
   try {
     await hub.fetch('https://hub/notify', { method: 'POST', body: JSON.stringify(event) });
+  } catch (err) {
+    console.error('café hub not reached', err);
+  }
+}
+
+/**
+ * Tells the phones waiting for an order its new status and ready time (D-073). Never throws.
+ * @param {object} env
+ * @param {string} cafeId
+ * @param {string} orderId
+ * @param {{ status: string, readyBy?: string | null, reason?: string }} message
+ */
+export async function notifyOrder(env, cafeId, orderId, message) {
+  const hub = hubOf(env, cafeId);
+  if (!hub) return;
+  try {
+    await hub.fetch(`https://hub/notify-order?id=${encodeURIComponent(orderId)}`, {
+      method: 'POST',
+      body: JSON.stringify(message),
+    });
   } catch (err) {
     console.error('café hub not reached', err);
   }

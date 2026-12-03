@@ -6,17 +6,17 @@
     "en": "Demo: do not enter real details. Your first name and number are used to prepare your order and, if you choose, for your loyalty card."
   },
   "full": {
-    "fr": "Démo DigiMenu. Ce café est fictif ; aucune donnée saisie ici n'est utilisée.",
-    "en": "DigiMenu demo. This café is fictional; nothing entered here is used."
+    "fr": "Démo DigiMenu. Cet établissement est fictif ; aucune donnée saisie ici n'est utilisée.",
+    "en": "DigiMenu demo. This venue is fictional; nothing entered here is used."
   },
   "optIn": {
     "marketing": {
-      "fr": "Recevoir les offres de ce café",
-      "en": "Receive this café's offers"
+      "fr": "Recevoir les offres de {cafe}",
+      "en": "Receive offers from {cafe}"
     },
     "loyalty": {
-      "fr": "Rejoindre la fidélité de ce café",
-      "en": "Join this café's loyalty card"
+      "fr": "Rejoindre la fidélité de {cafe}",
+      "en": "Join the {cafe} loyalty card"
     }
   }
 }

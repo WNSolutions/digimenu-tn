@@ -215,6 +215,19 @@ test('the name and the type of business (D-073): French name needed, a known typ
   assert.deepEqual(back.names, demo.names);
 });
 
+test('the usual preparation time (D-073): 5 to 120 minutes', () => {
+  const ok = editInfo(demo, { ordering: { prepMinutes: 20 } });
+  assert.deepEqual(ok.problems, []);
+  assert.equal(ok.next.ordering.prepMinutes, 20);
+  assert.equal(ok.next.ordering.types !== undefined, demo.ordering.types !== undefined, 'kept');
+  assert.deepEqual(ok.fields, ['ordering.prepMinutes']);
+  for (const bad of [4, 121, 7.5, 'x'])
+    assert.equal(
+      editInfo(demo, { ordering: { prepMinutes: bad } }).problems[0]?.code,
+      'bad_minutes',
+    );
+});
+
 test('restoring brings back information, hours, colours and settings, never the switches', () => {
   const before = structuredClone(demo);
   const after = editInfo(demo, {

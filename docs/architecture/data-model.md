@@ -94,6 +94,7 @@ classDiagram
     +TEXT label, check_code
     +INT code_version
     +BOOL active
+    +DATETIME printed_at - card printed from the staff app, D-073
   }
   class Category {
     +INT sort
@@ -143,7 +144,7 @@ classDiagram
     +INT menu_rev, schema_version
     +JSON ext per module key
     +BOOL is_test
-    +DATETIME created_at, accepted_at, closed_at
+    +DATETIME created_at, accepted_at, ready_by, ready_at, closed_at
   }
   class OrderLine {
     <<JSON inside Order>>

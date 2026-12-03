@@ -842,6 +842,35 @@ input {
   font-weight: 600;
 }
 
+/* Late orders (D-073): the banner under the top bar on every screen, and the late cards. */
+.a-latewrap {
+  padding-top: 12px;
+}
+
+.a-late {
+  margin: 0;
+  border-inline-start: 4px solid var(--dm-danger, #c42b1c);
+}
+
+.a-order.is-late {
+  border-color: var(--dm-danger, #c42b1c);
+  box-shadow: inset 4px 0 0 var(--dm-danger, #c42b1c);
+}
+
+.a-badge--late {
+  background: var(--dm-danger, #c42b1c);
+  color: var(--dm-on-danger, #fff);
+}
+
+.a-readyin {
+  gap: 6px;
+}
+
+.a-readyby {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* Admin's overview (#28): alerts first, then the café's facts as plain lines. */
 .a-alerts,
 .a-facts {

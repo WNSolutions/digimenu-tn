@@ -1,17 +1,20 @@
 // @ts-check
 /**
  * "Ma commande", the part that stays in the core (issue #26): the phone's last order at a café,
- * kept on this phone for 3 hours, and when to check its status. The chip and the sheet are in
+ * kept on this phone for 3 hours, and when to check its status. The waiting screen is in
  * order-track.js, loaded only once the phone has an order to follow.
  *
- * At most 3 automatic checks per order (architecture overview, Tech Lead review A4), at 4, 12
- * and 25 minutes after sending; after that the customer refreshes.
+ * Since D-073 the phone hears its order's changes live, through the café hub (one connection
+ * per wait). Where it cannot (no hub, or the line is down), it checks every 30 seconds while the
+ * page is seen, for the first hour after sending; after that the customer refreshes. This
+ * replaces the Tech Lead's A4 limit of 3 automatic checks (Q32).
  */
 
 const MIN = 60_000;
 export const KEEP_MS = 180 * MIN;
-/** The automatic checks, in minutes after the order was sent (at most 3, A4). */
-export const AUTO_AT = [4, 12, 25];
+/** Without the live line: a check this often, for this long after sending (D-073). */
+export const CHECK_EVERY = 30_000;
+export const CHECK_FOR = 60 * MIN;
 /** Statuses after which nothing changes any more ("unconfirmed" can still be accepted). */
 export const FINAL = ['served', 'rejected', 'cancelled'];
 export const KNOWN = ['received', 'handoff', 'accepted', 'ready', 'unconfirmed', ...FINAL];
@@ -24,6 +27,7 @@ export const KNOWN = ['received', 'handoff', 'accepted', 'ready', 'unconfirmed',
  * @property {string} status
  * @property {number} [checked] when its status was last asked (ms)
  * @property {string} [reason]   why staff refused it (#15): sold_out, kitchen_closed, duplicate, other
+ * @property {string} [readyBy]  when staff said it would be ready (D-073), ISO time
  */
 
 /** @param {string} cafe */
@@ -57,6 +61,9 @@ export function loadTracked(storage, cafe, now) {
       ...(typeof t.reason === 'string' && /^[a-z_]{1,20}$/.test(t.reason)
         ? { reason: t.reason }
         : {}),
+      ...(typeof t.readyBy === 'string' && !isNaN(Date.parse(t.readyBy))
+        ? { readyBy: t.readyBy }
+        : {}),
     };
   } catch {
     return null;
@@ -78,13 +85,12 @@ export function saveTracked(storage, cafe, t) {
 }
 
 /**
- * The next automatic check, in ms from now, or null when none is left. A check is due at
- * each point of AUTO_AT that comes after the last check, so reloading the page never adds one.
+ * The next check without the live line, in ms from now, or null after the first hour: 30 s
+ * after the last one, so reloading the page never adds one.
  * @param {Tracked} t
  * @param {number} now
  */
 export function nextCheck(t, now) {
-  const since = Math.max(t.checked ?? t.at, t.at);
-  const due = AUTO_AT.map((m) => t.at + m * MIN).find((when) => when > since);
-  return due === undefined ? null : Math.max(0, due - now);
+  if (now - t.at > CHECK_FOR) return null;
+  return Math.max(0, Math.max(t.checked ?? t.at, t.at) + CHECK_EVERY - now);
 }

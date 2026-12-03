@@ -120,7 +120,7 @@ export async function handle(method, url, body, headers = {}) {
     ]);
     return { status: 200, type: TYPES['.css'], body: css.join('\n') };
   }
-  if (p === '/admin/admin.js' || p === '/admin/scan.js') {
+  if (p === '/admin/admin.js' || p === '/admin/scan.js' || p === '/admin/sw.js') {
     const out = await build({
       entryPoints: [path.join(root, 'platform/admin', p.slice('/admin/'.length))],
       bundle: true,

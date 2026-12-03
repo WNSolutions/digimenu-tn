@@ -47,7 +47,7 @@ const MAX = { text: 200, url: 300, social: 6, spans: 3, name: 60 };
 /**
  * @typedef {object} Problem
  * @property {string} field   e.g. "names", "info.phone", "hours.mon", "branding.primaryColor"
- * @property {string} code    bad_name, bad_type, bad_text, bad_url, bad_phone, bad_hours, bad_colour, contrast,
+ * @property {string} code    bad_name, bad_type, bad_minutes, bad_text, bad_url, bad_phone, bad_hours, bad_colour, contrast,
  *   theme_contrast, bad_setting, unknown_module
  * @property {string} [suggestion]   a colour that passes
  */
@@ -105,7 +105,7 @@ export function settingOk(schema, value) {
 /**
  * Applies an edit to a café's configuration and checks it. Nothing is changed in `config`.
  * @param {any} config
- * @param {any} input   { names?, type?, info?, hours?, branding?, settings? }
+ * @param {any} input   { names?, type?, ordering?: { prepMinutes }, info?, hours?, branding?, settings? }
  * @param {Record<string, import('./modules-api.js').CatalogEntry>} [catalog]
  * @returns {{ next: any, fields: string[], problems: Problem[] }}
  */
@@ -136,6 +136,15 @@ export function editInfo(config, input, catalog = MODULE_CATALOG) {
       problems.push({ field: 'type', code: 'bad_type' });
     else next.type = input.type;
     fields.add('type');
+  }
+
+  // The usual time to prepare an order (D-073): offered first when staff accept one.
+  if (input.ordering && typeof input.ordering === 'object' && 'prepMinutes' in input.ordering) {
+    const m = Number(input.ordering.prepMinutes);
+    if (!Number.isInteger(m) || m < 5 || m > 120)
+      problems.push({ field: 'ordering.prepMinutes', code: 'bad_minutes' });
+    else next.ordering = { ...(next.ordering ?? {}), prepMinutes: m };
+    fields.add('ordering.prepMinutes');
   }
 
   if (input.info && typeof input.info === 'object') {
@@ -384,6 +393,7 @@ export async function handleInfo(request, env, route, now = new Date()) {
       languages: cafeLanguages(c.languages),
       names: c.names,
       type: c.type ?? 'cafe',
+      prepMinutes: c.ordering?.prepMinutes ?? 15,
       info: c.info ?? {},
       hours: c.hours ?? {},
       branding: {

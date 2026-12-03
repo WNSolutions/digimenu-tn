@@ -380,6 +380,11 @@ export async function buildRelease({ version, out, keep, brand, media, practice 
     path.join(out, 'admin/admin.js'),
     await bundleModule(path.join(root, 'platform/admin/admin.js')),
   );
+  // The service worker that shows late-order reminders as phone notifications (D-073).
+  writeFileSync(
+    path.join(out, 'admin/sw.js'),
+    await bundleModule(path.join(root, 'platform/admin/sw.js')),
+  );
   // The QR reader for phones without one built in, loaded only when staff scan (jsQR).
   writeFileSync(
     path.join(out, 'admin/scan.js'),

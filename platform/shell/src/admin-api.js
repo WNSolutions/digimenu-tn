@@ -3,7 +3,11 @@
  * Staff and manager API under /admin/api/ (admin host only in production).
  *
  *   GET  /admin/api/orders?cafe=<slug>[&since=<iso>]   today's orders for the staff screen
- *   POST /admin/api/orders/status                      { cafe, id, status, reason? } (reason: REJECT_REASONS)
+ *   POST /admin/api/orders/status                      { cafe, id, status, reason?, minutes? }
+ *                                                       (reason: REJECT_REASONS; minutes: when
+ *                                                       accepting, ready in that many, D-073)
+ *   POST /admin/api/orders/time                        { cafe, id, minutes } an accepted order's
+ *                                                       new ready time, from now (D-073)
  *   GET  /admin/api/menu?cafe=<slug>                   the menu tree for the editor
  *   POST /admin/api/menu/variant                       { cafe, id, price?, available? }
  *   POST /admin/api/menu/item                          { cafe, id, available }
@@ -20,7 +24,7 @@ import { currentAccount, roleIn, sameOrigin } from './auth.js';
 import { resolveCafe, clearCaches, forgetCafe } from './cafes.js';
 import { localDayHour, isoNow } from './clock.js';
 import { loadKeys, open } from './crypto.js';
-import { notifyHub } from './cafe-hub.js';
+import { notifyHub, notifyOrder } from './cafe-hub.js';
 import { menuSource, publishChange } from './menu-publish.js';
 import { MODULE_CATALOG } from './module-catalog.js';
 import { orderCards } from './module-host.js';
@@ -88,6 +92,28 @@ async function readBody(request) {
   }
 }
 
+/** The longest ready time staff may give, in minutes (D-073). */
+const MAX_MINUTES = 180;
+
+/**
+ * The café's usual time to prepare an order (D-073; `ordering.prepMinutes`, 15 by default).
+ * @param {any} config
+ */
+export function prepMinutes(config) {
+  const m = Number(config?.ordering?.prepMinutes);
+  return Number.isInteger(m) && m >= 5 && m <= 120 ? m : 15;
+}
+
+/**
+ * The minutes staff picked when accepting, or the usual time.
+ * @param {unknown} picked
+ * @param {any} config
+ */
+function minutesOf(picked, config) {
+  const m = Number(picked);
+  return Number.isInteger(m) && m >= 1 && m <= MAX_MINUTES ? m : prepMinutes(config);
+}
+
 /** Why staff refuse an order (#15), shown to the customer in Ma commande. */
 export const REJECT_REASONS = ['sold_out', 'kitchen_closed', 'duplicate', 'other'];
 
@@ -115,9 +141,9 @@ export async function handleAdmin(request, env, route, now = new Date()) {
     const since = url.searchParams.get('since');
     const rows = (
       await env.DB.prepare(
-        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, o.ext, u.display_name AS handled_by
+        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, o.ext, o.ready_by, o.ready_at, u.display_name AS handled_by
            FROM orders o LEFT JOIN users u ON u.id = o.handled_by
-          WHERE o.cafe_id = ?1 AND o.day = ?2 ${role === 'maintainer' ? 'AND o.is_test = 1' : ''} ${since ? 'AND (o.created_at > ?3 OR o.accepted_at > ?3 OR o.closed_at > ?3)' : ''}
+          WHERE o.cafe_id = ?1 AND o.day = ?2 ${role === 'maintainer' ? 'AND o.is_test = 1' : ''} ${since ? 'AND (o.created_at > ?3 OR o.accepted_at > ?3 OR o.ready_at > ?3 OR o.closed_at > ?3)' : ''}
           ORDER BY o.created_at DESC LIMIT 200`,
       )
         .bind(...(since ? [cafe.id, day, since] : [cafe.id, day]))
@@ -152,6 +178,11 @@ export async function handleAdmin(request, env, route, now = new Date()) {
         lang: r.lang,
         contact,
         createdAt: r.created_at,
+        // When it was taken, when staff said it would be ready, when it was (D-073): the
+        // staff screen reminds everyone 5 minutes after a missed time.
+        acceptedAt: r.accepted_at,
+        readyBy: r.ready_by,
+        readyAt: r.ready_at,
         rejectReason: r.reject_reason,
         // Staff first names only ("Acceptée par Sami"), on every device (#16).
         handledBy: r.handled_by === null ? null : String(r.handled_by),
@@ -165,6 +196,7 @@ export async function handleAdmin(request, env, route, now = new Date()) {
     return json(200, {
       orders,
       serverTime: isoNow(now),
+      prepMinutes: prepMinutes(cafe.config),
       role,
       paused: pause?.ordering_paused_at ? String(pause.ordering_paused_at) : null,
     });
@@ -189,15 +221,22 @@ export async function handleAdmin(request, env, route, now = new Date()) {
       next === 'rejected' && REJECT_REASONS.includes(String(input?.reason))
         ? String(input.reason)
         : null;
+    // Accepting says when it will be ready (D-073): the minutes staff picked, or the usual time.
+    const readyBy =
+      next === 'accepted'
+        ? isoNow(new Date(now.getTime() + minutesOf(input?.minutes, cafe.config) * 60_000))
+        : null;
     const done = await env.DB.prepare(
       `UPDATE orders SET status = ?1,
               accepted_at = CASE WHEN ?1 = 'accepted' THEN ?2 ELSE accepted_at END,
+              ready_by = COALESCE(?8, ready_by),
+              ready_at = CASE WHEN ?1 = 'ready' THEN ?2 ELSE ready_at END,
               closed_at = CASE WHEN ?1 IN ('served', 'rejected', 'unconfirmed') THEN ?2 ELSE closed_at END,
               reject_reason = COALESCE(?3, reject_reason),
               handled_by = ?7
         WHERE id = ?4 AND cafe_id = ?5 AND status = ?6`,
     )
-      .bind(next, at, reason, id, cafe.id, String(row.status), account.id)
+      .bind(next, at, reason, id, cafe.id, String(row.status), account.id, readyBy)
       .run();
     // Only the tap that changed the status runs the modules' hooks (a double tap adds nothing).
     if (Number(done?.meta?.changes ?? 1) === 1) {
@@ -217,9 +256,56 @@ export async function handleAdmin(request, env, route, now = new Date()) {
         now,
       );
     }
-    // The other devices stop alerting and show who took it (#16).
+    // The other devices stop alerting and show who took it (#16); the customer's phone hears
+    // the new status and ready time at once (D-073).
     await notifyHub(env, cafe.id, { type: 'status', id, status: next, by: account.displayName });
-    return json(200, { id, status: next });
+    const after = await env.DB.prepare(
+      'SELECT status, ready_by, reject_reason FROM orders WHERE id = ?1 AND cafe_id = ?2',
+    )
+      .bind(id, cafe.id)
+      .first();
+    await notifyOrder(env, cafe.id, id, {
+      status: String(after?.status ?? next),
+      ...(after?.ready_by && ['accepted', 'ready'].includes(String(after.status))
+        ? { readyBy: String(after.ready_by) }
+        : {}),
+      ...(after?.status === 'rejected' && after.reject_reason
+        ? { reason: String(after.reject_reason) }
+        : {}),
+    });
+    return json(200, { id, status: next, readyBy: after?.ready_by ?? null });
+  }
+
+  // More time for an accepted order (D-073): a new ready time from now; the customer sees it,
+  // and the reminder moves with it.
+  if (route === 'orders/time' && write) {
+    const id = String(input?.id ?? '');
+    const minutes = Number(input?.minutes);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES)
+      return problem(400, 'bad_request');
+    const row = await env.DB.prepare(
+      'SELECT status, is_test FROM orders WHERE id = ?1 AND cafe_id = ?2',
+    )
+      .bind(id, cafe.id)
+      .first();
+    if (!row) return problem(404, 'unknown_order');
+    if (role === 'maintainer' && !row.is_test) return problem(403, 'forbidden');
+    if (row.status !== 'accepted') return problem(409, 'bad_transition');
+    const readyBy = isoNow(new Date(now.getTime() + minutes * 60_000));
+    await env.DB.prepare(
+      `UPDATE orders SET ready_by = ?1, handled_by = ?2
+        WHERE id = ?3 AND cafe_id = ?4 AND status = 'accepted'`,
+    )
+      .bind(readyBy, account.id, id, cafe.id)
+      .run();
+    await notifyHub(env, cafe.id, {
+      type: 'status',
+      id,
+      status: 'accepted',
+      by: account.displayName,
+    });
+    await notifyOrder(env, cafe.id, id, { status: 'accepted', readyBy });
+    return json(200, { id, readyBy });
   }
 
   // Pause new orders in a rush, and resume (#29, US-17). Customers see "show your list to the

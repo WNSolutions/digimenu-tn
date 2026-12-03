@@ -1,15 +1,19 @@
 // @ts-check
 /**
- * "Ma commande": the phone follows its last order (issue #26, US-44). A chip under the café's
- * header shows the order's number and status; tapping it opens a sheet with the status,
- * "Actualiser", and the modules' blocks for it (`orderStatus.block`, e.g. the Google review
- * invitation once served, the same for every customer). Status comes from
- * `GET /api/orders/status` (no cookie).
+ * "Ma commande": the phone follows its last order (issue #26, US-44) on a live waiting screen
+ * (D-073). A chip under the venue's header shows the order's number and status, with a small
+ * pulse while it moves; tapping it opens the waiting screen: an animation for where the order
+ * is (sent, being prepared, ready, served), the four steps, the time staff said it would be
+ * ready, and the modules' blocks for it (`orderStatus.block`, e.g. the Google review
+ * invitation once served, the same for every customer). Right after a send from the menu, the
+ * waiting screen opens by itself, with the modules' blocks for the order just sent.
  *
- * At most 3 automatic checks per order (order-store.js, A4); a check due while the page is
- * hidden waits until it is seen again. After that, the customer refreshes: opening
- * "Ma commande" checks, and so does "Actualiser". Nothing is checked once the order is served,
- * refused or cancelled.
+ * Live: the phone opens one connection through the café hub (`/api/orders/live`) and hears each
+ * change as staff make it; it closes once the order is served, refused or cancelled. When the
+ * page comes back into view it asks once and reconnects. Where there is no live line (the local
+ * server, or a network that refuses it), it checks every 30 seconds while the page is seen, for
+ * the first hour (order-store.js); after that "Actualiser". Status also comes from
+ * `GET /api/orders/status` (no cookie).
  *
  * Loaded only when the phone has an order to follow, as its own file (the core stays within
  * its 20 KB budget). It imports nothing from the core: the page hands it the core's own
@@ -38,16 +42,101 @@ export const ORDER_TEXT = /** @type {Record<string, Record<string, string>>} */ 
 
 /** A check asked by a tap right after another one waits this long. */
 const TAP_GAP_MS = 5_000;
+/** The live line is kept open with a ping this often (the hub answers without waking up). */
+const PING_MS = 45_000;
+/** The four steps of an order, and where each status stands among them. */
+export const STEPS = ['sent', 'accepted', 'ready', 'served'];
+/** @type {Record<string, number>} */
+const STEP_OF = { received: 0, handoff: 0, unconfirmed: 0, accepted: 1, ready: 2, served: 3 };
 
 /**
- * Follows an order: shows the chip in `slot`, asks for its status as above.
- * @param {Ctx} ctx
- * @param {HTMLElement} slot   where the chip goes (under the café's header)
- * @param {Tracked} tracked
- * @param {OrderKit} kit
- * @param {{ storage?: Storage | null, fetch?: typeof fetch, now?: () => number }} [io]
+ * Where an order stands among the four steps, or -1 when it stopped (refused, cancelled).
+ * @param {string} status
  */
-export function followOrder(ctx, slot, tracked, kit, io = {}) {
+export function stepOf(status) {
+  return STEP_OF[status] ?? -1;
+}
+
+/**
+ * What to say about the ready time: "ready around 13:45, in about 12 min", or "almost ready"
+ * once the time has passed (never a reproach), or nothing.
+ * @param {Tracked} t
+ * @param {number} now
+ * @returns {{ kind: 'at', at: number, minutes: number } | { kind: 'soon' } | null}
+ */
+export function readyNews(t, now) {
+  if (t.status !== 'accepted' || !t.readyBy) return null;
+  const at = Date.parse(t.readyBy);
+  if (Number.isNaN(at)) return null;
+  if (at <= now) return { kind: 'soon' };
+  return { kind: 'at', at, minutes: Math.max(1, Math.round((at - now) / 60_000)) };
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * The animation for where the order is: dots that wait, steam over a dish, a bell, a tick.
+ * Drawn in the venue's colour; still for people who ask for less motion (menu.css).
+ * @param {number} step
+ */
+function art(step) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('class', `dm-track-art dm-track-art--${STEPS[step] ?? 'stop'}`);
+  svg.setAttribute('aria-hidden', 'true');
+  /** @param {string} tag @param {Record<string, string>} attrs */
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+    return el;
+  };
+  add('circle', { cx: '32', cy: '32', r: '29', class: 'dm-track-ring' });
+  // While staff have it: an arc that turns.
+  if (step === 0 || step === 1)
+    add('circle', { cx: '32', cy: '32', r: '29', class: 'dm-track-arc' });
+  if (step === 0) {
+    for (const [i, x] of ['20', '32', '44'].entries())
+      add('circle', { cx: x, cy: '34', r: '4', class: `dm-track-dot dm-track-dot--${i}` });
+  } else if (step === 1) {
+    for (const [i, x] of ['24', '32', '40'].entries())
+      add('path', {
+        d: `M${x} 26c-3-3 3-5 0-9`,
+        class: `dm-track-steam dm-track-steam--${i}`,
+      });
+    add('path', { d: 'M16 32h32a16 16 0 0 1-32 0z', class: 'dm-track-line' });
+    add('path', { d: 'M22 50h20', class: 'dm-track-line' });
+  } else if (step === 2) {
+    const bell = add('g', { class: 'dm-track-bell' });
+    for (const [tag, attrs] of /** @type {[string, Record<string, string>][]} */ ([
+      ['path', { d: 'M20 42h24l-3-5V29a9 9 0 0 0-18 0v8z', class: 'dm-track-line' }],
+      ['path', { d: 'M29 46a3 3 0 0 0 6 0', class: 'dm-track-line' }],
+      ['path', { d: 'M32 17v3', class: 'dm-track-line' }],
+    ])) {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      bell.append(el);
+    }
+  } else if (step === 3) {
+    add('path', { d: 'M21 33l8 8 14-16', class: 'dm-track-line dm-track-tick' });
+  } else {
+    add('path', { d: 'M24 24l16 16M40 24L24 40', class: 'dm-track-line' });
+  }
+  return svg;
+}
+
+/**
+ * Follows an order: shows the chip in `slot`, hears its changes as above.
+ * @param {Ctx} ctx
+ * @param {HTMLElement} slot   where the chip goes (under the venue's header)
+ * @param {Tracked} tracked
+ * @param {{ open?: boolean, extra?: Node[] } | undefined} opts   `open`: show the waiting screen
+ *   now (just sent), with `extra` under it
+ * @param {OrderKit} kit
+ * @param {{ storage?: Storage | null, fetch?: typeof fetch, now?: () => number,
+ *   socket?: ((url: string) => WebSocket) | null }} [io]
+ */
+export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
   const { h, bdi, openSheet, renderBlocks, formatClock } = kit;
   const { saveTracked, nextCheck, FINAL, KNOWN, KEEP_MS } = kit.store;
   /** Why staff may refuse an order (#15); the server sends one of these or nothing. */
@@ -57,7 +146,14 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
   const storage = io.storage === undefined ? (ctx.storage ?? null) : io.storage;
   const doFetch = io.fetch ?? ((url, init) => globalThis.fetch(url, init));
   const clock = io.now ?? (() => Date.now());
+  const makeSocket =
+    io.socket === undefined
+      ? typeof WebSocket === 'function'
+        ? (/** @type {string} */ url) => new WebSocket(url)
+        : null
+      : io.socket;
   const cafe = ctx.boot.cafe.slug;
+  const zone = ctx.boot.cafe.timeZone;
   let current = tracked;
   /** @type {(() => void)[]} */
   const listeners = [];
@@ -66,9 +162,86 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
   let stopped = false;
   let asking = false;
   let lastTap = 0;
-  /** An automatic check came due while the page was hidden: done when it is seen again. */
-  let pending = false;
 
+  // ---- The live line (D-073) -------------------------------------------------------------------
+  /** @type {WebSocket | null} */
+  let socket = null;
+  let live = false;
+  /** Whether the line ever opened here: if never, after two tries, this place has none. */
+  let everLive = false;
+  let failures = 0;
+  let retry = 0;
+  let ping = 0;
+
+  function connect() {
+    clearTimeout(retry);
+    if (stopped || socket || !makeSocket || document.hidden) return;
+    if (!everLive && failures >= 2) return;
+    const url = new URL(
+      `/api/orders/live?cafe=${encodeURIComponent(cafe)}&key=${encodeURIComponent(current.key)}`,
+      location.href,
+    );
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    let opened = false;
+    try {
+      socket = makeSocket(url.href);
+    } catch {
+      socket = null;
+      failures += 1;
+      return;
+    }
+    const line = socket;
+    line.onopen = () => {
+      opened = true;
+      everLive = true;
+      live = true;
+      failures = 0;
+      clearTimeout(timer);
+      ping = window.setInterval(() => {
+        try {
+          line.send('ping');
+        } catch {
+          /* closing: it reconnects */
+        }
+      }, PING_MS);
+      changed();
+      ask(); // anything missed while connecting
+    };
+    line.onmessage = (e) => {
+      if (e.data === 'pong') return;
+      try {
+        apply(JSON.parse(String(e.data)));
+      } catch {
+        /* not ours */
+      }
+    };
+    line.onclose = () => {
+      clearInterval(ping);
+      if (socket === line) socket = null;
+      live = false;
+      if (!opened) failures += 1;
+      if (stopped) return;
+      changed();
+      plan(); // checks now and then until the line is back
+      if (!document.hidden && (everLive || failures < 2))
+        retry = window.setTimeout(connect, Math.min(30_000, 2_000 * 2 ** Math.min(failures, 4)));
+    };
+  }
+
+  function hangUp() {
+    clearTimeout(retry);
+    clearInterval(ping);
+    const line = socket;
+    socket = null;
+    live = false;
+    try {
+      line?.close();
+    } catch {
+      /* already closed */
+    }
+  }
+
+  // ---- The chip under the header ---------------------------------------------------------------
   const chip = () =>
     h(
       'button',
@@ -81,20 +254,70 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
           if (!FINAL.includes(current.status)) ask(true);
         },
       },
+      FINAL.includes(current.status) ? null : h('span', { class: 'dm-orderchip-pulse' }),
       h('span', null, t('order.chip', { number: current.number })),
       h('span', { 'aria-hidden': 'true' }, '·'),
       h('strong', null, t(`order.s.${current.status}`)),
     );
   const draw = () => slot.replaceChildren(chip());
-  const changed = () => {
+  function changed() {
     for (const fn of [...listeners]) fn();
-  };
+  }
 
   function forget() {
     stop();
     clearTimeout(expiry);
     saveTracked(storage, cafe, null);
     slot.replaceChildren();
+  }
+
+  /**
+   * What the server says about the order (an answer or a live message).
+   * @param {any} data
+   */
+  function apply(data) {
+    if (!data || stopped) return;
+    const before = current.status;
+    // The ready time is what the server says now: none once ready, served or refused.
+    const rest = { ...current };
+    delete rest.readyBy;
+    current = {
+      ...rest,
+      checked: clock(),
+      ...(typeof data.status === 'string' && KNOWN.includes(data.status)
+        ? { status: data.status }
+        : {}),
+      ...(typeof data.reason === 'string' && REASONS.includes(data.reason)
+        ? { reason: data.reason }
+        : {}),
+      ...(typeof data.readyBy === 'string' && !Number.isNaN(Date.parse(data.readyBy))
+        ? { readyBy: data.readyBy }
+        : {}),
+    };
+    saveTracked(storage, cafe, current);
+    if (current.status !== before) {
+      draw();
+      ctx.announce(
+        t('order.now', {
+          number: current.number,
+          status: t(`order.s.${current.status}`),
+        }),
+      );
+      if (navigator.vibrate && ['ready', 'rejected'].includes(current.status))
+        navigator.vibrate([120, 60, 120]);
+      // Served: "Ma commande" opens once by itself when a module has something to say then
+      // (e.g. the Google review invitation), unless another sheet is open.
+      if (
+        current.status === 'served' &&
+        ctx.ext.hasOrderStatusBlocks() &&
+        !listeners.length &&
+        !document.hidden &&
+        !document.querySelector('dialog[open]')
+      )
+        open();
+    }
+    if (FINAL.includes(current.status)) stop();
+    changed();
   }
 
   /**
@@ -117,40 +340,7 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
       );
       if (res.status === 404) return forget();
       const data = res.ok ? await res.json().catch(() => null) : null;
-      if (!data) return;
-      const before = current.status;
-      current = {
-        ...current,
-        checked: clock(),
-        ...(typeof data.status === 'string' && KNOWN.includes(data.status)
-          ? { status: data.status }
-          : {}),
-        ...(typeof data.reason === 'string' && REASONS.includes(data.reason)
-          ? { reason: data.reason }
-          : {}),
-      };
-      saveTracked(storage, cafe, current);
-      if (current.status !== before) {
-        draw();
-        ctx.announce(
-          t('order.now', {
-            number: current.number,
-            status: t(`order.s.${current.status}`),
-          }),
-        );
-        // Served: "Ma commande" opens once by itself when a module has something to say then
-        // (e.g. the Google review invitation), unless another sheet is open.
-        if (
-          current.status === 'served' &&
-          ctx.ext.hasOrderStatusBlocks() &&
-          !listeners.length &&
-          !document.hidden &&
-          !document.querySelector('dialog[open]')
-        )
-          open();
-      }
-      if (FINAL.includes(current.status)) stop();
-      changed();
+      if (data) apply(data);
     } catch {
       /* offline: the customer can tap "Actualiser" */
     } finally {
@@ -158,17 +348,14 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
     }
   }
 
-  /** Sets the timer for the next automatic check, if one is left. */
+  /** Without the live line: the next check, if one is left (order-store.js). */
   function plan() {
     clearTimeout(timer);
-    if (stopped) return;
+    if (stopped || live) return;
     const wait = nextCheck(current, clock());
     if (wait === null) return;
     timer = window.setTimeout(async () => {
-      if (document.hidden) {
-        pending = true;
-        return;
-      }
+      if (document.hidden || live) return; // asked again when the page is seen
       await ask();
       plan();
     }, wait);
@@ -177,19 +364,27 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
   function stop() {
     stopped = true;
     clearTimeout(timer);
+    hangUp();
     document.removeEventListener('visibilitychange', onVisible);
   }
   async function onVisible() {
-    if (document.hidden || !pending) return;
-    pending = false;
+    if (document.hidden || stopped) return;
     await ask();
+    connect();
     plan();
   }
 
-  /** The order's sheet: number, status, "Actualiser", and the modules' blocks for that status. */
-  function open() {
+  // ---- The waiting screen ----------------------------------------------------------------------
+  /**
+   * The order's sheet: the animation and the steps, the ready time, "Actualiser" when not live,
+   * and the modules' blocks for that status.
+   * @param {{ extra?: Node[] }} [o]
+   */
+  function open(o = {}) {
     const body = h('div', { class: 'dm-order' });
+    let tick = 0;
     const fill = () => {
+      const step = stepOf(current.status);
       const blocks = ctx.ext
         .orderStatusBlocks({
           status: current.status,
@@ -206,55 +401,98 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
           paint(blocks);
           return holder;
         });
-      // While staff can still change it: "Actualiser" and when it was last checked.
+      const news = readyNews(current, clock());
+      const steps =
+        step < 0
+          ? null
+          : h(
+              'ol',
+              { class: 'dm-steps', 'aria-label': t('order.steps') },
+              ...STEPS.map((s, i) =>
+                h(
+                  'li',
+                  {
+                    class: `dm-step${i < step ? ' is-done' : ''}${i === step ? ' is-now' : ''}`,
+                    ...(i === step ? { 'aria-current': 'step' } : {}),
+                  },
+                  h('span', { class: 'dm-step-dot', 'aria-hidden': 'true' }),
+                  h('span', { class: 'dm-step-label' }, t(`order.step.${s}`)),
+                ),
+              ),
+            );
+      // While staff can still change it: live, or "Actualiser" and when it was last checked.
       const refresh = FINAL.includes(current.status)
         ? []
-        : [
-            h(
-              'div',
-              { class: 'dm-order-refresh' },
+        : live
+          ? [
               h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'dm-plain dm-plain--center',
-                  onclick: (/** @type {Event} */ e) => {
-                    const b = /** @type {HTMLButtonElement} */ (e.currentTarget);
-                    b.disabled = true;
-                    ask(true).finally(() => (b.disabled = false));
-                  },
-                },
-                t('order.refresh'),
+                'p',
+                { class: 'dm-order-live' },
+                h('span', { class: 'dm-orderchip-pulse' }),
+                t('order.live'),
               ),
-              current.checked
-                ? h(
-                    'p',
-                    { class: 'dm-order-checked' },
-                    t('order.checked', {
-                      time: formatClock(current.checked, ctx.boot.cafe.timeZone),
-                    }),
-                  )
-                : null,
-            ),
-          ];
+            ]
+          : [
+              h(
+                'div',
+                { class: 'dm-order-refresh' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'dm-plain dm-plain--center',
+                    onclick: (/** @type {Event} */ e) => {
+                      const b = /** @type {HTMLButtonElement} */ (e.currentTarget);
+                      b.disabled = true;
+                      ask(true).finally(() => (b.disabled = false));
+                    },
+                  },
+                  t('order.refresh'),
+                ),
+                current.checked
+                  ? h(
+                      'p',
+                      { class: 'dm-order-checked' },
+                      t('order.checked', { time: formatClock(current.checked, zone) }),
+                    )
+                  : null,
+              ),
+            ];
       body.replaceChildren(
         h(
           'div',
-          { class: 'dm-done' },
+          { class: `dm-done dm-track dm-track--${STEPS[step] ?? 'stop'}` },
+          art(step),
           bdi(current.number, 'dm-ticket-number'),
           h('p', { class: 'dm-done-title' }, t(`order.s.${current.status}`)),
+          news
+            ? h(
+                'p',
+                { class: 'dm-track-time' },
+                news.kind === 'at'
+                  ? t('order.readyAt', {
+                      time: formatClock(news.at, zone),
+                      n: String(news.minutes),
+                    })
+                  : t('order.soon'),
+              )
+            : null,
           h('p', { class: 'dm-actions-note' }, t(`order.help.${current.status}`)),
           // Why staff refused it, when they said (#15); "other" adds nothing.
           current.status === 'rejected' && current.reason && current.reason !== 'other'
             ? h('p', { class: 'dm-actions-note' }, t(`order.reason.${current.reason}`))
             : null,
         ),
-        ...blocks,
+        ...(steps ? [steps] : []),
         ...refresh,
+        ...blocks,
+        ...(o.extra ?? []),
       );
     };
     fill();
     listeners.push(fill);
+    // The ready time counts down while the sheet is open.
+    tick = window.setInterval(fill, 30_000);
     openSheet({
       title: t('order.title'),
       content: body,
@@ -262,6 +500,7 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
       grabberLabels: [ctx.t('sheet.expand'), ctx.t('sheet.collapse')],
       lang: ctx.lang,
       onClose: () => {
+        clearInterval(tick);
         const i = listeners.indexOf(fill);
         if (i >= 0) listeners.splice(i, 1);
       },
@@ -274,8 +513,10 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
   if (FINAL.includes(current.status)) stopped = true;
   else {
     document.addEventListener('visibilitychange', onVisible);
+    connect();
     plan();
   }
+  if (opts?.open) open({ extra: opts.extra });
   return {
     open,
     /** Stops following (the page redraws, or another order replaces this one). */
@@ -283,7 +524,8 @@ export function followOrder(ctx, slot, tracked, kit, io = {}) {
       stop();
       clearTimeout(expiry);
     },
-    /** For tests and the page: what is followed now. */
+    /** For tests and the page: what is followed now, and whether the live line is open. */
     current: () => current,
+    live: () => live,
   };
 }
