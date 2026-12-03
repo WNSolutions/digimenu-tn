@@ -24,6 +24,7 @@ import { notifyHub } from './cafe-hub.js';
 import { menuSource, publishChange } from './menu-publish.js';
 import { MODULE_CATALOG } from './module-catalog.js';
 import { orderCards } from './module-host.js';
+import { cafeLook } from './boot-body.js';
 import { ulid } from './ids.js';
 import { cafeLanguages } from '../../../core/i18n.js';
 import { runStatusChanged, handleStaffModuleRoute, serverModules } from './module-host.js';
@@ -69,6 +70,8 @@ export async function handleCafeList(request, env, now = new Date()) {
       role: roleIn(account, String(r.id)),
       // The release each café runs (#24): for the café picker and the admin overview (#28).
       release: String(r.pinned_release),
+      // The café's look (D-072): the staff app wears it once signed in, like the menu.
+      look: cafeLook(JSON.parse(String(r.body))),
     }));
   return json(200, { cafes, admin });
 }

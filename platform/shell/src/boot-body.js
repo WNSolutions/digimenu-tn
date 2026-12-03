@@ -154,6 +154,22 @@ export function themeInfo(config, dark) {
   };
 }
 
+/**
+ * The café's look (ADR-0014): its colour tokens (contrast-checked), its theme if it has a valid
+ * one, and its logo. The customer menu and, since D-072, the staff app wear it.
+ * @param {CafeConfig} config
+ */
+export function cafeLook(config) {
+  const logo = logoUrl(config);
+  const theme = themeTokens(config.branding);
+  const themed = theme.errors.length === 0 ? themeInfo(config, theme.dark) : null;
+  return {
+    accent: { ...accentTokens(config.branding).tokens, ...(themed ? theme.tokens : {}) },
+    ...(themed ? { theme: themed } : {}),
+    ...(logo ? { logo } : {}),
+  };
+}
+
 /** Menus as customers get them, per published menu and set of modules switched on. */
 const shown = new WeakMap();
 
@@ -209,16 +225,14 @@ export function bootBody({
   privacy = null,
   paused = false,
 }) {
-  const logo = logoUrl(config);
-  const theme = themeTokens(config.branding);
-  const themed = theme.errors.length === 0 ? themeInfo(config, theme.dark) : null;
+  const look = cafeLook(config);
   return {
     v: 1,
     release,
     cafe: {
       slug: config.slug,
       name: config.names,
-      ...(logo ? { logo } : {}),
+      ...(look.logo ? { logo: look.logo } : {}),
       languages: cafeLanguages(config.languages),
       ...(config.hours ? { hours: config.hours } : {}),
       timeZone: config.timeZone ?? 'Africa/Tunis',
@@ -228,8 +242,8 @@ export function bootBody({
       ...(config.ordering?.listMaxAgeHours
         ? { listMaxAgeHours: config.ordering.listMaxAgeHours }
         : {}),
-      accent: { ...accentTokens(config.branding).tokens, ...(themed ? theme.tokens : {}) },
-      ...(themed ? { theme: themed } : {}),
+      accent: look.accent,
+      ...(look.theme ? { theme: look.theme } : {}),
       ...(config.menu?.prices === 'short' ? { prices: 'short' } : {}),
     },
     table,

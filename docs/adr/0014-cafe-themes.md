@@ -37,6 +37,8 @@ Rules:
 
 A café may also choose **short prices** (`menu.prices: "short"`): `16 DT`, `5,5 DT`, as many printed menus write them. Amounts are unchanged.
 
+**Staff app (D-072, 3 Dec 2026).** Ahmed asked that Jobi's staff screen wear Jobi's theme. Once signed in, the staff app takes the look of the café on screen from the same contrast-checked tokens as the menu (`cafeLook`, `/admin/api/cafes`): a café with its own theme gets its page, cards, text, rules, buttons and display font; a café with only its colour gets a top bar and buttons in that colour. The café's logo replaces the DigiMenu mark in the top bar. The sign-in and first-time screens keep the DigiMenu brand (the café is not known yet).
+
 ## Consequences
 
 - **Positive:** each café's menu looks like the café (its colours, its face, its photo), which is what owners recognise and what Ahmed asked for; the checks keep every theme readable; cafés without a theme are unchanged.

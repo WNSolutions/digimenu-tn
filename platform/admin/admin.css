@@ -1,6 +1,8 @@
 /* Staff app: same tokens as the customer page (core/ui/tokens.css and platform/brand/brand.css
- * are bundled in front). The frame (top bar, sign-in) wears the DigiMenu brand (D-068); the work
- * area stays plain, on ivory, with emerald for the main actions. */
+ * are bundled in front). Signed out, the page wears the DigiMenu brand (D-068): sign-in on
+ * emerald and ivory. Signed in, it wears the look of the café on screen, like its menu (D-072):
+ * admin.js sets the café's --dm-cafe-* tokens and data-a-cafe (and data-dm-theme for a café with
+ * its own theme); without them these brand values stay. */
 :root {
   --dm-bg-grouped: var(--b-ivory);
   --dm-sep: var(--b-frame-light);
@@ -148,9 +150,9 @@ input {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--b-emerald);
-  color: var(--b-ivory);
-  border-bottom: 1px solid var(--b-champagne);
+  background: var(--a-top-bg, var(--b-emerald));
+  color: var(--a-top-ink, var(--b-ivory));
+  border-bottom: 1px solid var(--a-top-line, var(--b-champagne));
 }
 
 .a-top .a-wrap {
@@ -203,7 +205,7 @@ input {
   padding: 0 10px;
   border: 0;
   background: none;
-  color: var(--b-ivory);
+  color: inherit;
   font-size: var(--dm-callout);
   font-weight: 500;
   cursor: pointer;
@@ -211,25 +213,25 @@ input {
 
 .a-topbtn {
   min-height: 36px;
-  border: 1px solid var(--b-ivory);
+  border: 1px solid currentColor;
 }
 
 .a-topbtn[aria-pressed='true'] {
-  border-color: var(--b-champagne);
-  color: var(--b-champagne);
+  border-color: var(--a-top-accent, var(--b-champagne));
+  color: var(--a-top-accent, var(--b-champagne));
 }
 
 .a-top :focus-visible {
-  outline-color: var(--b-champagne);
+  outline-color: var(--a-top-accent, var(--b-champagne));
 }
 
 .a-top .a-input--cafe {
   min-height: 36px;
   padding: 4px 8px;
-  border: 1px solid var(--b-ivory);
+  border: 1px solid currentColor;
   border-radius: 0;
   background: transparent;
-  color: var(--b-ivory);
+  color: inherit;
   font-weight: 600;
 }
 
@@ -257,13 +259,13 @@ input {
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: var(--b-ivory);
+  color: inherit;
   font-weight: 500;
   cursor: pointer;
 }
 
 .a-tabs button[aria-pressed='true'] {
-  border-bottom-color: var(--b-champagne);
+  border-bottom-color: var(--a-top-accent, var(--b-champagne));
   font-weight: 700;
 }
 
@@ -971,4 +973,89 @@ a.a-btn {
 
 .a-version .a-badge {
   margin-inline-start: 8px;
+}
+
+/* ---------- The café's look, once signed in (D-072) ---------- */
+
+/* A café with only its colour: the top bar and the main buttons in that colour. */
+:root[data-a-cafe] {
+  --dm-accent: var(--dm-cafe-accent);
+  --dm-on-accent: var(--dm-cafe-on-accent);
+  --dm-accent-text: var(--dm-cafe-accent-text);
+  --a-top-bg: var(--dm-cafe-accent);
+  --a-top-ink: var(--dm-cafe-on-accent);
+  --a-top-line: var(--dm-cafe-accent);
+  --a-top-accent: var(--dm-cafe-on-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-a-cafe] {
+    --dm-accent: var(--dm-cafe-accent-dark);
+    --dm-on-accent: var(--dm-cafe-on-accent-dark);
+    --dm-accent-text: var(--dm-cafe-accent-text-dark);
+    --a-top-bg: var(--dm-cafe-accent-dark);
+    --a-top-ink: var(--dm-cafe-on-accent-dark);
+    --a-top-line: var(--dm-cafe-accent-dark);
+    --a-top-accent: var(--dm-cafe-on-accent-dark);
+  }
+}
+
+/* A café with its own theme: the whole app takes its page, cards, text, rules and buttons, every
+ * colour contrast-checked when the café's settings are published (ADR-0014). */
+:root[data-a-cafe][data-dm-theme] {
+  --dm-accent: var(--dm-cafe-t-accent);
+  --dm-on-accent: var(--dm-cafe-t-on-accent);
+  --dm-accent-text: var(--dm-cafe-t-accent-text);
+  --a-top-bg: var(--dm-cafe-bg);
+  --a-top-ink: var(--dm-cafe-ink);
+  --a-top-line: var(--dm-cafe-line);
+  --a-top-accent: var(--dm-cafe-t-accent-text);
+  color-scheme: light;
+}
+
+:root[data-a-cafe][data-dm-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-a-cafe] .a-cafe {
+  font-family: var(--dm-title-font, inherit);
+}
+
+:root[data-a-cafe][data-dm-theme] .a-cafe {
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.a-mark--cafe img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.a-mark--plate {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.a-mark--plate img {
+  width: 32px;
+  height: 32px;
+}
+
+/* The display fonts a café theme may choose (as on the menu, core/ui/menu.css). */
+@font-face {
+  font-family: 'DM Mohave';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/mohave-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212, U+FEFF, U+FFFD;
 }

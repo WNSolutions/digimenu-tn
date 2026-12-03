@@ -96,6 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The staff app wears the café's look** (D-072): once signed in, the colours, theme (page, cards, text, rules, buttons, display font) and logo of the café on screen, from the same contrast-checked tokens as its menu (`cafeLook`, now in `/admin/api/cafes`). Before, it wore the DigiMenu brand everywhere. The sign-in and first-time screens keep the DigiMenu brand. For Admin, the look follows the café chosen.
 - The seed (`tools/seed/seed.js --notice`) adds a privacy notice only to a database that has none: later versions are published by Admin, so a file in a deploy can never overwrite or skip past them.
 - The customer's menu carries modules' item data (photos, tags) only for the modules switched on at the café (MOD-03: a switched-off module leaves no trace on the page); the stored menu keeps it for when the module is switched on again.
 - `tools/seed/seed.js --replace` keeps a café's release history, and records a move to another release ("mise en place automatique"), so the demo café on preview can be rolled back after a deploy (#24).

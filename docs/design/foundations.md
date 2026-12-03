@@ -228,7 +228,7 @@ One family, no web fonts: 0 KB and 0 requests (`typography.md › Conveying hier
 
 A café's own theme is the other exception ([ADR-0014](../adr/0014-cafe-themes.md), D-070): a café may choose a display font for titles and prices from the toolkit's curated list (today Mohave, about 15 KB per style), declared in the menu CSS and downloaded only by the menus that use it.
 
-DigiMenu's own screens are the exception (D-068, 25 Nov 2026): the home page, the staff sign-in and the staff app's frame wear the DigiMenu brand, with Jost (about 10 to 14 KB per weight) from [`platform/brand/`](../../platform/brand/README.md). The customer page never loads them.
+DigiMenu's own screens are the exception (D-068, 25 Nov 2026): the home page and the staff sign-in wear the DigiMenu brand (once signed in, the staff app wears the café's look, D-072), with Jost (about 10 to 14 KB per weight) from [`platform/brand/`](../../platform/brand/README.md). The customer page never loads them.
 
 ### 4.2 Text size follows the reader (Dynamic Type)
 
