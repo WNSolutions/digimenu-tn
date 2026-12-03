@@ -1,0 +1,27 @@
+- dialog "My list":
+  - button "Expand"
+  - button "Close"
+  - heading "My list" [level=2]
+  - paragraph: Table 5
+  - list:
+    - listitem:
+      - text: Espresso 1,500 DT
+      - group "Espresso":
+        - button "Less Espresso"
+        - status: "2"
+        - button "More Espresso"
+      - text: 3,000 DT
+    - listitem:
+      - text: Turkish coffee 2,500 DT
+      - group "Turkish coffee":
+        - button "Less Turkish coffee"
+        - status: "1"
+        - button "More Turkish coffee"
+      - text: 2,500 DT
+  - text: Note for the whole order
+  - textbox "Note for the whole order":
+    - /placeholder: E.g. serve together
+  - paragraph: Total 5,500 DT
+  - button "Empty the list"
+  - paragraph: Show this list to the waiter to order.
+  - button "Show to the waiter"

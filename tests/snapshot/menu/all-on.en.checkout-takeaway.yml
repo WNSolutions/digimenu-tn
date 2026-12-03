@@ -1,0 +1,23 @@
+- dialog "Order":
+  - button "Expand"
+  - button "Close"
+  - heading "Order" [level=2]
+  - paragraph: Takeaway · Total 5,500 DT
+  - text: First name
+  - textbox "First name"
+  - text: Phone
+  - textbox "Phone":
+    - /placeholder: e.g. 20 123 456
+  - checkbox "Receive this café's offers"
+  - text: Receive this café's offers
+  - checkbox "Join this café's loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order."
+  - text: Join this café's loyalty card 10 orders = A free coffee. The stamp is added when staff confirm the order.
+  - group "How will you pay? (optional)":
+    - text: How will you pay? (optional)
+    - radio "Cash"
+    - text: Cash
+    - radio "Bank card"
+    - text: Bank card
+  - paragraph: "Demo: do not enter real details. Your first name and number are used to prepare your order and, if you choose, for your loyalty card."
+  - button "Read the full notice"
+  - button "Send the order · 5,500 DT"

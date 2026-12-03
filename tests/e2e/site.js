@@ -84,7 +84,8 @@ function assets(dir) {
  *   test code). `cafes`: café folders to serve besides the demo (a real café's, from the private
  *   deploy repository, for its own page budget), with their logos and photos in `media`
  *   (one folder per slug, as `build.js --media` takes it), seeded with `status` (default live).
- * @returns {Promise<{ url: string, close: () => Promise<void> }>}
+ * @returns {Promise<{ url: string, close: () => Promise<void>, db: ReturnType<typeof createD1> }>}
+ *   `db`: the in-memory database, to change a café's settings during a test (then clearCaches)
  */
 export async function startSite({
   version = '0.0.0-e2e',
@@ -155,6 +156,7 @@ export async function startSite({
   await new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(undefined)));
   const address = /** @type {import('node:net').AddressInfo} */ (server.address());
   return {
+    db: DB,
     url: `http://127.0.0.1:${address.port}`,
     close: () => new Promise((ok) => server.close(() => ok())),
   };
