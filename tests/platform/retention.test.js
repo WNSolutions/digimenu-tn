@@ -23,7 +23,8 @@ async function setup() {
   clearNotice();
   const DB = createD1().migrate();
   DB.exec(noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json')));
-  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0' }));
+  // A real café (status live): a demo café's test orders never create customer records.
+  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0', status: 'live' }));
   const env = /** @type {any} */ ({ DB, FIELD_KEY: rnd(), LOOKUP_KEY: rnd() });
   const v = await DB.prepare(
     "SELECT v.id FROM variants v JOIN items i ON i.id = v.item_id WHERE json_extract(i.name, '$.fr') = 'Express'",

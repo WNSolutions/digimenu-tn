@@ -17,12 +17,13 @@ const ORIGIN = 'https://preview.example';
 const rnd = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64');
 const ITER = 310_000;
 
-function setup() {
+/** @param {{ status?: string }} [o] */
+function setup(o = {}) {
   clearCaches();
   clearNotice();
   const DB = createD1().migrate();
   DB.exec(noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json')));
-  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0' }));
+  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0', status: o.status }));
   DB.exec(
     accountSql({ username: 'amel', name: 'Amel', role: 'staff', cafe: 'demo', code: 'ABCDEFGH34' }),
   );
@@ -150,7 +151,7 @@ test('cross-site posts and the customer host are refused', async () => {
 });
 
 test('staff confirm a WhatsApp order; customer contact shows only the first name for dine-in', async () => {
-  const s = setup();
+  const s = setup({ status: 'live' });
   const { handleCreateOrder } = await import('../../platform/shell/src/orders-api.js');
   const v = await s.DB.prepare(
     "SELECT v.id FROM variants v JOIN items i ON i.id = v.item_id WHERE json_extract(i.name, '$.fr') = 'Express'",

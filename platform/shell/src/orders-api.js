@@ -201,7 +201,9 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   /** @type {string | null} */
   let contactCt = null;
 
-  if (phone) {
+  // Test orders (a demo or practice café) never create customer records (ADR-0010 §10): the
+  // checkout works as at a real café, but the details and choices typed are not kept.
+  if (phone && cafe.status !== 'demo') {
     const keys = await loadKeys(env);
     if (!keys) return problem(503, 'customer_data_unavailable');
     const notice = await env.DB.prepare(
