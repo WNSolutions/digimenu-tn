@@ -47,14 +47,14 @@ Actions → Variables), comma-separated GitHub usernames. Only repository admins
 | --- | --- | --- | --- |
 | 1 | Hygiene: `npm ci` from lockfile, secret scan, licence check | **Live** (licence check planned) | — |
 | 2 | Lint + types: ESLint with import boundaries, `tsc --checkJs` (+ Prettier) | **Live** (Stylelint planned with the first CSS) | Stylelint |
-| 3 | Module contract: manifest, FR/EN keys, tests + guide, version bump, import scan | Planned (first module) | — (our own script in `tools/`) |
-| 4 | Unit tests (`node:test`) | **Live** (smoke test only for now) | — |
-| 5 | Config validation: demo + fixtures on the candidate | Planned (S1 MVP) | Ajv (standalone) |
-| 6 | Migrations: fresh DB + forward/back round trip | Planned (first migration) | Wrangler |
-| 7 | Build: esbuild, hashes, release manifest | Planned (S1 MVP) | esbuild |
-| 8 | Snapshots: demo, all-on, all-off fixtures | Planned (S1 MVP) | — |
-| 9 | E2E smoke: Playwright, mobile + throttled 3G | Planned | Playwright |
-| 10 | Budgets: ≤ 200 KB and ≤ 15 requests per café | Planned | Playwright |
+| 3 | Module contract: manifest, FR/EN keys, tests + guide, version bump, import scan | **Live** in the unit tests (`tests/contract/`) | — |
+| 4 | Unit tests (`node:test`) | **Live** | — |
+| 5 | Config validation: demo + fixtures on the candidate | **Live** in the unit tests (`tools/validate/cafe.js` on the demo, the template and the practice cafés; the deploy repo checks each café) | — (dependency-free checker) |
+| 6 | Migrations: fresh DB + forward/back round trip | **Live** in the unit tests (fresh database; the round trip is planned) | — |
+| 7 | Build: esbuild, hashes, release manifest | **Live** in the unit tests (`tools/release/`, with the core's 20 KB budget) | esbuild |
+| 8 | Snapshots: demo, all-on, all-off fixtures | Partly live (the all-on / all-off boot fixtures; page snapshots planned) | — |
+| 9 | E2E smoke: Playwright, phone + throttled 3G + 4× slower processor | **Live** (`npm run e2e`, [`tests/e2e/`](../../tests/e2e/README.md)) | Playwright |
+| 10 | Budgets: ≤ 200 KB and ≤ 15 requests per café | **Live** for the demo café (`npm run e2e`); per real café in the deploy repo: planned | Playwright |
 | 11 | Accessibility: axe-core, French and English | Planned | @axe-core/playwright |
 | 12 | Printed links (deploy repo only) | Planned (before the 13 Nov link freeze) | Playwright |
 | 13 | Release | Placeholder (`release.yml`: version + changelog EN/FR check live; `deploy.yml`: actor guard + window check live) | — |
@@ -63,8 +63,8 @@ Tools are added **when the code they check lands**, never before, so every depen
 `package.json` is in use. When the Worker code arrives, `wrangler` and the Workers type
 definitions are added too.
 
-Test file names: unit tests are `*.test.js` (run by `node --test`); browser tests will be
-`*.spec.js` (run by Playwright).
+Test file names: unit tests are `*.test.js` (run by `npm test`); browser tests are `*.e2e.js`
+(run by `npm run e2e`, with Playwright's Chromium: `npx playwright install chromium` once).
 
 ## 3. Reading a failed run (red ❌)
 

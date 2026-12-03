@@ -131,6 +131,11 @@ export default defineConfig([
     files: ['tools/**/*.js', 'tests/**/*.js', 'modules/*/tests/**/*.js', '*.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
+  // End-to-end tests: Node, plus the functions they send to run in the page (page.evaluate).
+  {
+    files: ['tests/e2e/**/*.e2e.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   {
     // Throwaway spikes (spikes/README.md): Worker code, browser pages, Node tools and tests.
     files: ['spikes/*/src/**/*.js'],
