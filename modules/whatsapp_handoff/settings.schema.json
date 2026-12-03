@@ -7,12 +7,12 @@
   "properties": {
     "number": {
       "x-labels": {
-        "fr": "Numéro WhatsApp du café",
-        "en": "Café's WhatsApp number"
+        "fr": "Numéro WhatsApp de l’établissement",
+        "en": "Venue's WhatsApp number"
       },
       "x-help": {
-        "fr": "Un numéro professionnel que le café accepte de publier, au format +216 suivi de 8 chiffres.",
-        "en": "A business number the café agrees to publish, as +216 followed by 8 digits."
+        "fr": "Un numéro professionnel que l’établissement accepte de publier, au format +216 suivi de 8 chiffres.",
+        "en": "A business number the venue agrees to publish, as +216 followed by 8 digits."
       },
       "type": "string",
       "pattern": "^\\+[1-9][0-9]{6,14}$",
@@ -25,8 +25,8 @@
       },
       "x-enumLabels": {
         "default": {
-          "fr": "Langue principale du café",
-          "en": "The café's main language"
+          "fr": "Langue principale de l’établissement",
+          "en": "The venue's main language"
         },
         "fr": {
           "fr": "Français",

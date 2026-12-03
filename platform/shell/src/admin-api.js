@@ -67,6 +67,8 @@ export async function handleCafeList(request, env, now = new Date()) {
       slug: String(r.slug),
       status: String(r.status),
       name: JSON.parse(String(r.body)).names ?? null,
+      // The type of business (D-073); a configuration without one is a café.
+      type: String(JSON.parse(String(r.body)).type ?? 'cafe'),
       role: roleIn(account, String(r.id)),
       // The release each café runs (#24): for the café picker and the admin overview (#28).
       release: String(r.pinned_release),

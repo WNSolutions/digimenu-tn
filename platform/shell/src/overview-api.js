@@ -152,6 +152,7 @@ export async function handleOverview(request, env, now = new Date()) {
     cafes.push({
       slug: String(r.slug),
       name: config.names ?? null,
+      type: String(config.type ?? 'cafe'),
       status: String(r.status),
       goLive: r.go_live_on === null ? null : String(r.go_live_on),
       release: String(r.pinned_release),

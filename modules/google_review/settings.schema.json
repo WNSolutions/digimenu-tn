@@ -11,8 +11,8 @@
         "en": "Google reviews link"
       },
       "x-help": {
-        "fr": "Sur la fiche Google du café : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
-        "en": "On the café's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
+        "fr": "Sur la fiche Google de l’établissement : « Demander des avis », puis copier le lien (https://g.page/r/…/review).",
+        "en": "On the venue's Google profile: “Ask for reviews”, then copy the link (https://g.page/r/…/review)."
       },
       "type": "string",
       "maxLength": 300,

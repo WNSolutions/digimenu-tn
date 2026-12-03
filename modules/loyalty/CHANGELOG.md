@@ -2,6 +2,7 @@
 
 ## 0.3.0 — unreleased
 
+- Wording (D-073): DigiMenu serves restaurants, cafés and other businesses, so texts say "l’établissement" / "the venue" instead of "le café" / "the café".
 - Google Wallet (#43, setting `googleWallet`, off by default): "Ajouter à Google Wallet" on the card page, on Android phones, with a link signed by the WNS service account. The wallet card shows the stamps, the rewards ready, the reward rule, the card number and a QR code that does not expire (card number and the server's signature; no name, no phone number); staff scan it like the card page's code. Every stamp, undo, reward used and reversed order is sent to Google, fail-open; a change Google did not receive is sent again on the next change or when the customer opens the card. Leaving the programme or deleting the customer expires the wallet card. The café's `branding.walletLogo` (square PNG) is its logo there; without it, the DigiMenu icon.
 
 ## 0.2.0 — unreleased

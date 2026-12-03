@@ -21,12 +21,12 @@
   "redeemed": "Reward used.",
   "noReward": "No reward yet.",
   "transfer": "New phone",
-  "transfer.check": "First check that the customer really has this number (they can call or message the café from this phone).",
+  "transfer.check": "First check that the customer really has this number (they can call or message the venue from this phone).",
   "transfer.confirm": "Checked: give a code",
   "transfer.code": "Code to enter on the new phone: {code}",
   "transfer.how": "On the new phone: open the menu, Loyalty, then enter this code. Valid for 15 minutes. The old phone will no longer see the card.",
   "error": "Something went wrong. Try again.",
   "scan": "Scan the card",
-  "badQr": "This QR code is not a loyalty card of this café.",
+  "badQr": "This QR code is not a loyalty card of this venue.",
   "qrExpired": "QR code expired: the customer reopens their card (with internet), or type the number."
 }

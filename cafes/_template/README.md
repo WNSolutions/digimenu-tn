@@ -8,7 +8,7 @@ The **onboarding template**: the files a maintainer fills in to bring a new caf�
 
 | File | Contains | Checked by |
 |---|---|---|
-| `info.json` | café configuration seed: slug, names FR/EN, languages, hours, ordering types, modules from the standard template, dine-in details setting, Google review link, starting release | [`cafe-config.schema.json`](../../core/schemas/cafe-config.schema.json) |
+| `info.json` | café configuration seed: slug, type of business (`restaurant`, `cafe`, `tea_room`, `bakery`, `fast_food`, `bar`, `hotel` or `other`, D-073), names FR/EN, languages, hours, ordering types, modules from the standard template, dine-in details setting, Google review link, starting release | [`cafe-config.schema.json`](../../core/schemas/cafe-config.schema.json) |
 | `menu.csv` (or `menu.xlsx`) | one row per item or variant: category, sub-group, names FR/EN, description, price in dinars with 3 decimals, availability; optionally `photo`, the name of one of the café's photos (`media/<café>/items/<name>.webp`), on the item's first row | [`tools/import/`](../../tools/import/README.md) |
 | `tables.csv` | one row per table: its label (e.g. `1`–`18`, `T1`–`T6`) and its check code, added by [`tools/tables/`](../../tools/tables/README.md) | [`tools/validate/`](../../tools/validate/README.md) |
 | [`CHECKLIST.md`](CHECKLIST.md) | what to collect at the café visit, and the steps to go live | — |

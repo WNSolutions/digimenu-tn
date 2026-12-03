@@ -74,10 +74,12 @@
   font-weight: 400;
 }
 
-/* Inset 4 % of the shorter side (at least 8 px), 1 px line, 3 px corners (D-059). */
+/* Inset 4 % of the shorter side (at least 8 px), 1 px line, 3 px corners (D-059). It frames the
+   whole screen and scrolls with it, so on a short phone it never crosses the form; the screen's
+   padding keeps the content clear of it. */
 .b-screen::before {
   content: '';
-  position: fixed;
+  position: absolute;
   inset: max(8px, 4vmin);
   border: 1px solid var(--b-champagne);
   border-radius: 3px;

@@ -10,7 +10,7 @@ export const CUSTOMER_TEXT = {
   fr: {
     tab: 'Clients',
     q: 'Téléphone, 3 derniers chiffres ou prénom',
-    allCafes: 'Tous les cafés',
+    allCafes: 'Tous les établissements',
     anyChoice: 'Tous les choix',
     marketing: 'Accepte les offres',
     loyalty: 'Membre fidélité',
@@ -57,7 +57,7 @@ export const CUSTOMER_TEXT = {
     c_left: 'quittée',
     testTitle: 'Données laissées par des commandes de test',
     testText:
-      'Avant le 3 décembre, les commandes passées dans les cafés de démonstration et d’entraînement gardaient le prénom, le numéro et les choix tapés : {o} commande(s) de test en gardent encore. {n} client(s) n’ont commandé que là ; {m} autre(s) ont aussi commandé dans un vrai café et ne perdent que ce que leurs commandes de test ont ajouté. Les commandes restent, sans nom ; les numéros ne sont pas bloqués.',
+      'Avant le 3 décembre, les commandes passées dans les établissements de démonstration et d’entraînement gardaient le prénom, le numéro et les choix tapés : {o} commande(s) de test en gardent encore. {n} client(s) n’ont commandé que là ; {m} autre(s) ont aussi commandé dans un vrai établissement et ne perdent que ce que leurs commandes de test ont ajouté. Les commandes restent, sans nom ; les numéros ne sont pas bloqués.',
     testBtn: 'Supprimer ces données…',
     testWarn: 'Suppression définitive, sans retour possible. Tapez SUPPRIMER pour confirmer.',
     testConfirm: 'Tapez SUPPRIMER',
@@ -66,7 +66,7 @@ export const CUSTOMER_TEXT = {
   en: {
     tab: 'Customers',
     q: 'Phone, last 3 digits or first name',
-    allCafes: 'All cafés',
+    allCafes: 'All venues',
     anyChoice: 'All choices',
     marketing: 'Accepts offers',
     loyalty: 'Loyalty member',
@@ -113,7 +113,7 @@ export const CUSTOMER_TEXT = {
     c_left: 'left',
     testTitle: 'Data left by test orders',
     testText:
-      'Before 3 December, orders at the demo and practice cafés kept the first name, number and choices typed: {o} test order(s) still do. {n} customer(s) ordered only there; {m} other(s) also ordered at a real café and lose only what their test orders added. The orders stay, without a name; the numbers are not blocked.',
+      'Before 3 December, orders at the demo and practice venues kept the first name, number and choices typed: {o} test order(s) still do. {n} customer(s) ordered only there; {m} other(s) also ordered at a real venue and lose only what their test orders added. The orders stay, without a name; the numbers are not blocked.',
     testBtn: 'Delete this data…',
     testWarn: 'Permanent deletion, cannot be undone. Type SUPPRIMER to confirm.',
     testConfirm: 'Type SUPPRIMER',

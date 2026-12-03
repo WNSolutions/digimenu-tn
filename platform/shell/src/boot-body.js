@@ -25,6 +25,7 @@ import { cafeLanguages } from '../../../core/i18n.js';
  * @property {{ maxQtyPerLine?: number, listMaxAgeHours?: number }} [ordering]
  * @property {Record<string, { enabled: boolean, settings?: Record<string, unknown> }>} [modules]
  * @property {string} [status]
+ * @property {string} [type]   the type of business (D-073); missing means a café
  */
 
 /**

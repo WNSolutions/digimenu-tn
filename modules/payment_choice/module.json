@@ -7,8 +7,8 @@
     "en": "Payment choice"
   },
   "summary": {
-    "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que le café accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
-    "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the café accepts. Staff read it on the order. No online payment."
+    "fr": "À la commande, le client dit comment il paiera au comptoir ou à table : espèces, carte ou paiement mobile, parmi ce que l’établissement accepte. Le personnel le lit sur la commande. Aucun paiement en ligne.",
+    "en": "When ordering, the customer says how they will pay at the counter or table: cash, card or mobile payment, among what the venue accepts. Staff read it on the order. No online payment."
   },
   "version": "0.1.0",
   "stability": "experimental",

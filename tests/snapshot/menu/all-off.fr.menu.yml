@@ -1,7 +1,7 @@
 - link "Aller à la carte":
   - /url: "#menu"
 - 'button "FR, Langue : Français"': FR
-- button "Infos du café"
+- button "Infos pratiques"
 - banner:
   - heading "Café Démo Jasmin" [level=1]
   - paragraph: Adresse fictive — café de démonstration

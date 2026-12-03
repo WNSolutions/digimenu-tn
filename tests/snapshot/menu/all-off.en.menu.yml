@@ -1,7 +1,7 @@
 - link "Skip to the menu":
   - /url: "#menu"
 - 'button "EN, Language: English"': EN
-- button "Café info"
+- button "Info and hours"
 - banner:
   - heading "Jasmin Demo Café" [level=1]
   - paragraph: Fictional address — demonstration café

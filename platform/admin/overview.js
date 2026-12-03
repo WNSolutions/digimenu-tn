@@ -8,6 +8,7 @@
  * closed, modules on, last menu change, last visit, last order, and "Ouvrir ce café". The screen
  * says plainly what it does not watch yet (the site from outside, the free plan's quotas).
  */
+import { businessTypeName } from './business-types.js';
 
 /** @type {Record<'fr' | 'en', Record<string, string>>} */
 export const OVERVIEW_TEXT = {
@@ -33,13 +34,13 @@ export const OVERVIEW_TEXT = {
     lastOrder: 'Dernière commande : {d}',
     test: '(essai)',
     never: 'jamais',
-    open: 'Ouvrir ce café',
+    open: 'Ouvrir cet établissement',
     orders_waiting:
-      '{n} commande(s) attendent depuis plus de 10 minutes sur l’écran du personnel (la plus ancienne à {t}). Appelez le café.',
+      '{n} commande(s) attendent depuis plus de 10 minutes sur l’écran du personnel (la plus ancienne à {t}). Appelez l’établissement.',
     no_staff_device:
-      'Le café est ouvert, mais aucun appareil du personnel n’est connecté depuis {t}. Les commandes envoyées ne sonnent nulle part : appelez le café.',
+      'L’établissement est ouvert, mais aucun appareil du personnel n’est connecté depuis {t}. Les commandes envoyées ne sonnent nulle part : appelez l’établissement.',
     no_staff_device_never:
-      'Le café est ouvert, mais aucun appareil du personnel ne s’est encore connecté. Appelez le café.',
+      'L’établissement est ouvert, mais aucun appareil du personnel ne s’est encore connecté. Appelez l’établissement.',
     failed_sign_ins:
       'Mots de passe erronés à répétition : {names}. {k} compte(s) bloqué(s) quelques minutes. Si ce n’est pas eux, réinitialisez le compte (Équipe).',
     customer_exports:
@@ -68,13 +69,13 @@ export const OVERVIEW_TEXT = {
     lastOrder: 'Last order: {d}',
     test: '(test)',
     never: 'never',
-    open: 'Open this café',
+    open: 'Open this venue',
     orders_waiting:
-      '{n} order(s) have been waiting more than 10 minutes on the staff screen (the oldest since {t}). Call the café.',
+      '{n} order(s) have been waiting more than 10 minutes on the staff screen (the oldest since {t}). Call the venue.',
     no_staff_device:
-      'The café is open, but no staff device has been connected since {t}. Orders sent ring nowhere: call the café.',
+      'The venue is open, but no staff device has been connected since {t}. Orders sent ring nowhere: call the venue.',
     no_staff_device_never:
-      'The café is open, but no staff device has connected yet. Call the café.',
+      'The venue is open, but no staff device has connected yet. Call the venue.',
     failed_sign_ins:
       'Repeated wrong passwords: {names}. {k} account(s) locked for a few minutes. If it was not them, reset the account (Team).',
     customer_exports:
@@ -176,7 +177,11 @@ export function overviewView(body, d) {
         h('h2', { class: 'a-title' }, pick(c.name) || c.slug),
         h('span', { class: `a-badge${c.status === 'live' ? ' a-badge--on' : ''}` }, status),
       ),
-      h('p', { class: 'a-muted' }, t('release', { v: c.release })),
+      h(
+        'p',
+        { class: 'a-muted' },
+        `${businessTypeName(c.type, lang)} · ${t('release', { v: c.release })}`,
+      ),
       c.alerts.length ? alertList(c.alerts) : null,
       h('ul', { class: 'a-stack a-facts' }, ...facts.map((f) => h('li', null, f))),
       h(

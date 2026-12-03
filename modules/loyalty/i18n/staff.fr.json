@@ -21,12 +21,12 @@
   "redeemed": "Récompense utilisée.",
   "noReward": "Pas encore de récompense.",
   "transfer": "Nouveau téléphone",
-  "transfer.check": "Vérifiez d'abord que le client a bien ce numéro (il peut appeler ou écrire au café avec ce téléphone).",
+  "transfer.check": "Vérifiez d'abord que le client a bien ce numéro (il peut appeler ou écrire à l’établissement avec ce téléphone).",
   "transfer.confirm": "C'est vérifié : donner un code",
   "transfer.code": "Code à entrer sur le nouveau téléphone : {code}",
   "transfer.how": "Sur le nouveau téléphone : ouvrir le menu, Fidélité, puis entrer ce code. Valable 15 minutes. L'ancien téléphone ne verra plus la carte.",
   "error": "Une erreur est survenue. Réessayez.",
   "scan": "Scanner la carte",
-  "badQr": "Ce QR code n'est pas une carte de fidélité de ce café.",
+  "badQr": "Ce QR code n'est pas une carte de fidélité de cet établissement.",
   "qrExpired": "QR code expiré : le client rouvre sa carte (avec internet), ou tapez le numéro."
 }

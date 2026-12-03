@@ -190,6 +190,31 @@ test('module settings follow their schema; only what changed is recorded', () =>
   assert.deepEqual(editInfo(demo, { info: { address: demo.info.address } }).fields, []);
 });
 
+test('the name and the type of business (D-073): French name needed, a known type only', () => {
+  const ok = editInfo(demo, { names: { fr: ' Jobi ', en: 'Jobi' }, type: 'restaurant' });
+  assert.deepEqual(ok.problems, []);
+  assert.deepEqual(ok.next.names, { fr: 'Jobi', en: 'Jobi' });
+  assert.equal(ok.next.type, 'restaurant');
+  assert.deepEqual(ok.fields.sort(), ['names', 'type']);
+  // The same values again change nothing.
+  assert.deepEqual(editInfo(ok.next, { names: ok.next.names, type: 'restaurant' }).fields, []);
+  const bad = editInfo(demo, { names: { en: 'Only English' }, type: 'casino' });
+  assert.deepEqual(bad.problems.map((p) => `${p.field}:${p.code}`).sort(), [
+    'names:bad_name',
+    'type:bad_type',
+  ]);
+  assert.equal(editInfo(demo, { names: { fr: 'x'.repeat(61) } }).problems[0]?.code, 'bad_name');
+  // A language the café does not offer is not kept.
+  const fr = { ...structuredClone(demo), languages: { enabled: ['fr'], default: 'fr' } };
+  assert.deepEqual(editInfo(fr, { names: { fr: 'A', en: 'B' } }).next.names, { fr: 'A' });
+  // Restoring an older version brings the type back; a version without one was a café.
+  const older = structuredClone(demo);
+  delete older.type;
+  const back = restoreInfo(ok.next, older);
+  assert.equal(back.type, undefined);
+  assert.deepEqual(back.names, demo.names);
+});
+
 test('restoring brings back information, hours, colours and settings, never the switches', () => {
   const before = structuredClone(demo);
   const after = editInfo(demo, {
