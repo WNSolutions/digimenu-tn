@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pbkdf2Sync } from 'node:crypto';
+import { pbkdf2Sync, generateKeyPairSync, createVerify } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from '../../platform/shell/src/index.js';
@@ -17,7 +17,8 @@ import { accountSql } from '../../tools/accounts/account.js';
 import { createD1 } from '../support/d1.js';
 import jsQRModule from 'jsqr';
 import { readCardQr, cardQr } from '../../modules/loyalty/server.js';
-import { serverApi } from '../../platform/shell/src/module-host.js';
+import { serverApi, runCustomerErase } from '../../platform/shell/src/module-host.js';
+import { clearWalletToken } from '../../platform/shell/src/google-wallet.js';
 
 /** @type {(data: Uint8ClampedArray, width: number, height: number) => { data: string } | null} */
 const jsQR = /** @type {any} */ (jsQRModule).default ?? jsQRModule;
@@ -47,7 +48,17 @@ const ITER = 310_000;
 // Wednesday 25 Nov 2026, 11:30 in Tunis: the demo café is open.
 const OPEN = new Date('2026-11-25T10:30:00Z');
 
-/** @param {{ loyalty?: boolean }} [o] */
+/** A test service account key (made for this run; never a real one). */
+const WALLET_KEYS = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const WALLET_ENV = {
+  GOOGLE_WALLET_ISSUER: '3388000000012345678',
+  GOOGLE_WALLET_KEY: JSON.stringify({
+    client_email: 'wallet@wns-test.iam.gserviceaccount.com',
+    private_key: WALLET_KEYS.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+  }),
+};
+
+/** @param {{ loyalty?: boolean, wallet?: boolean }} [o] */
 async function setup(o = {}) {
   clearCaches();
   clearNotice();
@@ -55,6 +66,11 @@ async function setup(o = {}) {
   DB.exec(noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json')));
   // A real café (status live): a demo café's test orders never create customer records.
   DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0', status: 'live' }));
+  if (o.wallet) {
+    DB.exec(
+      `UPDATE config_versions SET body = json_set(body, '$.modules.loyalty.settings.googleWallet', json('true'))`,
+    );
+  }
   if (o.loyalty === false) {
     DB.exec(
       `UPDATE config_versions SET body = json_set(body, '$.modules.loyalty.enabled', json('false'))`,
@@ -70,6 +86,7 @@ async function setup(o = {}) {
     AUTH_PEPPER: rnd(),
     FIELD_KEY: rnd(),
     LOOKUP_KEY: rnd(),
+    ...(o.wallet ? WALLET_ENV : {}),
   });
   let cookie = '';
   /** @param {string} p @param {any} [body] */
@@ -380,4 +397,170 @@ test('a card QR code expires after 24 hours and only works in its own café', as
   assert.deepEqual(await readCardQr(later, text), { error: 'qr_expired' });
   const other = await serverApi(s.env, { ...cafe, id: 'cafe-other' }, 'loyalty', at);
   assert.deepEqual(await readCardQr(other, text), { error: 'bad_qr' });
+});
+
+/**
+ * Google, as the Worker sees it: an access token, then each wallet card change.
+ * @param {(url: string, init: RequestInit) => Response | undefined} [answer]
+ */
+function fakeGoogle(answer) {
+  /** @type {{ url: string, method: string, body: any }[]} */
+  const calls = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (
+    async (/** @type {string} */ url, /** @type {RequestInit} */ init = {}) => {
+      const body =
+        typeof init.body === 'string' && init.body.startsWith('{')
+          ? JSON.parse(init.body)
+          : init.body;
+      calls.push({ url: String(url), method: String(init.method ?? 'GET'), body });
+      const given = answer?.(String(url), init);
+      if (given) return given;
+      if (String(url).startsWith('https://oauth2.googleapis.com/'))
+        return Response.json({ access_token: 'test-token', expires_in: 3600 });
+      return Response.json({});
+    }
+  );
+  return {
+    calls,
+    restore: () => (globalThis.fetch = real),
+    patches: () => calls.filter((c) => c.method === 'PATCH'),
+  };
+}
+
+/** The claims of a signed link, after checking its signature with the test key. @param {string} url */
+function linkClaims(url) {
+  const jwt = url.slice('https://pay.google.com/gp/v/save/'.length);
+  const [head, body, sig] = jwt.split('.');
+  const ok = createVerify('RSA-SHA256')
+    .update(`${head}.${body}`)
+    .verify(WALLET_KEYS.publicKey, Buffer.from(sig, 'base64url'));
+  assert.ok(ok, 'signed with the service account key');
+  return JSON.parse(Buffer.from(body, 'base64url').toString());
+}
+
+test('Google Wallet: a signed link with the card, its stamps and a QR code; no name or phone', async () => {
+  clearWalletToken();
+  const google = fakeGoogle();
+  try {
+    const s = await setup({ wallet: true });
+    const joined = await s.order({ consents: { orderUpdates: true, loyalty: true } });
+    const { token, number } = joined.data.modules.loyalty;
+    const page = await s.customer('card', { token });
+    assert.match(page.data.googleWallet, /^https:\/\/pay\.google\.com\/gp\/v\/save\//);
+    const claims = linkClaims(page.data.googleWallet);
+    assert.equal(claims.iss, 'wallet@wns-test.iam.gserviceaccount.com');
+    assert.equal(claims.typ, 'savetowallet');
+    const [cls] = claims.payload.loyaltyClasses;
+    const [obj] = claims.payload.loyaltyObjects;
+    assert.equal(cls.id, '3388000000012345678.digimenu-demo');
+    assert.equal(cls.issuerName, 'Café Démo Jasmin');
+    assert.equal(cls.hexBackgroundColor, '#1F6F5C');
+    assert.equal(cls.programLogo.sourceUri.uri, `${ORIGIN}/brand/apple-touch-icon-180.png`);
+    assert.match(obj.id, /^3388000000012345678\.card-[0-9A-Z]{26}$/);
+    assert.equal(obj.classId, cls.id);
+    assert.equal(obj.accountId, number);
+    assert.equal(obj.loyaltyPoints.balance.string, '0 / 10');
+    assert.match(obj.barcode.value, new RegExp(`^DMW1\\.${number}\\.[A-Za-z0-9_+/=-]{16}$`));
+    assert.equal(obj.linksModuleData.uris[0].uri, `${ORIGIN}/demo/carte`);
+    const text = JSON.stringify(claims);
+    assert.doesNotMatch(text, /Sami|22 ?333 ?444|\+216|444/);
+    assert.doesNotMatch(text, new RegExp(token));
+
+    // Staff scan the wallet card's code (it does not expire); a changed code is refused.
+    assert.equal((await s.staff('find', { qr: obj.barcode.value })).data.number, number);
+    assert.equal(
+      (
+        await s.staff('find', {
+          qr: obj.barcode.value.replace(/.$/, (/** @type {string} */ c) => (c === '0' ? '1' : '0')),
+        })
+      ).status,
+      422,
+    );
+    assert.equal(google.calls.length, 0, 'making the link calls nobody');
+  } finally {
+    google.restore();
+  }
+});
+
+test('Google Wallet: each stamp reaches the card; a failure blocks nothing and is sent again', async () => {
+  clearWalletToken();
+  let down = false;
+  const google = fakeGoogle((url) =>
+    down && url.includes('walletobjects') ? new Response('{}', { status: 503 }) : undefined,
+  );
+  try {
+    const s = await setup({ wallet: true });
+    const joined = await s.order({ consents: { orderUpdates: true, loyalty: true } });
+    const { token, number } = joined.data.modules.loyalty;
+    await s.customer('card', { token });
+    await s.setStatus(joined.data.id, 'accepted');
+    const [first] = google.patches();
+    assert.match(first.url, /\/walletobjects\/v1\/loyaltyObject\/3388000000012345678\.card-/);
+    assert.equal(first.body.loyaltyPoints.balance.string, '1 / 10');
+    assert.equal(
+      google.calls.filter((c) => c.url.startsWith('https://oauth2')).length,
+      1,
+      'one access token',
+    );
+
+    // Google is down: the counter stamp still works, and the change waits.
+    down = true;
+    const stamped = await s.staff('stamp', { number });
+    assert.equal(stamped.status, 200);
+    assert.equal(stamped.data.stamps, 2);
+    down = false;
+    const before = google.patches().length;
+    await s.customer('card', { token });
+    const resent = google.patches().slice(before);
+    assert.equal(resent.length, 1, 'opening the card sends what Google missed');
+    assert.equal(resent[0].body.loyaltyPoints.balance.string, '2 / 10');
+    await s.customer('card', { token });
+    assert.equal(google.patches().length, before + 1, 'nothing more to send');
+
+    // Leaving expires the wallet card.
+    await s.customer('leave', { token, lang: 'fr' });
+    assert.deepEqual(google.patches().at(-1)?.body, { state: 'EXPIRED' });
+  } finally {
+    google.restore();
+  }
+});
+
+test('Google Wallet off (café setting or no issuer): no link and no call to Google', async () => {
+  clearWalletToken();
+  const google = fakeGoogle();
+  try {
+    const off = await setup();
+    const joined = await off.order({ consents: { orderUpdates: true, loyalty: true } });
+    const page = await off.customer('card', { token: joined.data.modules.loyalty.token });
+    assert.equal(page.status, 200);
+    assert.equal(page.data.googleWallet, undefined);
+    await off.setStatus(joined.data.id, 'accepted');
+    assert.equal(google.calls.length, 0);
+  } finally {
+    google.restore();
+  }
+});
+
+test('Google Wallet: deleting the customer expires the wallet card before the card goes', async () => {
+  clearWalletToken();
+  const google = fakeGoogle();
+  try {
+    const s = await setup({ wallet: true });
+    const joined = await s.order({ consents: { orderUpdates: true, loyalty: true } });
+    await s.customer('card', { token: joined.data.modules.loyalty.token });
+    const card = await s.DB.prepare(
+      'SELECT customer_id, google_object_id FROM loyalty_cards',
+    ).first();
+    const erased = await runCustomerErase(s.env, String(card?.customer_id), OPEN);
+    assert.ok(Number(erased.loyalty) > 0);
+    assert.deepEqual(google.patches().at(-1), {
+      url: `https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${encodeURIComponent(String(card?.google_object_id))}`,
+      method: 'PATCH',
+      body: { state: 'EXPIRED' },
+    });
+    assert.equal((await s.DB.prepare('SELECT COUNT(*) AS n FROM loyalty_cards').first())?.n, 0);
+  } finally {
+    google.restore();
+  }
 });

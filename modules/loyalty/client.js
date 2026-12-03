@@ -29,6 +29,7 @@ const LAST = 'last';
  * @property {number} toNext
  * @property {import('../../core/i18n.js').LocalizedText} reward
  * @property {{ rows: string[], until: string }} [qr]   signed by the server, valid until `until`
+ * @property {string} [googleWallet]   the signed "Add to Google Wallet" link, when the café offers it
  */
 
 /**
@@ -109,8 +110,20 @@ export default function register(api) {
   /** @param {CardView} card @param {Lang} lang @returns {Block[]} */
   function withLeave(card, lang) {
     const t = api.texts(lang);
+    // Google Wallet is an Android app: the link is offered on Android phones only (#43).
+    const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
     return [
       ...cardBlocks(card, { t, reward: rewardOf(lang) }),
+      ...(card.googleWallet && android
+        ? [
+            /** @type {Block} */ ({
+              kind: 'link',
+              look: 'prominent',
+              label: t('wallet.google'),
+              href: card.googleWallet,
+            }),
+          ]
+        : []),
       {
         kind: 'button',
         look: 'danger',

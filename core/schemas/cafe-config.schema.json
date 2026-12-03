@@ -139,6 +139,11 @@
           "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.(svg|png|webp)$",
           "description": "File name of the logo at the top of the café's media folder (media/<slug>/<file> in the deploy repository), for example logo.webp. Shown in a circle on the café's cover: a square image, at most 30 KB."
         },
+        "walletLogo": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.png$",
+          "description": "File name of the logo on the café's Google Wallet loyalty card (loyalty module, googleWallet): a square PNG in the café's media folder, 660 × 660 px recommended, at most 30 KB. Absent: the DigiMenu icon."
+        },
         "theme": {
           "type": "object",
           "additionalProperties": false,
