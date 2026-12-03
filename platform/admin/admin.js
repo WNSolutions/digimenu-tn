@@ -300,7 +300,41 @@ function brandScreen(card) {
   );
 }
 
+/** The `--dm-cafe-*` tokens set for the café on screen, to clear them on a change. */
+const lookProps = new Set();
+
+/**
+ * The staff app wears the look of the café on screen, like its menu (D-072): its colours, its
+ * theme (page, cards, text, display font) and its logo. Signed out: the DigiMenu brand.
+ * @param {{ look?: { accent?: Record<string, string>, theme?: { dark?: boolean, font?: string } } } | undefined} cafe
+ */
+function applyLook(cafe) {
+  const root = document.documentElement;
+  for (const prop of lookProps) root.style.removeProperty(prop);
+  lookProps.clear();
+  root.removeAttribute('data-a-cafe');
+  root.removeAttribute('data-dm-theme');
+  const accent = cafe?.look?.accent ?? {};
+  for (const [prop, value] of Object.entries(accent)) {
+    if (/^--dm-cafe-[a-z0-9-]+$/.test(prop) && /^#[0-9a-f]{6}$/i.test(String(value))) {
+      root.style.setProperty(prop, value);
+      lookProps.add(prop);
+    }
+  }
+  if (!lookProps.has('--dm-cafe-accent')) return;
+  root.setAttribute('data-a-cafe', '');
+  const theme = cafe?.look?.theme;
+  if (theme && lookProps.has('--dm-cafe-bg')) {
+    root.setAttribute('data-dm-theme', theme.dark ? 'dark' : 'light');
+    if (theme.font === 'mohave') {
+      root.style.setProperty('--dm-cafe-font', '"DM Mohave", var(--dm-font)');
+      lookProps.add('--dm-cafe-font');
+    }
+  }
+}
+
 function signInView() {
+  applyLook(undefined);
   // Signed out: no live line, no alert.
   state.live?.close();
   state.live = null;
@@ -453,7 +487,7 @@ function setupView() {
  *   audio: AudioContext | null, shift: boolean, awake: boolean | null, waiting: number,
  *   alert: number, live: import('./live.js').Live | null, liveCafe: string, panels: { key: string, label: string, render: (root: HTMLElement) => void }[],
  *   cards: import('./visits.js').ModuleCard[], notice: HTMLElement | null,
- *   admin: boolean, cafes: { slug: string, name: any, role: string }[] }}
+ *   admin: boolean, cafes: { slug: string, name: any, role: string, look?: { accent?: Record<string, string>, logo?: string, theme?: { dark?: boolean, font?: string, logo?: string } } }[] }}
  *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'tables', 'account', 'customers', 'notice' (Admin) or 'm:<module>';
  *   cards: the switched-on modules' cards on "Visites"
  */
@@ -691,17 +725,15 @@ function topBar() {
     state.shift ? t('soundOn') : t('sound'),
   );
   const current = state.cafes.find((c) => c.slug === state.cafe);
-  const mark = h('span', { class: 'a-mark' });
-  mark.append(
-    h('img', {
-      src: '/brand/digimenu-mark-reversed.svg',
-      alt: 'DigiMenu',
-      width: 32,
-      height: 32,
-      onerror: () => mark.remove(),
-    }),
-  );
-  // The staff app's frame wears the DigiMenu brand (D-068); the work area below stays plain.
+  // The café's logo in its top bar (D-072): on a white plate unless its theme draws it bare on
+  // the page colour; no logo, no mark.
+  const logo = current?.look?.logo;
+  const bare = current?.look?.theme?.logo === 'bare';
+  const mark = h('span', { class: `a-mark a-mark--cafe${bare ? '' : ' a-mark--plate'}` });
+  if (logo)
+    mark.append(
+      h('img', { src: logo, alt: '', width: 40, height: 40, onerror: () => mark.remove() }),
+    );
   return h(
     'header',
     { class: 'a-top' },
@@ -711,7 +743,7 @@ function topBar() {
       h(
         'div',
         { class: 'a-brand' },
-        mark,
+        logo ? mark : null,
         state.cafes.length > 1
           ? cafeSwitch()
           : h('span', { class: 'a-cafe' }, pick(current?.name) || state.cafe),
@@ -809,6 +841,7 @@ async function goCafe(slug, view) {
 function render() {
   clearTimeout(state.timer);
   ensureLive();
+  applyLook(state.cafes.find((c) => c.slug === state.cafe));
   const body = h('main', { class: 'a-wrap a-stack' });
   app.replaceChildren(
     topBar(),

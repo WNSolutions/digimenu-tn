@@ -1,6 +1,6 @@
 # platform/brand/
 
-**The DigiMenu brand layer**, for DigiMenu's own screens only: the home page (`/`), the staff sign-in and first-time screens, and the staff app's frame (D-068, 25 Nov 2026). A café's menu never loads it: there the café's own colour and logo lead, and DigiMenu appears only in the footer line "DigiMenu by Why Not Solutions".
+**The DigiMenu brand layer**, for DigiMenu's own screens only: the home page (`/`) and the staff sign-in and first-time screens (D-068, 25 Nov 2026). Once signed in, the staff app wears the look of the café on screen, like its menu (D-072, 3 Dec 2026). A café's menu never loads it: there the café's own colour and logo lead, and DigiMenu appears only in the footer line "DigiMenu by Why Not Solutions".
 
 | File | What it holds |
 |---|---|

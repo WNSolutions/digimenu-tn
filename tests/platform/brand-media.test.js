@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildRelease, BRAND_FONTS } from '../../tools/release/build.js';
-import { logoUrl, bootBody } from '../../platform/shell/src/boot-body.js';
+import { logoUrl, bootBody, cafeLook } from '../../platform/shell/src/boot-body.js';
 import { THEME_FONT_FILES } from '../../tools/release/build.js';
 
 const tmp = (/** @type {string} */ name) => mkdtempSync(path.join(tmpdir(), name));
@@ -166,4 +166,34 @@ test('the release ships the theme fonts with their licence, declared in the cust
   assert.match(css, /DM Mohave/);
   assert.match(css, /\/fonts\/mohave-latin-600-italic\.woff2/);
   assert.match(readFileSync(path.join(out, '_headers'), 'utf8'), /\/fonts\/\*\n {2}Cache-Control/);
+});
+
+test('the staff app gets the same look as the menu for each café (D-072)', async () => {
+  const info = JSON.parse(
+    readFileSync(new URL('../../cafes/demo/info.json', import.meta.url), 'utf8'),
+  );
+  const themed = {
+    ...info,
+    branding: {
+      primaryColor: '#C98B2E',
+      logo: 'logo.svg',
+      theme: { background: '#2A1117', text: '#F6EEDC', font: 'mohave', logo: 'bare' },
+    },
+  };
+  for (const config of [info, themed]) {
+    const boot = bootBody({
+      config,
+      table: null,
+      menu: /** @type {any} */ ({ rev: 1, categories: [] }),
+      release: { version: '0.1.0', entry: '/r/0.1.0/app.js', css: '/r/0.1.0/app.css' },
+      modules: [],
+    }).cafe;
+    const look = cafeLook(config);
+    assert.deepEqual(look.accent, boot.accent);
+    assert.deepEqual(look.theme, boot.theme);
+    assert.equal(look.logo, boot.logo);
+  }
+  assert.equal(cafeLook(themed).theme?.dark, true);
+  assert.equal(cafeLook(themed).accent['--dm-cafe-bg'], '#2A1117');
+  assert.equal(cafeLook(info).theme, undefined, 'the demo café has its colour only');
 });

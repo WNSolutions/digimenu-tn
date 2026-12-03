@@ -1,7 +1,7 @@
 /*
- * The DigiMenu brand layer, for DigiMenu's own screens only: the home page, the staff sign-in
- * and the staff app's frame (D-068). Never loaded on a café's menu, which keeps the café's own
- * look (design system, product layer).
+ * The DigiMenu brand layer, for DigiMenu's own screens only: the home page and the staff
+ * sign-in (D-068). Signed in, the staff app wears the café's look instead (D-072). Never loaded
+ * on a café's menu, which keeps the café's own look (design system, product layer).
  *
  * Colours (brand kit v1.2, D-052/D-059): deep emerald ~60 %, ivory ~30 %, champagne 10 % or
  * less, as the dot, thin rules, the frame and small capitals on emerald. Champagne is never

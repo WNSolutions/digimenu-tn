@@ -396,7 +396,8 @@ export async function buildRelease({ version, out, keep, brand, media, practice 
     bundle: true,
     minify: true,
     target: TARGET,
-    external: ['/brand/*'],
+    // The brand's fonts, and a café theme's display fonts (D-072), are files of the site.
+    external: ['/brand/*', '/fonts/*'],
     write: false,
     logLevel: 'silent',
   });
