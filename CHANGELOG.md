@@ -101,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Test orders never create customer records** (ADR-0010 §10): an order at a demo or practice café still checks the details as a real café does, but no customer record, consent or contact is kept. Before, a name and phone typed on the demo café were stored (encrypted) like a real customer's, on the preview and on production. Joining the loyalty card on the demo café therefore makes no card.
 - QR table cards: a long address under the code (a preview address) is set smaller on one line instead of running into the DEMO mark.
 - The workshop's planted-error sheet names the staff app's real field, **Ranger dans** (it said "Rangement").
 - Menu ids are now per café: two cafés with a category or item of the same name could not both be loaded, since every café shares one id space. The café's slug is part of each imported id (a re-import of the same café's menu keeps its ids).

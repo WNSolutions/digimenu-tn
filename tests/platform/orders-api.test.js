@@ -15,7 +15,7 @@ const key = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toStri
 // Wednesday 25 Nov 2026, 11:30 in Tunis: the demo café is open (07:00–23:00).
 const OPEN = new Date('2026-11-25T10:30:00Z');
 
-/** @param {{ keys?: boolean, notice?: boolean }} [o] */
+/** @param {{ keys?: boolean, notice?: boolean, status?: string }} [o] */
 function setup(o = {}) {
   clearCaches();
   clearNotice();
@@ -25,7 +25,13 @@ function setup(o = {}) {
       noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json'), '2026-11-25T09:00:00Z'),
     );
   DB.exec(
-    seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0', now: '2026-11-25T09:00:00Z' }),
+    seedSql({
+      dir: path.join(root, 'cafes/demo'),
+      release: '0.1.0',
+      now: '2026-11-25T09:00:00Z',
+      // A real café by default; tests of test orders ask for 'demo'.
+      status: o.status ?? 'live',
+    }),
   );
   const env = /** @type {any} */ ({
     DB,
@@ -100,7 +106,7 @@ test('an order is priced on the server, numbered, and stored with customer and c
 
   const stored = await DB.prepare('SELECT * FROM orders').first();
   assert.equal(stored?.channel, 'whatsapp_handoff');
-  assert.equal(stored?.is_test, 1, 'demo café orders are test orders');
+  assert.equal(stored?.is_test, 0, "a live café's orders are real");
   assert.doesNotMatch(String(stored?.contact_ct), /Amel|20123456/, 'contact is encrypted');
   const customer = await DB.prepare('SELECT * FROM customers').first();
   assert.equal(customer?.phone_last3, '456');
@@ -122,6 +128,28 @@ test('an order is priced on the server, numbered, and stored with customer and c
       ['marketing', 0, 1, 'en'],
       ['order_updates', 1, 1, 'en'],
     ],
+  );
+});
+
+test('test orders (a demo or practice café) never create customer records (ADR-0010 §10)', async () => {
+  const { DB, env } = setup({ status: 'demo' });
+  const v = await variants(DB);
+  // The checkout works as at a real café (details still checked)…
+  assert.equal(
+    (await (await order(env, { ...base(v), customer: undefined })).json()).error,
+    'customer_details',
+  );
+  const res = await order(env, base(v));
+  assert.equal(res.status, 201);
+  // …but the name, the phone and the choices typed are kept nowhere.
+  const row = /** @type {any} */ (
+    await DB.prepare(
+      'SELECT is_test, customer_id, contact_ct, (SELECT COUNT(*) FROM customers) AS customers, (SELECT COUNT(*) FROM consents) AS consents FROM orders',
+    ).first()
+  );
+  assert.deepEqual(
+    { ...row },
+    { is_test: 1, customer_id: null, contact_ct: null, customers: 0, consents: 0 },
   );
 });
 

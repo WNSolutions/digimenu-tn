@@ -53,7 +53,8 @@ async function setup(o = {}) {
   clearNotice();
   const DB = createD1().migrate();
   DB.exec(noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json')));
-  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0' }));
+  // A real café (status live): a demo café's test orders never create customer records.
+  DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: '0.1.0', status: 'live' }));
   if (o.loyalty === false) {
     DB.exec(
       `UPDATE config_versions SET body = json_set(body, '$.modules.loyalty.enabled', json('false'))`,
