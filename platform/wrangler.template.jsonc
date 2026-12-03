@@ -43,6 +43,13 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CafeHub"] }],
 
+  // Table-code guesses (#17, shell/src/code-guard.js): at most 20 requests carrying a table code
+  // per device, café and table a minute, counted by Cloudflare (nothing stored by us). The key
+  // includes the environment, so preview and production never share counts.
+  "ratelimits": [
+    { "name": "CODE_LIMIT", "namespace_id": "1701", "simple": { "limit": 20, "period": 60 } },
+  ],
+
   "observability": { "enabled": true },
 
   // Nightly jobs at 02:43 UTC (03:43 in Tunis): the retention rule, D-067.

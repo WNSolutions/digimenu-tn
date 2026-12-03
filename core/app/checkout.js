@@ -64,6 +64,7 @@ const ERRORS = /** @type {Record<string, string>} */ ({
   customer_details: 'checkout.err.details',
   notice_changed: 'checkout.err.notice',
   too_many_orders: 'checkout.err.busy',
+  too_many_codes: 'checkout.err.tries',
   ordering_off: 'checkout.err.off',
   ordering_paused: 'checkout.err.paused',
   module: 'checkout.err.module',

@@ -10,6 +10,7 @@ import { releaseManifest } from './releases.js';
 import { bootBody, tableStatus, enabledModules } from './boot-body.js';
 import { countVisit } from './visits.js';
 import { latestNotice } from './privacy.js';
+import { codeCheckAllowed } from './code-guard.js';
 
 /**
  * @param {Request} request
@@ -34,7 +35,9 @@ export async function handleBoot(request, env, ctx, now = new Date()) {
   ]);
   if (!menu || !manifest) return problem(503, 'not_published');
 
-  const table = tableStatus(row, code);
+  // Too many table codes from this device in the last minute: the code counts as wrong (#17).
+  const checked = code && row ? await codeCheckAllowed(request, env, cafe.id, row.label) : true;
+  const table = tableStatus(row, checked ? code : null);
   if (url.searchParams.get('nv') === '1') {
     ctx.waitUntil(
       countVisit(env.DB, {
