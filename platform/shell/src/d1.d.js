@@ -37,6 +37,7 @@
  * @property {string} [FIELD_KEY]     Worker secret (ADR-0010)
  * @property {string} [LOOKUP_KEY]    Worker secret (ADR-0010)
  * @property {string} [KEY_VERSION]
+ * @property {import('./code-guard.js').RateLimit} [CODE_LIMIT]   table-code guesses (#17)
  */
 
 /** @typedef {{ waitUntil: (promise: Promise<unknown>) => void }} ExecutionContext */

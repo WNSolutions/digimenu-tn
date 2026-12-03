@@ -22,6 +22,7 @@ import { notifyHub } from './cafe-hub.js';
 import { openStatus } from '../../../core/hours.js';
 import { runValidate, orderCards, runAfterStore } from './module-host.js';
 import { acceptedNotice } from './privacy.js';
+import { codeCheckAllowed } from './code-guard.js';
 
 const MAX_BODY = 16_384;
 const MAX_LINES = 50;
@@ -139,6 +140,9 @@ export async function handleCreateOrder(request, env, now = new Date()) {
       .trim()
       .slice(0, 16);
     const row = label ? await findTable(env.DB, cafe.id, label) : null;
+    // Too many table codes from this device in the last minute (#17): ask the waiter.
+    if (row && !(await codeCheckAllowed(request, env, cafe.id, String(row.label))))
+      return problem(429, 'too_many_codes');
     const table = tableStatus(row, body.code ? String(body.code) : null);
     if (!table?.valid) return problem(422, 'table_code');
     tableLabel = table.label;

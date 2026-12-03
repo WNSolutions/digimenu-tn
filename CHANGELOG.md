@@ -116,6 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Table check codes can no longer be guessed quickly (#17, ADR-0004): at most 20 requests carrying a code per device, café and table a minute, counted by Cloudflare's Rate Limiting binding (`CODE_LIMIT`), with nothing stored by us. Above it the code counts as wrong, whatever it is: the menu opens without the table, and an order is refused with "Trop d'essais depuis ce téléphone… montrez votre liste au serveur". A guesser gets at most about 29 000 tries a day per table, against about a billion possible codes.
 - An Admin's "Se souvenir de cet appareil" now lasts at most 14 days, as ADR-0006 says (it was 90 days, like Managers and Staff). A remembered session opened before an account became Admin also ends 14 days after it was opened. Found while checking issue #11 against the code.
 
 [Unreleased]: https://github.com/WNSolutions/digimenu-tn/commits/main

@@ -22,7 +22,7 @@ https://digimenu.wnsolutions.tn/<café>/t/<table>?k=<code>
 ```
 
 - The short address printed under the QR is `digimenu.wnsolutions.tn/<café>`; it opens the café's menu for browsing and show-to-waiter.
-- `k` is the table's **check code**: 6 characters, Crockford base32, random per table, stored in the database, revocable one card at a time. It is on **every** printed card, even for a café with ordering off, so ordering can be switched on later without reprinting. Dine-in orders require it.
+- `k` is the table's **check code**: 6 characters, Crockford base32, random per table, stored in the database, revocable one card at a time. It is on **every** printed card, even for a café with ordering off, so ordering can be switched on later without reprinting. Dine-in orders require it. Guessing is slowed (#17): at most 20 requests carrying a code per device, café and table a minute (Cloudflare's Rate Limiting binding, nothing stored by us); above that the code counts as wrong.
 - The form is **frozen on Fri 13 Nov 2026**, before cards are designed and printed.
 
 ### 2. Café slugs
