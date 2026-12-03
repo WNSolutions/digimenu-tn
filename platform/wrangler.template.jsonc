@@ -63,5 +63,8 @@
     // customers' origin that table links start with. Empty on preview (one host for both).
     "ADMIN_HOST": "REPLACE_ME_ADMIN_HOST",
     "PUBLIC_ORIGIN": "REPLACE_ME_PUBLIC_ORIGIN",
+    // Google Wallet loyalty cards (#43): the WNS issuer id, from the deploy repository's variable
+    // GOOGLE_WALLET_ISSUER (empty: wallet cards off). Its key is the secret GOOGLE_WALLET_KEY.
+    "GOOGLE_WALLET_ISSUER": "REPLACE_ME_GOOGLE_WALLET_ISSUER",
   },
 }

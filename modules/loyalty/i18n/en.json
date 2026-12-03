@@ -29,5 +29,6 @@
   "after.known": "You already have a loyalty card: the stamp goes on it. To see it on this phone, ask for a code at the counter.",
   "after.open": "See my card",
   "qr.label": "QR code of your loyalty card",
-  "showQr": "At the counter, show this QR code or give the number, for a stamp or a reward."
+  "showQr": "At the counter, show this QR code or give the number, for a stamp or a reward.",
+  "wallet.google": "Add to Google Wallet"
 }

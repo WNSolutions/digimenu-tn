@@ -160,6 +160,14 @@ export function checkCafe(dir, options = {}) {
     warnings.push(
       'loyalty is on, but no order ever asks for a phone number (dineInDetails "none", no takeaway): nobody can join the card.',
     );
+  if (
+    on('loyalty') &&
+    info.modules?.loyalty?.settings?.googleWallet === true &&
+    !info.branding?.walletLogo
+  )
+    warnings.push(
+      "loyalty offers Google Wallet, but branding.walletLogo is not set: the wallet card shows the DigiMenu icon instead of the café's logo.",
+    );
 
   // 4. Colours: the accent, and the café's theme if it has one (ADR-0012, ADR-0014).
   if (info.branding?.primaryColor) {
@@ -223,6 +231,7 @@ export function checkCafe(dir, options = {}) {
   const files = [
     ['logo', info.branding?.logo, LOGO_MAX],
     ['cover', info.branding?.theme?.cover, COVER_MAX],
+    ['wallet logo', info.branding?.walletLogo, LOGO_MAX],
   ];
   for (const [what, name, max] of files) {
     if (typeof name !== 'string') continue;

@@ -29,5 +29,6 @@
   "after.known": "Vous avez déjà une carte de fidélité : le tampon y sera ajouté. Pour la voir sur ce téléphone, demandez un code au comptoir.",
   "after.open": "Voir ma carte",
   "qr.label": "QR code de votre carte de fidélité",
-  "showQr": "Au comptoir, montrez ce QR code ou donnez le numéro, pour un tampon ou une récompense."
+  "showQr": "Au comptoir, montrez ce QR code ou donnez le numéro, pour un tampon ou une récompense.",
+  "wallet.google": "Ajouter à Google Wallet"
 }

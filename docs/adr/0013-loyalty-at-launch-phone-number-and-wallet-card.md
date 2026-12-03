@@ -63,7 +63,7 @@ What was built first, in the priority order of §10, and where it differs from t
 - **Re-issue on a new phone** (§5) is a one-time 10-character code staff give after checking the customer has the number; it works once, for 15 minutes, and the old phone's link stops.
 - **No reveal from a typed number.** A phone that types a member's number gets no card number or token; the order still earns for the member once staff confirm it.
 - **Module code.** The card page, checkout box and after-order block use new core extension points (`header.action`, `sheet.page`, `checkout.fields`, `postOrder.block`); the server side uses `order.afterStore` and `order.statusChanged` (fail-open) plus module routes under `/api/m/loyalty/` and `/admin/api/m/loyalty/`; the staff tab uses `staff.panel`. See [modules](../architecture/modules.md).
-- **(e), (f) Wallet passes** are not built yet: Google Wallet waits for the issuer account (T113), Apple Wallet for Q31.
+- **(e) Google Wallet** is built (#43, 3 Dec 2026): café setting `googleWallet`, a link signed by the WNS service account, updates fail-open and sent again when missed, expiry on leaving or deletion. The wallet card's QR code holds the card number and the server's signature without expiry (a wallet card cannot refresh it daily); staff still check the first name and the phone's last three digits before a reward. It needs the issuer account and its key (T113) to work, and Google's publishing access to drop "[TEST ONLY]". **(f) Apple Wallet** waits for Q31.
 
 ## References
 

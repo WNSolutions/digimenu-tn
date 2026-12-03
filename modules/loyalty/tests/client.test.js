@@ -191,3 +191,39 @@ test('the card shows its QR code until it expires, then only the number', () => 
   );
   assert.equal(after[3].kind, 'code');
 });
+
+test('"Ajouter à Google Wallet" shows on Android phones when the server gives the link', async () => {
+  const link = 'https://pay.google.com/gp/v/save/eyJ.test.sig';
+  const card = {
+    number: 'K7PX3A',
+    stamps: 3,
+    stampsNeeded: 10,
+    rewards: 0,
+    toNext: 7,
+    reward: { fr: 'Un café offert' },
+    googleWallet: link,
+  };
+  const s = setup(() => ({ status: 200, data: card }));
+  s.store.set('card', 'n'.repeat(32));
+  const page = s.got['sheet.page'][0];
+  const agent = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  /** @param {string} userAgent */
+  const on = (userAgent) =>
+    Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true });
+  try {
+    on('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile');
+    const android = await page.view({ lang: 'fr' });
+    assert.deepEqual(
+      android.find((/** @type {any} */ b) => b.kind === 'link'),
+      { kind: 'link', look: 'prominent', label: 'Ajouter à Google Wallet', href: link },
+    );
+    on('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile');
+    const iphone = await page.view({ lang: 'en' });
+    assert.equal(
+      iphone.find((/** @type {any} */ b) => b.kind === 'link'),
+      undefined,
+    );
+  } finally {
+    if (agent) Object.defineProperty(globalThis, 'navigator', agent);
+  }
+});

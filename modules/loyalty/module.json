@@ -10,7 +10,7 @@
     "fr": "Le client rejoint la fidélité en commandant : un tampon par commande confirmée par le personnel, une récompense au bout du compte.",
     "en": "Customers join when they order: one stamp per order staff confirm, and a reward when the card is full."
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "stability": "experimental",
   "platformApi": 1,
   "coreApi": "^0.1",

@@ -27,6 +27,7 @@ import { ulid } from './ids.js';
 import { sha256 } from './auth.js';
 import { loadKeys, seal, open, lookupHash } from './crypto.js';
 import { normalizePhone } from '../../../core/phone.js';
+import { walletConfig, resourceId, saveUrl, patchObject } from './google-wallet.js';
 import { encodeQr } from '../../../core/qr.js';
 import { localDayHour } from './clock.js';
 import { missingNeeds } from './module-needs.js';
@@ -59,6 +60,19 @@ import { missingNeeds } from './module-needs.js';
  * @property {(clientKey: string) => Promise<{ number: string, status: string, test: boolean } | null>} orderStatus
  *   number and status of this café's order sent with that client key (the phone's own key),
  *   and whether it is a test order; null if there is none. Never its lines, total or customer.
+ * @property {string} origin   the customers' site, "https://…" ('' when unknown), for links and
+ *   images that leave the site (a wallet card's logo, its link back to the card page)
+ * @property {{ google: GoogleWalletApi | null }} wallet   wallet cards (google-wallet.js); null
+ *   when the deployment has no Google Wallet issuer
+ */
+
+/**
+ * @typedef {object} GoogleWalletApi
+ * @property {(suffix: string) => string} id   "<issuer>.<suffix>" (letters, digits, . _ -)
+ * @property {(p: { loyaltyClass: Record<string, unknown>, loyaltyObject: Record<string, unknown> }) => Promise<string>} saveUrl
+ *   the signed "Save to Google Wallet" link
+ * @property {(id: string, changes: Record<string, unknown>) => Promise<import('./google-wallet.js').WalletAnswer>} patch
+ *   changes a saved card; never throws ("not_saved" when the customer never saved it)
  */
 
 /**
@@ -98,7 +112,8 @@ import { missingNeeds } from './module-needs.js';
  *   not, since data is kept when a module is switched off. `api.cafe` is empty here.
  */
 
-/** @typedef {import('./d1.d.js').Env & { FIELD_KEY?: string, LOOKUP_KEY?: string }} HostEnv */
+/** @typedef {import('./d1.d.js').Env & { FIELD_KEY?: string, LOOKUP_KEY?: string, PUBLIC_ORIGIN?: string,
+ *   GOOGLE_WALLET_ISSUER?: string, GOOGLE_WALLET_KEY?: string }} HostEnv */
 
 /**
  * The enabled modules of a café that have server code.
@@ -122,11 +137,23 @@ const CLIENT_KEY = /^[A-Za-z0-9_-]{16,64}$/;
  * @param {string} key
  * @param {Date} now
  * @param {readonly string[]} [events]   the module's analytics events (manifest)
+ * @param {string} [requestOrigin]   the customer request's origin, when there is one
  * @returns {Promise<ServerApi>}
  */
-export async function serverApi(env, cafe, key, now, events = []) {
+export async function serverApi(env, cafe, key, now, events = [], requestOrigin = '') {
   const keys = await loadKeys(env);
+  const wallet = walletConfig(env);
   return {
+    origin: env.PUBLIC_ORIGIN || requestOrigin,
+    wallet: {
+      google: wallet
+        ? {
+            id: (suffix) => resourceId(wallet, suffix),
+            saveUrl: (p) => saveUrl(wallet, p, now.getTime()),
+            patch: (id, changes) => patchObject(wallet, id, changes, { now: now.getTime() }),
+          }
+        : null,
+    },
     key,
     cafe: { id: cafe.id, slug: cafe.slug, status: cafe.status, config: cafe.config },
     settings: Object.freeze({ ...(cafe.config?.modules?.[key]?.settings ?? {}) }),
@@ -363,7 +390,8 @@ export async function handleModuleRoute(
   const mod = serverModules(cafe.config, registry).find(([k]) => k === key)?.[1];
   const handler = mod?.routes && Object.hasOwn(mod.routes, route) ? mod.routes[route] : null;
   if (!handler) return problem(404, 'not_found');
-  const answer = await handler(await serverApi(env, cafe, key, now, mod?.events), body);
+  const api = await serverApi(env, cafe, key, now, mod?.events, new URL(request.url).origin);
+  const answer = await handler(api, body);
   return json(answer.status, answer.body);
 }
 

@@ -189,7 +189,7 @@ export const MODULE_CATALOG = {
       "fr": "Le client rejoint la fidélité en commandant : un tampon par commande confirmée par le personnel, une récompense au bout du compte.",
       "en": "Customers join when they order: one stamp per order staff confirm, and a reward when the card is full."
     },
-    "version": "0.2.0",
+    "version": "0.3.0",
     "stability": "experimental",
     "requires": [],
     "requiresAnyOf": [],
@@ -257,6 +257,19 @@ export const MODULE_CATALOG = {
         "maximum": 1000000,
         "default": 0,
         "description": "Smallest order total, in millimes, that earns a stamp (0 = every order). Counter stamps are the staff's choice."
+      },
+      "googleWallet": {
+        "x-labels": {
+          "fr": "Carte dans Google Wallet",
+          "en": "Card in Google Wallet"
+        },
+        "x-help": {
+          "fr": "Les clients Android peuvent ajouter leur carte à Google Wallet. Seulement quand le compte Google Wallet de WNS est prêt.",
+          "en": "Android customers can add their card to Google Wallet. Only once WNS's Google Wallet account is ready."
+        },
+        "type": "boolean",
+        "default": false,
+        "description": "Offer \"Add to Google Wallet\" on the card page (issue #43). Works only when the deployment has a Google Wallet issuer (GOOGLE_WALLET_ISSUER and GOOGLE_WALLET_KEY); cards show \"[TEST ONLY]\" until Google grants publishing access."
       }
     },
     "itemFields": {}

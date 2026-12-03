@@ -11,6 +11,10 @@
  *   The card number and token are never sent to a phone that did not create the card; a new
  *   phone gets the card through a one-time code staff give after checking the customer.
  * - Rewards are used with staff only.
+ * - Google Wallet (#43, setting `googleWallet`): the card page offers "Ajouter à Google Wallet";
+ *   the wallet card shows the stamps and a QR code that does not expire. Each change is sent to
+ *   Google, fail-open: a failure never blocks a stamp, and is sent again on the next change or
+ *   when the customer opens the card. Leaving or deleting the card expires it in the wallet.
  *
  * Imports nothing from the platform: everything comes in `api` (module-host.js).
  */
@@ -133,6 +137,8 @@ async function customerView(api, card) {
 
 const QR_PREFIX = 'DMC1';
 const QR_HOURS = 24;
+/** The wallet card's QR code: no expiry (a wallet card cannot refresh it each day). */
+const WALLET_QR_PREFIX = 'DMW1';
 
 /** @param {ServerApi} api @param {string} number @param {string} exp */
 async function qrSignature(api, number, exp) {
@@ -166,6 +172,12 @@ export async function readCardQr(api, text) {
   const parts = String(text ?? '')
     .trim()
     .split('.');
+  if (parts.length === 3 && parts[0] === WALLET_QR_PREFIX) {
+    const [, number, sig] = parts;
+    if (!new RegExp(`^[${ALPHABET}]{${NUMBER_LENGTH}}$`).test(number)) return { error: 'bad_qr' };
+    const want = await walletQrSignature(api, number);
+    return want && sameText(want, sig) ? { number } : { error: 'bad_qr' };
+  }
   if (parts.length !== 4 || parts[0] !== QR_PREFIX) return { error: 'bad_qr' };
   const [, number, exp, sig] = parts;
   if (!new RegExp(`^[${ALPHABET}]{${NUMBER_LENGTH}}$`).test(number) || !/^[0-9A-Z]{1,8}$/.test(exp))
@@ -174,6 +186,24 @@ export async function readCardQr(api, text) {
   if (!want || !sameText(want, sig)) return { error: 'bad_qr' };
   if (parseInt(exp, 36) * 3_600_000 < api.now.getTime()) return { error: 'qr_expired' };
   return { number };
+}
+
+/** @param {ServerApi} api @param {string} number */
+async function walletQrSignature(api, number) {
+  if (!api.crypto) return null;
+  return (await api.crypto.lookup(`loyalty-wallet-qr|${api.cafe.id}|${number}`)).slice(0, 16);
+}
+
+/**
+ * The wallet card's QR code text: the card number and the server's signature, no expiry. Like
+ * the card page's code, it never holds the phone number or the card's secret; staff still see
+ * the first name and the phone's last three digits before using a reward.
+ * @param {ServerApi} api
+ * @param {string} number
+ */
+export async function walletQr(api, number) {
+  const sig = await walletQrSignature(api, number);
+  return sig ? `${WALLET_QR_PREFIX}.${number}.${sig}` : null;
 }
 
 /** Compares two strings in time that does not depend on where they differ. */
@@ -264,6 +294,7 @@ export async function statusChanged(api, { order, from, to, actor }) {
       )
       .bind(api.id(), api.cafe.id, card.id, order.id, actor.userId, api.iso())
       .run();
+    await syncWallet(api, String(card.id));
   }
   if (to === 'rejected' || to === 'cancelled') {
     const earned = await api.db
@@ -278,11 +309,159 @@ export async function statusChanged(api, { order, from, to, actor }) {
       )
       .bind(api.id(), api.cafe.id, earned.card_id, order.id, actor.userId, api.iso())
       .run();
+    await syncWallet(api, String(earned.card_id));
   }
 }
 
 /** @param {number} status @param {unknown} body @returns {RouteAnswer} */
 const answer = (status, body) => ({ status, body });
+
+/** Google Wallet is offered at this café (setting) and set up for this deployment. */
+const walletOn = (/** @type {ServerApi} */ api) =>
+  api.settings?.googleWallet === true && Boolean(api.wallet?.google) && Boolean(api.cafe.slug);
+
+/**
+ * What the wallet card shows that changes: its stamps and rewards (compared to know whether
+ * Google has the latest).
+ * @param {ServerApi} api
+ * @param {string} cardId
+ */
+async function walletState(api, cardId) {
+  const b = await balance(api, cardId);
+  const shown = b.rewards > 0 ? b.stampsNeeded : b.stamps % b.stampsNeeded;
+  return {
+    state: 'ACTIVE',
+    loyaltyPoints: {
+      label: 'Tampons',
+      localizedLabel: {
+        defaultValue: { language: 'fr', value: 'Tampons' },
+        translatedValues: [{ language: 'en', value: 'Stamps' }],
+      },
+      balance: { string: `${shown} / ${b.stampsNeeded}` },
+    },
+    secondaryLoyaltyPoints: {
+      label: 'Récompenses',
+      localizedLabel: {
+        defaultValue: { language: 'fr', value: 'Récompenses' },
+        translatedValues: [{ language: 'en', value: 'Rewards' }],
+      },
+      balance: { int: b.rewards },
+    },
+  };
+}
+
+/**
+ * The "Ajouter à Google Wallet" link for this card, or null. The café's loyalty class goes in
+ * the link too: Google creates it on the first save.
+ * @param {ServerApi} api
+ * @param {{ id: unknown, number: unknown }} card
+ */
+async function walletLink(api, card) {
+  const google = api.wallet?.google;
+  if (!walletOn(api) || !google || !api.origin) return null;
+  const config = api.cafe.config ?? {};
+  const name = config.names?.fr ?? api.cafe.slug;
+  const { reward, stampsNeeded } = rule(api.settings);
+  const qr = await walletQr(api, String(card.number));
+  if (!qr) return null;
+  const classId = google.id(`digimenu-${api.cafe.slug}`);
+  const objectId = google.id(`card-${String(card.id)}`);
+  const logo = config.branding?.walletLogo
+    ? `${api.origin}/media/${api.cafe.slug}/${config.branding.walletLogo}`
+    : `${api.origin}/brand/apple-touch-icon-180.png`;
+  const state = await walletState(api, String(card.id));
+  const url = await google.saveUrl({
+    loyaltyClass: {
+      id: classId,
+      issuerName: name,
+      programName: 'Carte de fidélité',
+      localizedProgramName: {
+        defaultValue: { language: 'fr', value: 'Carte de fidélité' },
+        translatedValues: [{ language: 'en', value: 'Loyalty card' }],
+      },
+      programLogo: { sourceUri: { uri: logo } },
+      hexBackgroundColor: /^#[0-9a-fA-F]{6}$/.test(String(config.branding?.primaryColor))
+        ? config.branding.primaryColor
+        : '#004532',
+      reviewStatus: 'UNDER_REVIEW',
+    },
+    loyaltyObject: {
+      id: objectId,
+      classId,
+      accountId: String(card.number),
+      accountName: String(card.number),
+      barcode: { type: 'QR_CODE', value: qr, alternateText: String(card.number) },
+      textModulesData: [
+        {
+          id: 'reward',
+          header: 'Récompense',
+          body: `${stampsNeeded} tampons = ${reward.fr}`,
+        },
+      ],
+      linksModuleData: {
+        uris: [
+          { id: 'card', uri: `${api.origin}/${api.cafe.slug}/carte`, description: 'Ma carte' },
+        ],
+      },
+      ...state,
+    },
+  });
+  // The link carries today's stamps: if the customer saves it, Google has them.
+  await api.db
+    .prepare(
+      'UPDATE loyalty_cards SET google_object_id = ?1, google_synced = ?2 WHERE id = ?3 AND cafe_id = ?4',
+    )
+    .bind(objectId, JSON.stringify(state), card.id, api.cafe.id)
+    .run();
+  return url;
+}
+
+/**
+ * Sends the card's stamps to its wallet card if Google does not have them yet. Never throws: a
+ * failure is logged and sent again next time (next change, or when the customer opens the card).
+ * @param {ServerApi} api
+ * @param {string} cardId
+ */
+export async function syncWallet(api, cardId) {
+  try {
+    const google = api.wallet?.google;
+    if (!google) return;
+    const row = await api.db
+      .prepare(
+        'SELECT google_object_id, google_synced FROM loyalty_cards WHERE id = ?1 AND cafe_id = ?2',
+      )
+      .bind(cardId, api.cafe.id)
+      .first();
+    if (!row?.google_object_id) return;
+    const state = JSON.stringify(await walletState(api, cardId));
+    if (state === row.google_synced) return;
+    const sent = await google.patch(String(row.google_object_id), JSON.parse(state));
+    if (sent.ok)
+      await api.db
+        .prepare('UPDATE loyalty_cards SET google_synced = ?1 WHERE id = ?2')
+        .bind(state, cardId)
+        .run();
+    else if (sent.error !== 'not_saved') api.log(`wallet update failed (${sent.status})`);
+  } catch (err) {
+    api.log('wallet update failed', err);
+  }
+}
+
+/**
+ * Expires wallet cards (leaving, deletion). Never throws: the card at Google holds no name and
+ * no phone number, only the card number and stamps.
+ * @param {ServerApi} api
+ * @param {unknown[]} objectIds
+ */
+async function expireWallet(api, objectIds) {
+  const google = api.wallet?.google;
+  if (!google) return;
+  for (const id of objectIds) {
+    if (!id) continue;
+    const sent = await google.patch(String(id), { state: 'EXPIRED' });
+    if (!sent.ok && sent.error !== 'not_saved') api.log(`wallet expiry failed (${sent.status})`);
+  }
+}
 
 /**
  * @param {ServerApi} api
@@ -299,7 +478,18 @@ export const routes = {
   async card(/** @type {ServerApi} */ api, /** @type {any} */ body) {
     const card = await cardByToken(api, body.token);
     if (!card) return answer(404, { error: 'unknown_card' });
-    return answer(200, await customerView(api, card));
+    // A change Google did not get yet goes again now; then the link to add the card.
+    await syncWallet(api, String(card.id));
+    const googleWallet = await walletLink(api, { id: card.id, number: card.number }).catch(
+      (err) => {
+        api.log('wallet link failed', err);
+        return null;
+      },
+    );
+    return answer(200, {
+      ...(await customerView(api, card)),
+      ...(googleWallet ? { googleWallet } : {}),
+    });
   },
 
   /** A new phone: { code } given by staff → a new token (the old phone's link stops working). */
@@ -362,6 +552,11 @@ export const routes = {
       );
     }
     await api.db.batch(writes);
+    const wallet = await api.db
+      .prepare('SELECT google_object_id FROM loyalty_cards WHERE id = ?1')
+      .bind(card.id)
+      .first();
+    await expireWallet(api, [wallet?.google_object_id]);
     return answer(200, { left: true });
   },
 };
@@ -476,6 +671,7 @@ export const staff = {
         .bind(api.id(), api.cafe.id, card.id, actor.userId, api.iso())
         .run();
       await api.audit('stamp', String(card.id), actor);
+      await syncWallet(api, String(card.id));
       return answer(200, await staffView(api, card));
     },
 
@@ -496,6 +692,7 @@ export const staff = {
         .bind(api.id(), api.cafe.id, card.id, actor.userId, api.iso())
         .run();
       await api.audit('undo', String(card.id), actor);
+      await syncWallet(api, String(card.id));
       return answer(200, await staffView(api, card));
     },
 
@@ -517,6 +714,7 @@ export const staff = {
         .bind(api.id(), api.cafe.id, card.id, now.stampsNeeded, actor.userId, api.iso())
         .run();
       await api.audit('redeem', String(card.id), actor);
+      await syncWallet(api, String(card.id));
       return answer(200, await staffView(api, card));
     },
 
@@ -589,6 +787,15 @@ export const customer = {
 
   /** @param {ServerApi} api @param {{ customerId: string }} c */
   async erase(api, { customerId }) {
+    const saved = (
+      await api.db
+        .prepare(
+          'SELECT google_object_id FROM loyalty_cards WHERE customer_id = ?1 AND google_object_id IS NOT NULL',
+        )
+        .bind(customerId)
+        .all()
+    ).results.map((r) => r.google_object_id);
+    await expireWallet(api, saved);
     const [ledger, cards] = await api.db.batch([
       api.db
         .prepare(

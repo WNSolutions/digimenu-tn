@@ -2,7 +2,7 @@
 
 **What it does.** Customers join the café's loyalty programme when they order, by ticking **Rejoindre la fidélité** in checkout (the privacy notice's own text, never pre-ticked). They get a stamp card on their phone: **Fidélité** in the menu's top bar, or the link `/<café>/carte`, which they can add to the home screen. Each order **staff confirm** adds one stamp; when the card is full, staff give the reward. Design: [ADR-0013](../../docs/adr/0013-loyalty-at-launch-phone-number-and-wallet-card.md), decision D-064.
 
-**Status:** experimental (0.2.0). Wallet passes (Google Wallet, Apple Wallet) come next.
+**Status:** experimental (0.3.0). Google Wallet is built (below); Apple Wallet waits for the Apple Developer membership (HQ question Q31).
 
 ## Settings
 
@@ -11,6 +11,7 @@
 | `stampsNeeded` | Stamps for one reward, 2 to 50 | `10` |
 | `reward` | The reward as customers and staff read it, `{ "fr": …, "en": … }` (French required) | "Une récompense" |
 | `minOrderTotal` | Smallest order total, in millimes, that earns a stamp (`0` = every order). Counter stamps are the staff's choice. | `0` |
+| `googleWallet` | Offer **Ajouter à Google Wallet** on the card page (Android). Works only once the deployment has the WNS Google Wallet issuer (see below). | `false` |
 
 ```json
 "modules": {
@@ -23,6 +24,13 @@
   }
 }
 ```
+
+## Google Wallet
+
+- **Setup, once for the deployment (Ahmed):** a Google Wallet issuer account for Why Not Solutions in the Google Pay & Wallet Console, a service account with access to it, and its JSON key. In the deploy repository: the variable `GOOGLE_WALLET_ISSUER` (the issuer id) and the secret `GOOGLE_WALLET_KEY` (the JSON key, never in a file or a chat). Until Google grants publishing access, saved cards show "[TEST ONLY]" and only the test accounts listed in the console can save them.
+- **Per café:** `googleWallet: true`, and preferably `branding.walletLogo`, a square PNG in the café's media folder (660 × 660 px recommended, at most 30 KB). Without it the card shows the DigiMenu icon.
+- **What the wallet card shows:** the café's name and colour, the stamps ("3 / 10"), rewards ready, the rule, the card number, a link to the card page and a QR code. The QR code holds the card number and the server's signature, never a name or a phone number, and it does not expire (a wallet card cannot refresh it each day): staff still see the first name and the phone's last three digits before using a reward.
+- **Updates:** every stamp, undo, reward used and reversed order is sent to Google at once. If Google cannot be reached, nothing is blocked; the change is sent again on the next stamp or when the customer opens the card page. Leaving the programme or deleting the customer expires the wallet card.
 
 A café can switch loyalty on only once its privacy notice has a `loyalty` opt-in text (`optIn.loyalty`): without it, checkout shows no join box. Changing the rule applies to new stamps; stamps already given stay.
 
