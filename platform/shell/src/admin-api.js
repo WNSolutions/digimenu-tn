@@ -141,8 +141,9 @@ export async function handleAdmin(request, env, route, now = new Date()) {
     const since = url.searchParams.get('since');
     const rows = (
       await env.DB.prepare(
-        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, o.ext, o.ready_by, o.ready_at, u.display_name AS handled_by
+        `SELECT o.id, o.number, o.type, o.channel, o.status, o.table_label, o.lines, o.note, o.total, o.contact_ct, o.lang, o.created_at, o.accepted_at, o.closed_at, o.reject_reason, o.ext, o.ready_by, o.ready_at, u.display_name AS handled_by, r.stars AS rating
            FROM orders o LEFT JOIN users u ON u.id = o.handled_by
+           LEFT JOIN ratings r ON r.order_id = o.id
           WHERE o.cafe_id = ?1 AND o.day = ?2 ${role === 'maintainer' ? 'AND o.is_test = 1' : ''} ${since ? 'AND (o.created_at > ?3 OR o.accepted_at > ?3 OR o.ready_at > ?3 OR o.closed_at > ?3)' : ''}
           ORDER BY o.created_at DESC LIMIT 200`,
       )
@@ -183,6 +184,8 @@ export async function handleAdmin(request, env, route, now = new Date()) {
         acceptedAt: r.accepted_at,
         readyBy: r.ready_by,
         readyAt: r.ready_at,
+        // The stars the customer gave the service (D-073); the comments are in "Avis".
+        rating: r.rating === null || r.rating === undefined ? null : Number(r.rating),
         rejectReason: r.reject_reason,
         // Staff first names only ("Acceptée par Sami"), on every device (#16).
         handledBy: r.handled_by === null ? null : String(r.handled_by),

@@ -116,6 +116,26 @@ test('a table order opens the live waiting screen; staff give a ready time; the 
   await sheet.locator('.dm-track--ready').waitFor();
   await phone.keyboard.press('Escape');
   await phone.getByRole('button', { name: new RegExp(`^Commande ${number}\\W*Prête$`) }).waitFor();
+
+  // Served: the customer rates the service (D-073); the manager reads it in "Avis".
+  await card.getByRole('button', { name: 'Servie', exact: true }).click();
+  await phone.getByRole('button', { name: new RegExp(`^Commande ${number}`) }).click();
+  await sheet.locator('.dm-track--served').waitFor();
+  const rating = sheet.getByRole('group', { name: 'Comment s’est passé le service ?' });
+  await rating.waitFor();
+  assert.deepEqual(await axe(phone), [], 'waiting screen, served, with the rating');
+  await sheet.getByRole('button', { name: 'Envoyer mon avis' }).click();
+  await sheet.getByText('Choisissez d’abord une note, de 1 à 5 étoiles.').waitFor();
+  await rating.locator('.dm-rate-star').nth(3).click();
+  assert.equal(await rating.getByRole('radio', { name: '4 sur 5' }).isChecked(), true);
+  await sheet
+    .getByRole('textbox', { name: 'Un mot pour l’équipe (facultatif)' })
+    .fill('Très bon accueil');
+  await sheet.getByRole('button', { name: 'Envoyer mon avis' }).click();
+  await sheet.getByText('Merci pour votre avis !').waitFor();
+  await staff.getByRole('button', { name: 'Avis', exact: true }).click();
+  await staff.getByText('Très bon accueil').waitFor();
+  assert.equal(await staff.locator('.a-rate-average strong').textContent(), '4');
   assert.deepEqual(errors, []);
   await customer.close();
 });

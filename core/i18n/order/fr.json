@@ -30,5 +30,12 @@
   "order.step.served": "Servie",
   "order.readyAt": "Prête vers {time} (dans {n} min environ)",
   "order.soon": "Presque prête…",
-  "order.live": "En direct : cet écran se met à jour tout seul."
+  "order.live": "En direct : cet écran se met à jour tout seul.",
+  "rate.title": "Comment s’est passé le service ?",
+  "rate.stars": "{n} sur 5",
+  "rate.comment": "Un mot pour l’équipe (facultatif)",
+  "rate.send": "Envoyer mon avis",
+  "rate.pick": "Choisissez d’abord une note, de 1 à 5 étoiles.",
+  "rate.thanks": "Merci pour votre avis !",
+  "rate.error": "Votre avis n’est pas parti. Réessayez."
 }

@@ -5,7 +5,12 @@
  */
 import { json, problem } from './http.js';
 import { handleBoot } from './boot-api.js';
-import { handleCreateOrder, handleOrderStatus, handleOrderLive } from './orders-api.js';
+import {
+  handleCreateOrder,
+  handleOrderStatus,
+  handleOrderLive,
+  handleOrderRating,
+} from './orders-api.js';
 import { handleAuth } from './auth.js';
 import { handleAdmin, handleCafeList } from './admin-api.js';
 import { handleCustomers } from './customers-api.js';
@@ -20,6 +25,7 @@ import { handleReleases } from './releases-api.js';
 import { handleSales } from './sales-api.js';
 import { handleOverview } from './overview-api.js';
 import { handleTables } from './tables-api.js';
+import { handleRatings } from './ratings-api.js';
 
 // The café hub is a Durable Object class: the runtime finds it among the Worker's exports.
 export { CafeHub } from './cafe-hub.js';
@@ -58,6 +64,10 @@ export default {
       if (url.pathname === '/api/orders') {
         if (request.method !== 'POST') return problem(405, 'method_not_allowed');
         return await handleCreateOrder(request, env);
+      }
+      if (url.pathname === '/api/orders/rating') {
+        if (request.method !== 'POST') return problem(405, 'method_not_allowed');
+        return await handleOrderRating(request, env);
       }
       if (url.pathname === '/api/orders/live') {
         if (request.method !== 'GET') return problem(405, 'method_not_allowed');
@@ -112,6 +122,7 @@ export default {
         if (route === 'sales' || route === 'sales/export')
           return await handleSales(request, env, route);
         if (route === 'overview') return await handleOverview(request, env);
+        if (route === 'ratings') return await handleRatings(request, env);
         if (route === 'tables' || route.startsWith('tables/'))
           return await handleTables(request, env, route);
         return await handleAdmin(request, env, route);

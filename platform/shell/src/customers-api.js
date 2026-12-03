@@ -383,8 +383,10 @@ async function optIns(env, customerId) {
 async function record(env, row, pii, now, o) {
   const orders = (
     await env.DB.prepare(
-      `SELECT o.id, c.slug AS cafe, o.number, o.type, o.status, o.table_label, o.total, o.lines, o.note, o.created_at
-         FROM orders o JOIN cafes c ON c.id = o.cafe_id WHERE o.customer_id = ?1
+      `SELECT o.id, c.slug AS cafe, o.number, o.type, o.status, o.table_label, o.total, o.lines, o.note, o.created_at,
+              r.stars, r.comment
+         FROM orders o JOIN cafes c ON c.id = o.cafe_id LEFT JOIN ratings r ON r.order_id = o.id
+        WHERE o.customer_id = ?1
         ORDER BY o.created_at DESC LIMIT ${o.orders}`,
     )
       .bind(row.id)
@@ -399,6 +401,8 @@ async function record(env, row, pii, now, o) {
     total: r.total,
     at: r.created_at,
     ...(o.lines ? { lines: JSON.parse(String(r.lines)), note: r.note } : {}),
+    // Their rating of the service (D-073), with their own words in the full export.
+    ...(r.stars ? { rating: { stars: r.stars, ...(o.lines ? { comment: r.comment } : {}) } } : {}),
   }));
   const consents = (
     await env.DB.prepare(

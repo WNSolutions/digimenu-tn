@@ -25,6 +25,10 @@ export async function eraseCustomer(env, row, o) {
     await env.DB.prepare('SELECT id, lines FROM orders WHERE customer_id = ?1').bind(id).all()
   ).results;
   const writes = [
+    // Their own words on the service (D-073) go; the stars stay, with no one behind them.
+    env.DB.prepare(
+      `UPDATE ratings SET comment = '' WHERE order_id IN (SELECT id FROM orders WHERE customer_id = ?1)`,
+    ).bind(id),
     ...(o.suppress
       ? [
           env.DB.prepare(

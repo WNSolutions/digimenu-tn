@@ -5,6 +5,8 @@
  *                            the time staff said it would be ready (D-073)
  * GET  /api/orders/live      ?cafe=&key=  (WebSocket) the phone hears its order's changes as they
  *                            happen, through the café hub (D-073)
+ * POST /api/orders/rating    { cafe, key, stars, comment? } the customer rates the service of a
+ *                            served order, once (D-073)
  *
  * The phone sends ids and quantities only; every price is recomputed here from the published
  * menu snapshot (client totals are ignored). The order, the customer record and the consent
@@ -386,8 +388,10 @@ async function findByClientKey(env, cafe, clientKey) {
  */
 async function phoneOrder(env, cafe, clientKey) {
   const row = await env.DB.prepare(
-    `SELECT id, number, status, reject_reason, ready_by, created_at FROM orders
-      WHERE cafe_id = ?1 AND client_key = ?2`,
+    `SELECT o.id, o.number, o.status, o.reject_reason, o.ready_by, o.created_at, o.is_test,
+            r.stars AS rated
+       FROM orders o LEFT JOIN ratings r ON r.order_id = o.id
+      WHERE o.cafe_id = ?1 AND o.client_key = ?2`,
   )
     .bind(cafe.id, clientKey)
     .first();
@@ -399,6 +403,8 @@ async function phoneOrder(env, cafe, clientKey) {
     ...(row.reject_reason ? { rejectReason: String(row.reject_reason) } : {}),
     readyBy: row.ready_by ? String(row.ready_by) : null,
     createdAt: String(row.created_at),
+    isTest: Number(row.is_test) === 1,
+    rated: row.rated === null || row.rated === undefined ? null : Number(row.rated),
   };
 }
 
@@ -408,8 +414,9 @@ const CLOSED = ['served', 'rejected', 'cancelled'];
 const FOLLOW_MS = 3 * 60 * 60_000;
 
 /**
- * What the phone is told about its order: number, status, why refused, when it will be ready.
- * @param {{ number: string, status: string, rejectReason?: string, readyBy: string | null }} order
+ * What the phone is told about its order: number, status, why refused, when it will be ready,
+ * and the stars it gave once served (so the form is not shown again).
+ * @param {{ number: string, status: string, rejectReason?: string, readyBy: string | null, rated?: number | null }} order
  */
 export function orderNews(order) {
   const reason = order.status === 'rejected' ? order.rejectReason : null;
@@ -419,7 +426,59 @@ export function orderNews(order) {
     status: order.status,
     ...(reason ? { reason } : {}),
     ...(readyBy ? { readyBy } : {}),
+    ...(order.rated ? { rated: order.rated } : {}),
   };
+}
+
+/** A rating's comment: the customer's own words, at most this long. */
+export const RATING_COMMENT_MAX = 500;
+/** A served order can be rated for this long after it was sent. */
+const RATE_WITHIN_MS = 24 * 60 * 60_000;
+
+/**
+ * The customer rates the service of a served order (D-073): 1 to 5 stars and an optional
+ * comment, once. Never tied to the Google review invitation or anything else.
+ * @param {Request} request
+ * @param {OrdersEnv} env
+ * @param {Date} [now]
+ */
+export async function handleOrderRating(request, env, now = new Date()) {
+  /** @type {any} */
+  let body;
+  try {
+    const text = await request.text();
+    body = text.length > 4096 ? null : JSON.parse(text);
+  } catch {
+    body = null;
+  }
+  if (!body || typeof body !== 'object') return problem(400, 'bad_request');
+  const key = String(body.key ?? '');
+  const stars = Number(body.stars);
+  if (!CLIENT_KEY.test(key) || !Number.isInteger(stars) || stars < 1 || stars > 5)
+    return problem(400, 'bad_request');
+  const comment = Array.from(
+    String(body.comment ?? '')
+      // Control characters out (line breaks stay).
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+      .trim(),
+  )
+    .slice(0, RATING_COMMENT_MAX)
+    .join('');
+  const cafe = await resolveCafe(env.DB, String(body.cafe ?? ''), now.getTime());
+  if (!cafe) return problem(404, 'unknown_cafe');
+  const order = await phoneOrder(env, cafe, key);
+  if (!order) return problem(404, 'unknown_order');
+  if (order.status !== 'served') return problem(409, 'not_served');
+  if (now.getTime() - Date.parse(order.createdAt) > RATE_WITHIN_MS) return problem(410, 'too_late');
+  const done = await env.DB.prepare(
+    `INSERT INTO ratings (order_id, cafe_id, stars, comment, is_test, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (order_id) DO NOTHING`,
+  )
+    .bind(order.id, cafe.id, stars, comment, order.isTest ? 1 : 0, isoNow(now))
+    .run();
+  if (Number(done?.meta?.changes ?? 1) !== 1) return problem(409, 'already_rated');
+  return json(201, { rated: stars });
 }
 
 /**

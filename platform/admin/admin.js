@@ -21,6 +21,7 @@ import { menuView } from './menu.js';
 import { tablesView, TABLES_TEXT } from './tables.js';
 import { connectLive } from './live.js';
 import { LATE_TEXT, lateOrders, due } from './late.js';
+import { ratingsView, RATINGS_TEXT, starLine } from './ratings.js';
 
 const API = '/admin/api';
 /** Without the café hub (or while it reconnects): check every 10 s. With it: every minute. */
@@ -937,6 +938,9 @@ function topBar() {
         ? tab('visits', VISITS_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'admin'].includes(cafeRole())
+        ? tab('ratings', RATINGS_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
+        : null,
+      ['manager', 'admin'].includes(cafeRole())
         ? tab('team', TEAM_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       ['manager', 'maintainer', 'admin'].includes(cafeRole())
@@ -1040,6 +1044,8 @@ function render() {
     infoView(body, teamDeps);
   } else if (state.view === 'tables' && ['manager', 'maintainer', 'admin'].includes(cafeRole())) {
     tablesView(body, teamDeps);
+  } else if (state.view === 'ratings' && ['manager', 'admin'].includes(cafeRole())) {
+    ratingsView(body, teamDeps);
   } else if (state.view === 'notice' && state.admin) {
     noticeView(body, {
       h,
@@ -1298,6 +1304,20 @@ function orderCard(o, isNew) {
           ? h('span', { class: 'a-badge a-badge--wa' }, t('whatsapp'))
           : null,
         h('span', { class: 'a-badge' }, t(`st_${o.status}`)),
+        // The customer's rating of the service (D-073); the words are in "Avis".
+        o.rating
+          ? h(
+              'span',
+              {
+                class: 'a-rate-starsline',
+                'aria-label': RATINGS_TEXT[/** @type {'fr' | 'en'} */ (lang)].stars.replace(
+                  '{n}',
+                  String(o.rating),
+                ),
+              },
+              starLine(o.rating),
+            )
+          : null,
         o.handledBy && !WAITING.includes(o.status)
           ? h('span', { class: 'a-muted' }, t('by', { n: o.handledBy }))
           : null,
