@@ -33,7 +33,7 @@ export const TEXTS = { fr, en };
  * @property {Snapshot} menu
  * @property {{ savedAt: number } | null} [offline]   set by the boot page when this is the saved copy
  * @property {import('./extensions.js').BootModule[]} [modules]   only the modules switched on (MOD-03)
- * @property {{ types: Record<string, string[]>, dineInDetails: 'required' | 'optional',
+ * @property {{ types: Record<string, string[]>, dineInDetails: 'required' | 'optional' | 'none',
  *   paused?: boolean }} [ordering]   `paused`: staff paused new orders (#29)
  *   order types the café accepts, each with its channels (main one first)
  * @property {{ version: number, short: Record<string, string>, full: Record<string, string>,

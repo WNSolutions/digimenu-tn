@@ -193,6 +193,37 @@ test('customer details are required for dine-in by default, and checked', async 
   );
 });
 
+test('"none": dine-in orders carry no customer details at all; takeaway still asks', async () => {
+  const { DB, env } = setup();
+  const v = await variants(DB);
+  const row = /** @type {any} */ (
+    await DB.prepare(
+      "SELECT v.cafe_id, v.version_no, v.body FROM config_versions v JOIN cafes c ON c.id = v.cafe_id AND v.version_no = c.active_config_version WHERE c.slug = 'demo'",
+    ).first()
+  );
+  const config = JSON.parse(String(row.body));
+  config.ordering.dineInDetails = 'none';
+  await DB.prepare('UPDATE config_versions SET body = ?1 WHERE cafe_id = ?2 AND version_no = ?3')
+    .bind(JSON.stringify(config), row.cafe_id, row.version_no)
+    .run();
+  clearCaches();
+  const refused = await order(env, base(v));
+  assert.equal(refused.status, 422);
+  assert.equal((await refused.json()).error, 'customer_details');
+  const ok = await order(env, {
+    ...base(v),
+    customer: undefined,
+    consents: { orderUpdates: true },
+  });
+  assert.equal(ok.status, 201);
+  const counts = /** @type {any} */ (
+    await DB.prepare(
+      'SELECT (SELECT COUNT(*) FROM customers) AS customers, (SELECT COUNT(*) FROM consents) AS consents, (SELECT COUNT(*) FROM orders WHERE customer_id IS NULL) AS anonymous',
+    ).first()
+  );
+  assert.deepEqual({ ...counts }, { customers: 0, consents: 0, anonymous: 1 });
+});
+
 test('no customer data without the keys or the notice; a changed notice is reported', async () => {
   const v = await variants(setup().DB);
   assert.equal(

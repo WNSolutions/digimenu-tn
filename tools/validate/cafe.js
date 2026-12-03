@@ -156,6 +156,10 @@ export function checkCafe(dir, options = {}) {
     Object.entries(MODULE_CATALOG).map(([k, e]) => [k, /** @type {any} */ (e).needs ?? []]),
   );
   warnings.push(...needsWarnings(info, needs));
+  if (on('loyalty') && info.ordering?.dineInDetails === 'none' && !info.ordering?.types?.takeaway)
+    warnings.push(
+      'loyalty is on, but no order ever asks for a phone number (dineInDetails "none", no takeaway): nobody can join the card.',
+    );
 
   // 4. Colours: the accent, and the café's theme if it has one (ADR-0012, ADR-0014).
   if (info.branding?.primaryColor) {

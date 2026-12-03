@@ -10,7 +10,7 @@ One fictional café per pair of participants, on the **preview** only: `atelier-
   - an item in the wrong place: Croissant among the drinks;
 - **one Manager account** (`atelier01`, …) with a one-time code.
 
-Their status is `demo`. Their orders are test orders, they never hold customer details, and nobody sees a real café's data.
+Their status is `demo`. Orders go to the café's staff screen (**Commandes**), at the table, and never ask for a name or a phone number (`dineInDetails: "none"`; WhatsApp and loyalty are off): no participant's details are ever stored, and nobody sees a real café's data. They show the demo café's logo and photos (the preview build's `--practice 30`).
 
 ## Running it
 
@@ -30,7 +30,7 @@ Each preview deploy moves the practice cafés to the new release along with the 
 
 ## The five tasks
 
-The youth guide (French and English, #30) explains each one step by step.
+The [participant guide](../../docs/guides/youth/guide.fr.md) ([English](../../docs/guides/youth/guide.en.md)) explains each one step by step, with screenshots.
 
 1. Scan the café's table card: the menu opens at the right table.
 2. Staff app → **Carte**: mark an item sold out, then available again.

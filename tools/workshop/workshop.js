@@ -11,8 +11,9 @@
  *   node tools/workshop/workshop.js --repin --release <x.y.z> --out repin.sql
  *
  * The practice cafés are `atelier-01` to `atelier-NN`, with the demo café's menu, tables (its
- * public check codes) and modules, and the status `demo`: their orders are test orders, they
- * never hold customer records, and they exist on the PREVIEW only (the deploy repository's
+ * public check codes) and modules, and the status `demo`. Their orders go to the staff screen,
+ * at the table, without any customer details (`dineInDetails: "none"`; WhatsApp and loyalty
+ * off): they never hold a participant's name or phone number. They exist on the PREVIEW only (the deploy repository's
  * Workshop workflow refuses production). `--repin` moves them to the release the demo café was
  * just seeded on, as each preview deploy does.
  *
@@ -74,7 +75,7 @@ export const ERRORS = [
           r[col[c]] = juices[col[c]];
     },
     find: '"Croissant" is in the drinks ("Jus et boissons › Fraîches")',
-    fix: 'Carte → Croissant → Modifier → Rangement: Viennoiseries et douceurs → Enregistrer',
+    fix: 'Carte → Croissant → Modifier → Ranger dans: Viennoiseries et douceurs → Enregistrer',
   },
 ];
 
@@ -113,6 +114,18 @@ export function practiceFolder(i, dir) {
         slug: slugOf(i),
         status: 'demo',
         names: { fr: `Café Atelier ${n}`, en: `Workshop Café ${n}` },
+        // Participants' orders go to their staff screen (Commandes), at the table, and carry no
+        // customer details: never a name, a phone number or a consent from a participant.
+        ordering: {
+          ...info.ordering,
+          types: { dine_in: { channel: 'send_order' } },
+          dineInDetails: 'none',
+        },
+        modules: {
+          ...info.modules,
+          whatsapp_handoff: { ...info.modules.whatsapp_handoff, enabled: false },
+          loyalty: { ...info.modules.loyalty, enabled: false },
+        },
       },
       null,
       2,
