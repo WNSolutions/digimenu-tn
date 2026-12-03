@@ -18,6 +18,8 @@
 
 Each run prints the first visit's requests and sizes, so a growing page is easy to spot.
 
+[`cafes.e2e.js`](cafes.e2e.js): the same page budget and speed limits for **real cafés**. It runs only when `E2E_CAFES` lists café folders (and `E2E_MEDIA` their media folder): the private deploy repository runs it on every change to a café or its media, so their menus, logos and photos never come here. `site.js` takes `cafes` and `media` for it.
+
 [`notice.e2e.js`](notice.e2e.js): Admin signs in for the first time with a test code, writes the next privacy notice with the café's name (`{cafe}`), previews it, sees an empty text refused, publishes it; a customer's checkout then shows it with the café's name (#19).
 
 ## Rules
@@ -33,7 +35,7 @@ Each run prints the first visit's requests and sizes, so a growing page is easy 
 
 ## Must not live here
 
-- Tests against real cafés (the private deploy repository runs its own checks per café).
+- Real cafés' folders or media (the private deploy repository passes them to `cafes.e2e.js` at run time).
 
 ## Related
 
