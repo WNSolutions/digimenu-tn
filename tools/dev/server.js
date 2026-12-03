@@ -24,6 +24,7 @@
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -46,6 +47,7 @@ import { clearManifests } from '../../platform/shell/src/releases.js';
 
 const HELP = `Usage: node tools/dev/server.js [--port 8787] [--host 127.0.0.1] [--now 2026-11-25T11:30:00+01:00]
        [--cafe <onboarding folder>]... [--media <media folder>] [--brand <brand folder>]
+       [--origin <address>] [--keep-edits]
 
 Serves the customer page of the demo café on your computer.
 Open http://localhost:8787/demo/t/5?k=7QF3K9 (table 5), or /demo for the menu without a table.
@@ -58,6 +60,11 @@ Open http://localhost:8787/demo/t/5?k=7QF3K9 (table 5), or /demo for the menu wi
   --brand <folder>  serve the DigiMenu logo files from this folder, for example
                     ../digimenu-deploy-monastir/brand (without it, the home page and the staff
                     sign-in show the name in plain text)
+  --origin <address> the address written in table links and QR codes (Tables tab), for
+                    example the preview's, for screenshots of the guides; default: this one
+  --keep-edits      seed the cafés once: changes made in the staff app show on the menu, as
+                    on the preview (practise the workshop tasks); a file edit needs a restart.
+                    Without it, every menu load re-reads the files.
 `;
 
 /** Cafés seeded on top of the demo (--cafe), and the media folder (--media). */
@@ -65,6 +72,8 @@ const extra = {
   cafes: /** @type {string[]} */ ([]),
   media: /** @type {string | null} */ (null),
   brand: /** @type {string | null} */ (null),
+  origin: /** @type {string | null} */ (null),
+  keepEdits: false,
 };
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -198,6 +207,19 @@ function localWorker() {
         code: DEV_CODE,
       }),
     );
+    // And a Manager for each café folder given with --cafe: <slug>-manager, the same code.
+    for (const dir of extra.cafes) {
+      const slug = JSON.parse(readFileSync(path.join(dir, 'info.json'), 'utf8')).slug;
+      DB.exec(
+        accountSql({
+          username: `${slug}-manager`,
+          name: `${slug} manager`,
+          role: 'manager',
+          cafe: slug,
+          code: DEV_CODE,
+        }),
+      );
+    }
     DB.exec(
       accountSql({
         username: 'demo-admin',
@@ -213,6 +235,7 @@ function localWorker() {
         ASSETS: devAssets,
         ENVIRONMENT: 'dev',
         ADMIN_ON_MAIN_HOST: '1',
+        ...(extra.origin ? { PUBLIC_ORIGIN: extra.origin } : {}),
         AUTH_PEPPER: key(),
         FIELD_KEY: key(),
         LOOKUP_KEY: key(),
@@ -252,7 +275,7 @@ const devAssets = {
  */
 async function api(method, url, body, headers = {}) {
   const { DB, env } = localWorker();
-  if (url.pathname === '/api/boot') {
+  if (url.pathname === '/api/boot' && !extra.keepEdits) {
     DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: 'dev', replace: true }));
     for (const dir of extra.cafes) DB.exec(seedSql({ dir, release: 'dev', replace: true }));
     clearCaches();
@@ -307,6 +330,8 @@ function run() {
       cafe: { type: 'string', multiple: true, default: [] },
       media: { type: 'string' },
       brand: { type: 'string' },
+      origin: { type: 'string' },
+      'keep-edits': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -318,6 +343,15 @@ function run() {
   extra.cafes = (values.cafe ?? []).map((dir) => path.resolve(dir));
   extra.media = values.media ? path.resolve(values.media) : null;
   extra.brand = values.brand ? path.resolve(values.brand) : null;
+  if (values.origin && !/^https?:\/\/[^/]+$/.test(values.origin)) {
+    process.stderr.write(
+      '--origin: an address like https://digimenu.example.org, without a path\n',
+    );
+    process.exitCode = 1;
+    return;
+  }
+  extra.origin = values.origin ?? null;
+  extra.keepEdits = values['keep-edits'] ?? false;
   for (const dir of extra.cafes) {
     const cafe = loadDemo(dir);
     if (cafe.errors.length) {
@@ -367,7 +401,10 @@ function run() {
       `Demo café: http://localhost:${values.port}/demo/t/5?k=7QF3K9\n` +
         `Staff app: http://localhost:${values.port}/admin/ (first sign-in: demo-manager, code ${DEV_CODE}; or demo-admin, code ${DEV_ADMIN_CODE})\n` +
         extra.cafes
-          .map((dir) => `Also: http://localhost:${values.port}/${loadDemo(dir).info.slug}\n`)
+          .map((dir) => {
+            const slug = loadDemo(dir).info.slug;
+            return `Also: http://localhost:${values.port}/${slug} (Manager: ${slug}-manager, the same code)\n`;
+          })
           .join(''),
     );
   });

@@ -122,8 +122,8 @@ The certificate work (WO-042 to WO-047) is tracked in the issue "Track the certi
 | ID   | Key                 | Module                                        | Area     | Priority at go-live | Milestone                         | Status  |
 | ---- | ------------------- | --------------------------------------------- | -------- | ------------------- | --------------------------------- | ------- |
 | M-01 | `order_types`       | Order types                                   | ordering | Must (dine-in)      | S2                                | Planned |
-| M-02 | `send_order`        | Send order to staff (standard)                | ordering | Must                | S2 → S3                           | Planned |
-| M-03 | `whatsapp_handoff`  | WhatsApp hand-off (takeaway)                  | ordering | Should\*            | S1 (demo) → S2                    | Planned |
+| M-02 | `send_order`        | Send order to staff (standard)                | ordering | Must                | S2 → S3                           | Built (core channel: the list's **Commander** button, #30) |
+| M-03 | `whatsapp_handoff`  | WhatsApp hand-off (takeaway)                  | ordering | Should\*            | S1 (demo) → S2                    | Built ([`modules/whatsapp_handoff/`](../../modules/whatsapp_handoff/GUIDE.md)) |
 | M-04 | `payment_choice`    | Payment-method choice                         | ordering | Should\*            | S3                                | Planned |
 | M-05 | `preorder`          | Pre-order with lead time                      | ordering | Could\*             | After go-live, on request         | Planned |
 | M-06 | `events`            | Events / catering request                     | ordering | Could\*             | After go-live, on request         | Planned |

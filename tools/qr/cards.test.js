@@ -63,6 +63,15 @@ test('demo cards: one page per table, marked DEMO, each QR code holding its link
   assert.match(html, /Scan for the menu · Scannez pour le menu/);
   assert.doesNotMatch(html, /[\u0600-\u06FF]/, 'French and English only (D-071)');
   assert.match(html, /preview\.example\/demo</);
+  assert.match(html, /class="short" style="font-size:3\.70mm"/, 'a short address keeps its size');
+  const long = await makeCards({
+    base: 'https://digimenu-preview.wnsolutions-tn.workers.dev',
+    tables: '5',
+    out: path.join(tmp(), 'long.html'),
+  });
+  const longHtml = readFileSync(long.out, 'utf8');
+  const size = Number(longHtml.match(/class="short" style="font-size:([\d.]+)mm"/)?.[1]);
+  assert.ok(size < 3.7 && size >= 2.4, `a long address is set smaller, on one line (${size} mm)`);
   assert.match(html, /@font-face\{font-family:'Jost'/, 'fonts are embedded');
   // The drawn modules are exactly the encoder's for that link.
   const rows = encodeQr(cards[0].link).rows;

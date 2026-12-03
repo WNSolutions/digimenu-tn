@@ -231,9 +231,9 @@
           }
         },
         "dineInDetails": {
-          "enum": ["required", "optional"],
+          "enum": ["required", "optional", "none"],
           "default": "required",
-          "description": "Whether first name and phone are required for dine-in orders (C-15, D-027)."
+          "description": "Whether first name and phone are required for dine-in orders (C-15, D-027). \"none\": a dine-in order never asks for them and the server refuses them (practice cafés of the workshops; a café that wants no customer details at the table). Takeaway always asks."
         },
         "maxQtyPerLine": {
           "type": "integer",

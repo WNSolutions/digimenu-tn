@@ -24,7 +24,7 @@
  *       └── m/<module>.<hash>.js   one file per module with customer code
  *
  *   node tools/release/build.js --version 0.1.0 [--out dist/public] [--keep <dir>]
- *                               [--brand <dir>] [--media <dir>]
+ *                               [--brand <dir>] [--media <dir>] [--practice <n>]
  *
  * `--keep` copies earlier releases' `r/<version>/` folders into the output, so a window of up
  * to 3 releases can be deployed together (tools/release/window.js registers them), with the
@@ -49,13 +49,16 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { SNAPSHOT_SCHEMA } from '../../core/menu/snapshot.js';
+import { slugOf } from '../workshop/workshop.js';
 
 const HELP = `Usage: node tools/release/build.js --version <x.y.z> [--out dist/public] [--keep <dir>]
-       [--brand <dir>] [--media <dir>]
+       [--brand <dir>] [--media <dir>] [--practice <n>]
 
 Builds the release <version> and the static boot page into --out.
   --brand <dir>   the DigiMenu logo files (*.svg, *.png), copied to /brand/
   --media <dir>   café logos, one folder per café slug, copied to /media/<slug>/
+  --practice <n>  the demo café's logo and photos for the practice cafés atelier-01 to
+                  atelier-<n> too (preview only, the youth workshops, #30)
 `;
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -141,11 +144,14 @@ async function buildBrand(out, brand) {
  * Photos (#29, M-08) are checked first (tools/release/photos.js): a photo too heavy, too small
  * or missing its thumbnail stops the build, naming the file. Each café with photos gets
  * `media/<café>/photos.json`, the list the menu editor offers and the server checks.
+ * The practice cafés of the workshops (atelier-01…, preview only) are copies of the demo café:
+ * with `practice`, they get the demo's logo and photos under their own slug.
  * @param {string} out
  * @param {string | undefined} media
+ * @param {number} [practice]
  * @returns {{ logos: number, photos: number }}
  */
-function buildMedia(out, media) {
+function buildMedia(out, media, practice = 0) {
   const folders = [['demo', path.join(root, 'cafes/demo/media')]];
   if (media)
     for (const slug of readdirSync(media))
@@ -173,7 +179,22 @@ function buildMedia(out, media) {
   }
   if (problems.length)
     throw new Error(`Item photos to fix before building:\n  ${problems.join('\n  ')}`);
+  for (let i = 1; i <= practice; i += 1)
+    cpSync(path.join(out, 'media', 'demo'), path.join(out, 'media', slugOf(i)), {
+      recursive: true,
+    });
   return { logos, photos };
+}
+
+/**
+ * The number of practice cafés to give the demo's media (the Workshop workflow allows 1 to 30).
+ * @param {string | undefined} value
+ */
+export function practiceCount(value) {
+  if (value === undefined) return 0;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 30) throw new Error('--practice: a number from 0 to 30');
+  return n;
 }
 
 /** @param {string | Uint8Array} content */
@@ -300,9 +321,10 @@ export function headersFile(indexHtml) {
 }
 
 /**
- * @param {{ version: string, out: string, keep?: string, brand?: string, media?: string }} options
+ * @param {{ version: string, out: string, keep?: string, brand?: string, media?: string,
+ *   practice?: number }} options
  */
-export async function buildRelease({ version, out, keep, brand, media }) {
+export async function buildRelease({ version, out, keep, brand, media, practice = 0 }) {
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error(`"${version}" is not a version number like 0.1.0`);
   }
@@ -388,7 +410,7 @@ export async function buildRelease({ version, out, keep, brand, media }) {
     path.join(root, 'node_modules/@fontsource/mohave/LICENSE'),
     path.join(out, 'fonts/OFL-mohave.txt'),
   );
-  const { logos, photos } = buildMedia(out, media);
+  const { logos, photos } = buildMedia(out, media, practice);
 
   const manifest = {
     version,
@@ -432,6 +454,7 @@ async function run() {
       keep: { type: 'string' },
       brand: { type: 'string' },
       media: { type: 'string' },
+      practice: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -446,6 +469,7 @@ async function run() {
     keep: values.keep,
     brand: values.brand ? path.resolve(values.brand) : undefined,
     media: values.media ? path.resolve(values.media) : undefined,
+    practice: practiceCount(values.practice),
   });
   process.stdout.write(
     `Release ${values.version} → ${values.out}\n` +

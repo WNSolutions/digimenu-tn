@@ -126,6 +126,9 @@ function fontFaces() {
 export function cardsHtml({ cafe, cards, base, demo, mark }) {
   const host = new URL(base).host;
   const nameSize = Math.min(7.2, 150 / Math.max(1, [...cafe.name].length));
+  // The short address stays on one line: a long one (a preview address) is set smaller.
+  const short = `${host}/${cafe.slug}`;
+  const shortSize = Math.max(2.4, Math.min(3.7, (3.7 * 34) / [...short].length));
   const markImg = mark
     ? `<img class="mark" alt="" src="data:image/svg+xml;base64,${Buffer.from(mark).toString('base64')}">`
     : '';
@@ -140,7 +143,7 @@ export function cardsHtml({ cafe, cards, base, demo, mark }) {
     <p class="table">TABLE ${esc(tableText(c.label))}</p>
   </div>
   <p class="scan">Scan for the menu · Scannez pour le menu</p>
-  <p class="short">${esc(host)}/${esc(cafe.slug)}</p>
+  <p class="short" style="font-size:${shortSize.toFixed(2)}mm">${esc(short)}</p>
 </section>`,
   );
   return `<!doctype html>
@@ -168,7 +171,7 @@ body { font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif; -webkit-print-c
 .table { position: absolute; bottom: 4mm; inset-inline: 0; margin: 0; color: ${COLOURS.emerald}; font-weight: 500; font-size: 5mm; letter-spacing: 0.22em; margin-inline-end: -0.22em; }
 .scan { position: absolute; inset-inline: 8mm; margin: 0; font-size: 3.9mm; }
 .scan { top: 118mm; }
-.short { position: absolute; top: 132.5mm; inset-inline: 8mm; margin: 0; color: ${COLOURS.champagne}; font-weight: 500; font-size: 3.7mm; letter-spacing: 0.02em; }
+.short { position: absolute; top: 132.5mm; inset-inline: 8mm; margin: 0; color: ${COLOURS.champagne}; font-weight: 500; font-size: 3.7mm; letter-spacing: 0.02em; white-space: nowrap; }
 </style>
 </head>
 <body>

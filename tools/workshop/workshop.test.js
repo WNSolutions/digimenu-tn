@@ -119,3 +119,18 @@ test('only practice cafés are ever wiped; each deploy moves them with the demo'
   ).first();
   assert.equal(history?.n, 2);
 });
+
+test('a practice café passes the café validator and never asks a participant for details', async () => {
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { practiceFolder } = await import('./workshop.js');
+  const { checkCafe } = await import('../validate/cafe.js');
+  const { folder } = practiceFolder(1, mkdtempSync(path.join(tmpdir(), 'dm-atelier-')));
+  const r = checkCafe(folder);
+  const info = JSON.parse(readFileSync(path.join(folder, 'info.json'), 'utf8'));
+  assert.deepEqual(info.ordering.types, { dine_in: { channel: 'send_order' } });
+  assert.equal(info.ordering.dineInDetails, 'none');
+  assert.equal(info.modules.loyalty.enabled, false);
+  assert.equal(info.modules.whatsapp_handoff.enabled, false);
+  assert.deepEqual(r.errors, []);
+});

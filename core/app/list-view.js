@@ -198,14 +198,27 @@ export function openListSheet(ctx) {
         },
         t('list.showWaiter'),
       );
-    const channel = ctx.ext.listActions({
+    const offered = ctx.ext.listActions({
       checked,
       note: ctx.list.note,
       cafe: ctx.boot.cafe,
       table: ctx.boot.table,
       lang: ctx.lang,
       now: ctx.now(),
-    })[0];
+    });
+    // The café's channels for this order type, in its own order: the first that can carry the
+    // order is the main button (D-063). send_order (M-02) is the core's own channel: the order
+    // goes straight to the staff screen. Without a server (standalone demo), a module's link.
+    const type = ctx.boot.table?.valid ? 'dine_in' : 'takeaway';
+    /** @type {(import('./extensions.js').ListAction & { key: string }) | null | undefined} */
+    let channel = ctx.boot.ordering ? null : offered[0];
+    for (const key of ctx.boot.ordering?.types?.[type] ?? []) {
+      channel =
+        key === 'send_order'
+          ? { key, kind: 'checkout', href: '', label: t('list.send'), note: t('list.sendNote') }
+          : offered.find((a) => a.key === key);
+      if (channel) break;
+    }
     if (!channel || checked.count === 0) {
       return [h('p', { class: 'dm-actions-note' }, t('list.showOnly')), showWaiter(true)];
     }

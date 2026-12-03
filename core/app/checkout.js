@@ -81,7 +81,10 @@ export function openCheckout(ctx, channel, kit) {
   const type = boot.table?.valid ? 'dine_in' : 'takeaway';
   const accepted = boot.ordering?.types?.[type]?.includes(channel.key) ?? false;
   const checked = ctx.check();
-  const required = type === 'takeaway' || boot.ordering?.dineInDetails !== 'optional';
+  // "none" (dine-in only): no name, no phone and no consent are asked, and none is sent.
+  const noDetails = type === 'dine_in' && boot.ordering?.dineInDetails === 'none';
+  const required =
+    !noDetails && (type === 'takeaway' || boot.ordering?.dineInDetails !== 'optional');
   const clientKey = randomKey();
   const before = savedDetails();
   const privacy = boot.privacy;
@@ -154,22 +157,28 @@ export function openCheckout(ctx, channel, kit) {
   const fullNotice = h('p', { class: 'dm-notice-full', hidden: true }, pick(privacy.full));
 
   /** @type {Node[]} */
-  const fields = [
-    where,
-    h(
-      'div',
-      { class: 'dm-field' },
-      h('label', { class: 'dm-field-label', for: 'co-first' }, t('checkout.firstName') + optional),
-      firstName,
-    ),
-    h(
-      'div',
-      { class: 'dm-field' },
-      h('label', { class: 'dm-field-label', for: 'co-phone' }, t('checkout.phone') + optional),
-      phone,
-    ),
-  ];
-  if (privacy.optIn?.marketing) {
+  const fields = noDetails
+    ? [where]
+    : [
+        where,
+        h(
+          'div',
+          { class: 'dm-field' },
+          h(
+            'label',
+            { class: 'dm-field-label', for: 'co-first' },
+            t('checkout.firstName') + optional,
+          ),
+          firstName,
+        ),
+        h(
+          'div',
+          { class: 'dm-field' },
+          h('label', { class: 'dm-field-label', for: 'co-phone' }, t('checkout.phone') + optional),
+          phone,
+        ),
+      ];
+  if (privacy.optIn?.marketing && !noDetails) {
     fields.push(
       h(
         'label',
@@ -226,7 +235,8 @@ export function openCheckout(ctx, channel, kit) {
         );
         continue;
       }
-      if (moduleConsents.has(f.purpose)) continue;
+      // A consent needs a phone number: never asked when the order carries no details.
+      if (noDetails || moduleConsents.has(f.purpose)) continue;
       const id = `co-${f.purpose}`;
       const box = h('input', { type: 'checkbox', id });
       moduleConsents.set(f.purpose, box);
@@ -248,27 +258,30 @@ export function openCheckout(ctx, channel, kit) {
   const moduleInputs = Object.fromEntries(
     extra.filter((c) => c.input !== undefined).map((c) => [c.key, c.input]),
   );
-  fields.push(
-    h('p', { class: 'dm-notice' }, pick(privacy.short)),
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'dm-plain',
-        'aria-expanded': 'false',
-        onclick: (/** @type {Event} */ e) => {
-          fullNotice.hidden = !fullNotice.hidden;
-          /** @type {HTMLElement} */ (e.currentTarget).setAttribute(
-            'aria-expanded',
-            String(!fullNotice.hidden),
-          );
+  // The privacy notice explains what is kept about the customer: nothing is, with "none".
+  if (noDetails) fields.push(error);
+  else
+    fields.push(
+      h('p', { class: 'dm-notice' }, pick(privacy.short)),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'dm-plain',
+          'aria-expanded': 'false',
+          onclick: (/** @type {Event} */ e) => {
+            fullNotice.hidden = !fullNotice.hidden;
+            /** @type {HTMLElement} */ (e.currentTarget).setAttribute(
+              'aria-expanded',
+              String(!fullNotice.hidden),
+            );
+          },
         },
-      },
-      t('checkout.noticeMore'),
-    ),
-    fullNotice,
-    error,
-  );
+        t('checkout.noticeMore'),
+      ),
+      fullNotice,
+      error,
+    );
   content.replaceChildren(...fields);
 
   const send = h(
@@ -298,7 +311,9 @@ export function openCheckout(ctx, channel, kit) {
 
   async function submit() {
     if (send.disabled) return;
-    const details = { firstName: firstName.value.trim(), phone: phone.value.trim() };
+    const details = noDetails
+      ? { firstName: '', phone: '' }
+      : { firstName: firstName.value.trim(), phone: phone.value.trim() };
     if (required && (!details.firstName || !details.phone)) return fail('checkout.err.details');
     for (const c of choices) {
       const value = c.radios.find((r) => r.checked)?.value;

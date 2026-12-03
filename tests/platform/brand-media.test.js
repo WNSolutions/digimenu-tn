@@ -16,8 +16,14 @@ const tmp = (/** @type {string} */ name) => mkdtempSync(path.join(tmpdir(), name
 
 test('a build without --brand has the styles and fonts, and no logo files', async () => {
   const out = tmp('dm-site-');
-  const result = await buildRelease({ version: '0.1.0', out });
+  const result = await buildRelease({ version: '0.1.0', out, practice: 2 });
   assert.deepEqual(result.brandFiles, []);
+  // The workshops' practice cafés (preview) show the demo café's logo and photos (#30).
+  for (const slug of ['atelier-01', 'atelier-02']) {
+    assert.ok(existsSync(path.join(out, 'media', slug, 'logo.svg')), slug);
+    assert.ok(existsSync(path.join(out, 'media', slug, 'photos.json')), slug);
+  }
+  assert.ok(!existsSync(path.join(out, 'media/atelier-03')));
   assert.ok(existsSync(path.join(out, 'brand/brand.css')));
   for (const font of BRAND_FONTS) {
     assert.ok(existsSync(path.join(out, 'brand/fonts', path.basename(font))), font);

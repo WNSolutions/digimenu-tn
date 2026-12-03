@@ -52,6 +52,8 @@
   "list.orderClosedNoTime": "Closed · no orders for now. You can show your list to the waiter.",
   "list.paused": "Ordering is paused for a few minutes. Show your list to the waiter.",
   "list.showWaiter": "Show to the waiter",
+  "list.send": "Order",
+  "list.sendNote": "Your order goes straight to the café’s staff.",
   "waiter.title": "For the waiter",
   "waiter.table": "Table",
   "waiter.noTable": "No table",

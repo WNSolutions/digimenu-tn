@@ -174,6 +174,10 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   ) {
     return problem(422, 'customer_details');
   }
+  // "none": this café takes dine-in orders without any customer details, and keeps none.
+  if (type === 'dine_in' && config.ordering?.dineInDetails === 'none' && hasDetails) {
+    return problem(422, 'customer_details');
+  }
 
   // Modules check their checkout input and say what to keep with the order (#29). Fail-closed.
   const checked = await runValidate(
