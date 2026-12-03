@@ -48,7 +48,8 @@ export function renderPage(root, ctx) {
             class: 'dm-langbtn',
             'aria-haspopup': 'menu',
             'aria-expanded': 'false',
-            'aria-label': t('lang.button', { language: t('lang.self') }),
+            // The visible code comes first in the name (WCAG 2.5.3, label in name).
+            'aria-label': `${ctx.lang.toUpperCase()}, ${t('lang.button', { language: t('lang.self') })}`,
             onclick: (/** @type {MouseEvent} */ ev) =>
               openLanguageMenu(/** @type {HTMLButtonElement} */ (ev.currentTarget), ctx),
           },

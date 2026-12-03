@@ -133,7 +133,7 @@ export default defineConfig([
   },
   // End-to-end tests: Node, plus the functions they send to run in the page (page.evaluate).
   {
-    files: ['tests/e2e/**/*.e2e.js'],
+    files: ['tests/e2e/**/*.e2e.js', 'tests/a11y/**/*.e2e.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

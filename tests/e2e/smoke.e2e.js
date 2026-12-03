@@ -154,7 +154,7 @@ test('a customer opens the table, browses, switches to English, adds, reloads an
 
   // Switch to English: the whole menu follows, the page says so.
   await page
-    .getByRole('button', { name: /^Langue/ })
+    .getByRole('button', { name: /^FR, Langue/ })
     .first()
     .click();
   await page.getByText('English', { exact: true }).first().click();

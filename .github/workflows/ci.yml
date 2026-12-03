@@ -12,8 +12,9 @@
 #                       build, its hashes, manifest and the core's 20 KB budget)
 #   9  E2E smoke ...... Playwright, phone + throttled 3G + 4x slower processor (npm run e2e)
 #   10 Budgets ........ <= 200 KB and <= 15 requests before photos, demo café (npm run e2e)
-# Still to add: 8 Snapshots (all-on and all-off fixtures), 10 per real café (deploy repo),
-#   11 Accessibility (axe-core, French and English).
+#   10 per real café: the deploy repo's Page budget workflow runs tests/e2e/cafes.e2e.js
+#   11 Accessibility .. axe-core, WCAG 2.1 AA, customer pages FR/EN + staff app (npm run e2e)
+# Still to add: 8 Snapshots (page snapshots; the all-on and all-off boot fixtures already run).
 # Stage 12 (printed links) runs only in the private deploy repo; stage 13 (release) is release.yml.
 #
 # Secret scanning: GitHub's own secret scanning and push protection (free for public
@@ -94,12 +95,13 @@ jobs:
       - name: Unit tests (node:test)
         run: npm test
 
-      # Stage 5 (#14, NFR-01, NFR-02): the real release build on a phone with slow 3G. Fails if
-      # the first visit goes over 200 KB or 15 requests before photos, if the menu is not usable
-      # within 3 s (typical 3G), 8 s (weak 3G) or 1.5 s (repeat visit), or if the customer
-      # journey breaks: table link, browse, English, add, reload, show the waiter.
-      - name: Install Chromium for the phone test
+      # Stages 9, 10 and 11 (#14, NFR-01, NFR-02, NFR-07): the real release build on a phone with
+      # slow 3G. Fails if the first visit goes over 200 KB or 15 requests before photos, if the
+      # menu is not usable within 3 s (typical 3G), 8 s (weak 3G) or 1.5 s (repeat visit), if the
+      # customer journey or the privacy notice editor breaks, or on any accessibility violation
+      # (axe-core, WCAG 2.1 A and AA).
+      - name: Install Chromium for the phone tests
         run: npx playwright install --with-deps chromium
 
-      - name: Page budget and phone smoke test (npm run e2e)
+      - name: Page budget, phone tests and accessibility (npm run e2e)
         run: npm run e2e
