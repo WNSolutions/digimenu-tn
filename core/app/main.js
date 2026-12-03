@@ -150,17 +150,20 @@ export function start(boot, env = {}) {
  * @param {Record<string, import('./extensions.js').RegisterFn>} bundled
  */
 async function loadModules(modules, registry, bundled) {
-  await Promise.all(
+  // Fetched together, registered in the café's order: what modules add (checkout fields, top-bar
+  // buttons…) always comes in the same order, whichever file arrives first.
+  const loaded = await Promise.all(
     modules.map(async (mod) => {
       try {
-        const register =
-          bundled[mod.key] ?? (mod.entry ? (await import(mod.entry)).default : undefined);
-        if (typeof register === 'function') registry.add(mod, register);
+        return bundled[mod.key] ?? (mod.entry ? (await import(mod.entry)).default : undefined);
       } catch (err) {
         console.error(`module ${mod.key} did not load`, err);
       }
     }),
   );
+  modules.forEach((mod, i) => {
+    if (typeof loaded[i] === 'function') registry.add(mod, loaded[i]);
+  });
 }
 
 /** localStorage, or null when the browser refuses it (private mode, blocked site data). */

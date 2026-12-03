@@ -1,0 +1,23 @@
+- dialog "Commander":
+  - button "Agrandir"
+  - button "Fermer"
+  - heading "Commander" [level=2]
+  - paragraph: À emporter · Total 5,500 DT
+  - text: Prénom
+  - textbox "Prénom"
+  - text: Téléphone
+  - textbox "Téléphone":
+    - /placeholder: "Ex. : 20 123 456"
+  - checkbox "Recevoir les offres de ce café"
+  - text: Recevoir les offres de ce café
+  - checkbox "Rejoindre la fidélité de ce café 10 commandes = Un café offert. Le tampon est ajouté quand le personnel confirme la commande."
+  - text: Rejoindre la fidélité de ce café 10 commandes = Un café offert. Le tampon est ajouté quand le personnel confirme la commande.
+  - group "Vous paierez comment ? (facultatif)":
+    - text: Vous paierez comment ? (facultatif)
+    - radio "Espèces"
+    - text: Espèces
+    - radio "Carte bancaire"
+    - text: Carte bancaire
+  - paragraph: "Démo : n'entrez pas de vraies données. Votre prénom et votre numéro servent à préparer votre commande et, si vous le choisissez, à votre carte de fidélité."
+  - button "Lire la notice complète"
+  - button "Envoyer la commande · 5,500 DT"

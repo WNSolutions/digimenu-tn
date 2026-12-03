@@ -52,7 +52,7 @@ Actions → Variables), comma-separated GitHub usernames. Only repository admins
 | 5 | Config validation: demo + fixtures on the candidate | **Live** in the unit tests (`tools/validate/cafe.js` on the demo, the template and the practice cafés; the deploy repo checks each café) | — (dependency-free checker) |
 | 6 | Migrations: fresh DB + forward/back round trip | **Live** in the unit tests (fresh database; the round trip is planned) | — |
 | 7 | Build: esbuild, hashes, release manifest | **Live** in the unit tests (`tools/release/`, with the core's 20 KB budget) | esbuild |
-| 8 | Snapshots: demo, all-on, all-off fixtures | Partly live (the all-on / all-off boot fixtures; page snapshots planned) | — |
+| 8 | Snapshots: demo, all-on, all-off fixtures | **Live** (`npm run e2e`, [`tests/snapshot/`](../../tests/snapshot/README.md): menu, list, checkout as accessibility trees, FR/EN) | — |
 | 9 | E2E smoke: Playwright, phone + throttled 3G + 4× slower processor | **Live** (`npm run e2e`, [`tests/e2e/`](../../tests/e2e/README.md)) | Playwright |
 | 10 | Budgets: ≤ 200 KB and ≤ 15 requests per café | **Live** for the demo café (`npm run e2e`); per real café in the deploy repo: planned | Playwright |
 | 11 | Accessibility: axe-core, French and English | **Live** (`npm run e2e`, [`tests/a11y/`](../../tests/a11y/README.md)) | @axe-core/playwright |

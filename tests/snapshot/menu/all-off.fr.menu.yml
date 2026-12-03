@@ -1,0 +1,213 @@
+- link "Aller à la carte":
+  - /url: "#menu"
+- 'button "FR, Langue : Français"': FR
+- button "Infos du café"
+- banner:
+  - heading "Café Démo Jasmin" [level=1]
+  - paragraph: Adresse fictive — café de démonstration
+  - paragraph:
+    - text: Ouvert · ferme à 23:00
+    - button "Table 5"
+- navigation "Catégories":
+  - link "Cafés":
+    - /url: "#cat-c-1x22bxw"
+  - link "Thés et infusions":
+    - /url: "#cat-c-1mpp727"
+  - link "Jus et boissons":
+    - /url: "#cat-c-1myk8ax"
+  - link "Viennoiseries et douceurs":
+    - /url: "#cat-c-swi8nc"
+  - link "Petit-déjeuner":
+    - /url: "#cat-c-jnqhlr"
+  - link "Snacks":
+    - /url: "#cat-c-6ct8xx"
+- main:
+  - region "Cafés":
+    - heading "Cafés" [level=2]
+    - heading "Classiques" [level=3]
+    - list:
+      - listitem:
+        - heading "Express" [level=3]:
+          - button "Express"
+        - paragraph: Court et intense
+        - text: 1,500 DT
+        - button "Ajouter Express, 1,500 DT"
+      - listitem:
+        - heading "Capucin" [level=3]:
+          - button "Capucin"
+        - paragraph: Express avec un nuage de lait
+        - text: 2,200 DT
+        - button "Ajouter Capucin, 2,200 DT"
+      - listitem:
+        - heading "Café turc" [level=3]:
+          - button "Café turc"
+        - paragraph: Préparé au zezwa, servi avec un verre d'eau
+        - text: 2,500 DT
+        - button "Ajouter Café turc, 2,500 DT"
+    - heading "Au lait" [level=3]
+    - list:
+      - listitem:
+        - heading "Café crème" [level=3]:
+          - button "Café crème"
+        - paragraph: Espresso et lait chaud, servi dans une grande tasse
+        - list:
+          - listitem:
+            - text: Petit 2,000 DT
+            - button "Ajouter Café crème · Petit, 2,000 DT"
+          - listitem:
+            - text: Grand 2,800 DT
+            - button "Ajouter Café crème · Grand, 2,800 DT"
+      - listitem:
+        - heading "Cappuccino" [level=3]:
+          - button "Cappuccino"
+        - paragraph: Mousse de lait onctueuse
+        - text: 3,500 DT Épuisé
+      - listitem:
+        - heading "Latte noisette" [level=3]:
+          - button "Latte noisette"
+        - paragraph: Sirop de noisette maison
+        - text: 4,200 DT
+        - button "Ajouter Latte noisette, 4,200 DT"
+  - region "Thés et infusions":
+    - heading "Thés et infusions" [level=2]
+    - list:
+      - listitem:
+        - heading "Thé à la menthe" [level=3]:
+          - button "Thé à la menthe"
+        - paragraph: Menthe fraîche
+        - list:
+          - listitem:
+            - text: Nature 1,800 DT
+            - button "Ajouter Thé à la menthe · Nature, 1,800 DT"
+          - listitem:
+            - text: Aux pignons 3,500 DT
+            - button "Ajouter Thé à la menthe · Aux pignons, 3,500 DT"
+      - listitem:
+        - heading "Thé vert" [level=3]:
+          - button "Thé vert"
+        - text: 2,000 DT
+        - button "Ajouter Thé vert, 2,000 DT"
+      - listitem:
+        - heading "Verveine" [level=3]:
+          - button "Verveine"
+        - paragraph: Infusion apaisante
+        - text: 2,000 DT
+        - button "Ajouter Verveine, 2,000 DT"
+  - region "Jus et boissons":
+    - heading "Jus et boissons" [level=2]
+    - heading "Pressés" [level=3]
+    - list:
+      - listitem:
+        - heading "Jus d'orange pressé" [level=3]:
+          - button "Jus d'orange pressé"
+        - paragraph: Orange de Tunisie, sans sucre ajouté
+        - list:
+          - listitem:
+            - text: Petit 3,000 DT
+            - button "Ajouter Jus d'orange pressé · Petit, 3,000 DT"
+          - listitem:
+            - text: Grand 4,500 DT
+            - button "Ajouter Jus d'orange pressé · Grand, 4,500 DT"
+      - listitem:
+        - heading "Citronnade" [level=3]:
+          - button "Citronnade"
+        - paragraph: Citron, menthe et une touche de fleur d'oranger
+        - text: 3,000 DT
+        - button "Ajouter Citronnade, 3,000 DT"
+      - listitem:
+        - heading "Jus de fraise" [level=3]:
+          - button "Jus de fraise"
+        - paragraph: Selon la saison
+        - text: 4,500 DT Épuisé
+    - heading "Fraîches" [level=3]
+    - list:
+      - listitem:
+        - heading "Eau minérale" [level=3]:
+          - button "Eau minérale"
+        - list:
+          - listitem:
+            - text: 50 cl 1,000 DT
+            - button "Ajouter Eau minérale · 50 cl, 1,000 DT"
+          - listitem:
+            - text: 1,5 l 1,800 DT
+            - button "Ajouter Eau minérale · 1,5 l, 1,800 DT"
+      - listitem:
+        - heading "Boisson gazeuse" [level=3]:
+          - button "Boisson gazeuse"
+        - paragraph: Canette 33 cl
+        - text: 2,500 DT
+        - button "Ajouter Boisson gazeuse, 2,500 DT"
+  - region "Viennoiseries et douceurs":
+    - heading "Viennoiseries et douceurs" [level=2]
+    - list:
+      - listitem:
+        - heading "Croissant" [level=3]:
+          - button "Croissant"
+        - paragraph: Pur beurre
+        - text: 1,800 DT
+        - button "Ajouter Croissant, 1,800 DT"
+      - listitem:
+        - heading "Pain au chocolat" [level=3]:
+          - button "Pain au chocolat"
+        - text: 2,000 DT
+        - button "Ajouter Pain au chocolat, 2,000 DT"
+      - listitem:
+        - heading "Bambalouni" [level=3]:
+          - button "Bambalouni"
+        - paragraph: Beignet tunisien saupoudré de sucre
+        - text: 1,500 DT
+        - button "Ajouter Bambalouni, 1,500 DT"
+      - listitem:
+        - heading "Makroudh" [level=3]:
+          - button "Makroudh"
+        - paragraph: Semoule et pâte de dattes, au miel
+        - text: 1,200 DT
+        - button "Ajouter Makroudh, 1,200 DT"
+  - region "Petit-déjeuner":
+    - heading "Petit-déjeuner" [level=2]
+    - list:
+      - listitem:
+        - heading "Petit-déjeuner tunisien" [level=3]:
+          - button "Petit-déjeuner tunisien"
+        - paragraph: Œuf, fromage, olives, harissa, pain tabouna, jus et boisson chaude
+        - text: 9,500 DT
+        - button "Ajouter Petit-déjeuner tunisien, 9,500 DT"
+      - listitem:
+        - heading "Omelette" [level=3]:
+          - button "Omelette"
+        - paragraph: Trois œufs, servie avec du pain
+        - list:
+          - listitem:
+            - text: Nature 5,000 DT
+            - button "Ajouter Omelette · Nature, 5,000 DT"
+          - listitem:
+            - text: Au fromage 6,000 DT
+            - button "Ajouter Omelette · Au fromage, 6,000 DT"
+      - listitem:
+        - heading "Bsissa" [level=3]:
+          - button "Bsissa"
+        - paragraph: Orge et sésame, à l'huile d'olive
+        - text: 3,500 DT
+        - button "Ajouter Bsissa, 3,500 DT"
+  - region "Snacks":
+    - heading "Snacks" [level=2]
+    - list:
+      - listitem:
+        - heading "Fricassé" [level=3]:
+          - button "Fricassé"
+        - paragraph: Petit pain frit au thon, œuf et harissa
+        - text: 2,500 DT
+        - button "Ajouter Fricassé, 2,500 DT"
+      - listitem:
+        - heading "Sandwich tabouna" [level=3]:
+          - button "Sandwich tabouna"
+        - paragraph: Pain tabouna, salade méchouia et thon
+        - text: 6,500 DT
+        - button "Ajouter Sandwich tabouna, 6,500 DT"
+      - listitem:
+        - heading "Chapati" [level=3]:
+          - button "Chapati"
+        - paragraph: Thon, œuf, fromage et frites
+        - text: 5,500 DT
+        - button "Ajouter Chapati, 5,500 DT"
+  - paragraph: DigiMenu by Why Not Solutions

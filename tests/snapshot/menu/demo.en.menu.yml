@@ -1,0 +1,216 @@
+- link "Skip to the menu":
+  - /url: "#menu"
+- button "Loyalty"
+- 'button "EN, Language: English"': EN
+- button "Café info"
+- banner:
+  - heading "Jasmin Demo Café" [level=1]
+  - paragraph: Fictional address — demonstration café
+  - paragraph:
+    - text: Open · closes at 23:00
+    - button "Table 5"
+- navigation "Categories":
+  - link "Coffee":
+    - /url: "#cat-c-1x22bxw"
+  - link "Teas and infusions":
+    - /url: "#cat-c-1mpp727"
+  - link "Juices and drinks":
+    - /url: "#cat-c-1myk8ax"
+  - link "Pastries and sweets":
+    - /url: "#cat-c-swi8nc"
+  - link "Breakfast":
+    - /url: "#cat-c-jnqhlr"
+  - link "Snacks":
+    - /url: "#cat-c-6ct8xx"
+- main:
+  - region "Coffee":
+    - heading "Coffee" [level=2]
+    - heading "Classics" [level=3]
+    - list:
+      - listitem:
+        - heading "Espresso" [level=3]:
+          - button "Espresso"
+        - paragraph: Short and strong
+        - text: 1,500 DT
+        - button "Add Espresso, 1,500 DT"
+      - listitem:
+        - heading "Capucin" [level=3]:
+          - button "Capucin"
+        - paragraph: Espresso with a dash of milk
+        - text: 2,200 DT
+        - button "Add Capucin, 2,200 DT"
+      - listitem:
+        - heading "Turkish coffee" [level=3]:
+          - button "Turkish coffee"
+        - paragraph: Brewed on hot sand, served with a glass of water
+        - text: 2,500 DT
+        - button "Add Turkish coffee, 2,500 DT"
+    - heading "With milk" [level=3]
+    - list:
+      - listitem:
+        - heading "Café crème" [level=3]:
+          - button "Café crème"
+        - paragraph: Espresso and hot milk in a large cup
+        - list:
+          - listitem:
+            - text: Small 2,000 DT
+            - button "Add Café crème · Small, 2,000 DT"
+          - listitem:
+            - text: Large 2,800 DT
+            - button "Add Café crème · Large, 2,800 DT"
+      - listitem:
+        - heading "Cappuccino" [level=3]:
+          - button "Cappuccino"
+        - paragraph: Creamy milk foam
+        - text: 3,500 DT Sold out
+      - listitem:
+        - heading "Hazelnut latte" [level=3]:
+          - button "Hazelnut latte"
+        - paragraph: House hazelnut syrup
+        - text: 4,200 DT
+        - button "Add Hazelnut latte, 4,200 DT"
+  - region "Teas and infusions":
+    - heading "Teas and infusions" [level=2]
+    - list:
+      - listitem:
+        - heading "Mint tea" [level=3]:
+          - button "Mint tea"
+        - paragraph: Fresh mint
+        - list:
+          - listitem:
+            - text: Plain 1,800 DT
+            - button "Add Mint tea · Plain, 1,800 DT"
+          - listitem:
+            - text: With pine nuts 3,500 DT
+            - button "Add Mint tea · With pine nuts, 3,500 DT"
+      - listitem:
+        - heading "Green tea" [level=3]:
+          - button "Green tea"
+        - text: 2,000 DT
+        - button "Add Green tea, 2,000 DT"
+      - listitem:
+        - heading "Lemon verbena" [level=3]:
+          - button "Lemon verbena"
+        - paragraph: Infusion apaisante
+        - text: 2,000 DT
+        - button "Add Lemon verbena, 2,000 DT"
+  - region "Juices and drinks":
+    - heading "Juices and drinks" [level=2]
+    - heading "Freshly squeezed" [level=3]
+    - list:
+      - listitem:
+        - heading "Fresh orange juice" [level=3]:
+          - button "Fresh orange juice"
+        - paragraph: Tunisian oranges, no added sugar
+        - list:
+          - listitem:
+            - text: Small 3,000 DT
+            - button "Add Fresh orange juice · Small, 3,000 DT"
+          - listitem:
+            - text: Large 4,500 DT
+            - button "Add Fresh orange juice · Large, 4,500 DT"
+      - listitem:
+        - heading "Lemonade" [level=3]:
+          - button "Lemonade"
+        - paragraph: Lemon, mint and a touch of orange blossom
+        - text: 3,000 DT
+        - button "Add Lemonade, 3,000 DT"
+      - listitem:
+        - heading "Strawberry juice" [level=3]:
+          - button "Strawberry juice"
+        - paragraph: Seasonal
+        - text: 4,500 DT Sold out
+    - heading "Cold drinks" [level=3]
+    - list:
+      - listitem:
+        - heading "Mineral water" [level=3]:
+          - button "Mineral water"
+        - list:
+          - listitem:
+            - text: 50 cl 1,000 DT
+            - button "Add Mineral water · 50 cl, 1,000 DT"
+          - listitem:
+            - text: 1.5 l 1,800 DT
+            - button "Add Mineral water · 1.5 l, 1,800 DT"
+      - listitem:
+        - heading "Soft drink" [level=3]:
+          - button "Soft drink"
+        - paragraph: 33 cl can
+        - text: 2,500 DT
+        - button "Add Soft drink, 2,500 DT"
+  - region "Pastries and sweets":
+    - heading "Pastries and sweets" [level=2]
+    - list:
+      - listitem:
+        - heading "Croissant" [level=3]:
+          - button "Croissant"
+        - paragraph: All butter
+        - text: 1,800 DT
+        - button "Add Croissant, 1,800 DT"
+      - listitem:
+        - heading "Chocolate croissant" [level=3]:
+          - button "Chocolate croissant"
+        - text: 2,000 DT
+        - button "Add Chocolate croissant, 2,000 DT"
+      - listitem:
+        - heading "Bambalouni" [level=3]:
+          - button "Bambalouni"
+        - paragraph: Beignet tunisien saupoudré de sucre
+        - text: 1,500 DT
+        - button "Add Bambalouni, 1,500 DT"
+      - listitem:
+        - heading "Makroudh" [level=3]:
+          - button "Makroudh"
+        - paragraph: Semolina and date paste, with honey
+        - text: 1,200 DT
+        - button "Add Makroudh, 1,200 DT"
+  - region "Breakfast":
+    - heading "Breakfast" [level=2]
+    - list:
+      - listitem:
+        - heading "Tunisian breakfast" [level=3]:
+          - button "Tunisian breakfast"
+        - paragraph: Egg, cheese, olives, harissa, tabouna bread, juice and a hot drink
+        - text: 9,500 DT
+        - button "Add Tunisian breakfast, 9,500 DT"
+      - listitem:
+        - heading "Omelette" [level=3]:
+          - button "Omelette"
+        - paragraph: Three eggs, served with bread
+        - list:
+          - listitem:
+            - text: Plain 5,000 DT
+            - button "Add Omelette · Plain, 5,000 DT"
+          - listitem:
+            - text: With cheese 6,000 DT
+            - button "Add Omelette · With cheese, 6,000 DT"
+      - listitem:
+        - heading "Bsissa" [level=3]:
+          - button "Bsissa"
+        - paragraph: Orge et sésame, à l'huile d'olive
+        - text: 3,500 DT
+        - button "Add Bsissa, 3,500 DT"
+  - region "Snacks":
+    - heading "Snacks" [level=2]
+    - list:
+      - listitem:
+        - heading "Fricassé" [level=3]:
+          - button "Fricassé"
+        - paragraph: Small fried bun with tuna, egg and harissa
+        - text: 2,500 DT
+        - button "Add Fricassé, 2,500 DT"
+      - listitem:
+        - heading "Tabouna sandwich" [level=3]:
+          - button "Tabouna sandwich"
+        - paragraph: Tabouna bread, grilled pepper salad and tuna
+        - text: 6,500 DT
+        - button "Add Tabouna sandwich, 6,500 DT"
+      - listitem:
+        - heading "Chapati" [level=3]:
+          - button "Chapati"
+        - paragraph: Tuna, egg, cheese and fries
+        - text: 5,500 DT
+        - button "Add Chapati, 5,500 DT"
+  - link "Review us on Google":
+    - /url: https://www.google.com/maps
+  - paragraph: DigiMenu by Why Not Solutions

@@ -14,7 +14,7 @@
 #   10 Budgets ........ <= 200 KB and <= 15 requests before photos, demo café (npm run e2e)
 #   10 per real café: the deploy repo's Page budget workflow runs tests/e2e/cafes.e2e.js
 #   11 Accessibility .. axe-core, WCAG 2.1 AA, customer pages FR/EN + staff app (npm run e2e)
-# Still to add: 8 Snapshots (page snapshots; the all-on and all-off boot fixtures already run).
+#   8  Snapshots ...... demo, all-on, all-off: menu, list and checkout as a phone reads them (npm run e2e)
 # Stage 12 (printed links) runs only in the private deploy repo; stage 13 (release) is release.yml.
 #
 # Secret scanning: GitHub's own secret scanning and push protection (free for public

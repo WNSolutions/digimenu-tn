@@ -1,0 +1,27 @@
+- dialog "Ma liste":
+  - button "Agrandir"
+  - button "Fermer"
+  - heading "Ma liste" [level=2]
+  - paragraph: Table 5
+  - list:
+    - listitem:
+      - text: Express 1,500 DT
+      - group "Express":
+        - button "Moins de Express"
+        - status: "2"
+        - button "Plus de Express"
+      - text: 3,000 DT
+    - listitem:
+      - text: Café turc 2,500 DT
+      - group "Café turc":
+        - button "Moins de Café turc"
+        - status: "1"
+        - button "Plus de Café turc"
+      - text: 2,500 DT
+  - text: Note pour toute la commande
+  - textbox "Note pour toute la commande":
+    - /placeholder: "Ex. : à servir ensemble"
+  - paragraph: Total 5,500 DT
+  - button "Vider la liste"
+  - paragraph: Montrez cette liste au serveur pour commander.
+  - button "Montrer au serveur"
