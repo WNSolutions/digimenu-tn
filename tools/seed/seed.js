@@ -45,7 +45,10 @@ const insert = (table, row) =>
   `INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map(sql).join(', ')});`;
 
 /**
- * SQL that adds a privacy notice version if it is not there yet (versions are never edited).
+ * SQL that adds the FIRST privacy notice version, only while the database has none. Later
+ * versions are published by Admin in the staff app (Confidentialité, notice-api.js), never by a
+ * deploy, so a file can never overwrite or skip past what Admin published (versions are never
+ * edited).
  * @param {string} file  JSON with version, short, full, optIn (LocalizedText each)
  * @param {string} [now]
  */
@@ -53,7 +56,7 @@ export function noticeSql(file, now = new Date().toISOString()) {
   const n = JSON.parse(readFileSync(file, 'utf8'));
   if (!Number.isInteger(n.version) || !n.short?.fr || !n.full?.fr)
     throw new Error('notice needs version, short.fr and full.fr');
-  return `INSERT INTO privacy_notice_versions (version_no, short_text, full_text, opt_in_text, published_at) VALUES (${sql(n.version)}, ${sql(n.short)}, ${sql(n.full)}, ${sql(n.optIn ?? {})}, ${sql(now)}) ON CONFLICT (version_no) DO NOTHING;\n`;
+  return `INSERT INTO privacy_notice_versions (version_no, short_text, full_text, opt_in_text, published_at) SELECT ${sql(n.version)}, ${sql(n.short)}, ${sql(n.full)}, ${sql(n.optIn ?? {})}, ${sql(now)} WHERE NOT EXISTS (SELECT 1 FROM privacy_notice_versions);\n`;
 }
 
 /**

@@ -152,8 +152,12 @@ export function openCheckout(ctx, channel, kit) {
   });
   phone.value = before.phone;
   const marketing = h('input', { type: 'checkbox', id: 'co-marketing' });
+  // The notice's texts, in the customer's language, naming this café where they say {cafe}.
+  const cafeName = ctx.pick(boot.cafe.name).text;
   const pick = (/** @type {Record<string, string> | undefined} */ text) =>
-    ctx.pick(/** @type {import('../i18n.js').LocalizedText | undefined} */ (text)).text;
+    ctx
+      .pick(/** @type {import('../i18n.js').LocalizedText | undefined} */ (text))
+      .text.replaceAll('{cafe}', cafeName);
   const fullNotice = h('p', { class: 'dm-notice-full', hidden: true }, pick(privacy.full));
 
   /** @type {Node[]} */

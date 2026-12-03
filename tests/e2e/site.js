@@ -79,16 +79,18 @@ function assets(dir) {
 
 /**
  * Builds the release and starts the site on a free port.
- * @param {{ version?: string }} [options]
+ * @param {{ version?: string, sql?: string }} [options]  `sql`: more rows for this run only,
+ *   such as a test account (tools/accounts/account.js with a test code)
  * @returns {Promise<{ url: string, close: () => Promise<void> }>}
  */
-export async function startSite({ version = '0.0.0-e2e' } = {}) {
+export async function startSite({ version = '0.0.0-e2e', sql = '' } = {}) {
   const out = mkdtempSync(path.join(tmpdir(), 'dm-e2e-site-'));
   await buildRelease({ version, out });
   const rules = parseHeaders(readFileSync(path.join(out, '_headers'), 'utf8'));
   const DB = createD1().migrate();
   DB.exec(noticeSql(path.join(root, 'tools/seed/demo-privacy-notice.json')));
   DB.exec(seedSql({ dir: path.join(root, 'cafes/demo'), release: version }));
+  if (sql) DB.exec(sql);
   const key = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64');
   const env = {
     DB,

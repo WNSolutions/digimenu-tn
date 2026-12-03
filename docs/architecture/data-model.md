@@ -45,7 +45,7 @@
 | | `module_records` | Other module rows, namespaced by `module_key`. |
 | Customers and consent (C-15) | `customers` | One record per phone number across all WNS cafés: encrypted first name and phone, keyed hash of the phone for lookup, last 3 digits for masked display. |
 | | `consents` | One row per purpose and decision: order updates or marketing, granted or not, notice version, language, source, time, revocation. |
-| | `privacy_notice_versions` | Short notice, full notice and opt-in wording in FR/EN; every edit creates a new version. |
+| | `privacy_notice_versions` | Short notice, full notice and opt-in wording in FR/EN; every edit creates a new version, published by Admin in the staff app (`published_by`; `new_purpose` when it adds a use or recipient of the data). The seed adds only the first version. |
 | | `suppressions` | Keyed hashes of phones that must never be messaged again (after opt-out or deletion). |
 | Accounts and audit (C-14) | `users` | Username (unique across cafés), display name, password hash, "must change password" flag, encrypted authenticator secret, disabled time. |
 | | `memberships` | Role per café: `manager`, `staff` or `maintainer`; `admin` has no café (all cafés). |

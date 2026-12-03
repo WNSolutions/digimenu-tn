@@ -9,6 +9,7 @@ import { handleCreateOrder, handleOrderStatus } from './orders-api.js';
 import { handleAuth } from './auth.js';
 import { handleAdmin, handleCafeList } from './admin-api.js';
 import { handleCustomers } from './customers-api.js';
+import { handleNotice } from './notice-api.js';
 import { handleTeam } from './team-api.js';
 import { handleVisits } from './visits-api.js';
 import { handleModules } from './modules-api.js';
@@ -88,6 +89,7 @@ export default {
           return await handleCafeList(request, env);
         if (route === 'customers' || route.startsWith('customers/'))
           return await handleCustomers(request, env, route);
+        if (route === 'notice') return await handleNotice(request, env);
         if (route === 'team' || route.startsWith('team/'))
           return await handleTeam(request, env, route);
         if (route === 'visits' || route === 'visits/export')

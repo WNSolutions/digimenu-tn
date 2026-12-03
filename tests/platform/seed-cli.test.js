@@ -24,5 +24,6 @@ test('the seed command adds the privacy notice before the café when --notice is
   const notice = out.indexOf('INSERT INTO privacy_notice_versions');
   assert.ok(notice >= 0, 'notice inserted');
   assert.ok(notice < out.indexOf('INSERT INTO cafes'), 'before the café');
-  assert.match(out, /ON CONFLICT \(version_no\) DO NOTHING/);
+  // The first version only: later ones are published by Admin (notice-api.test.js).
+  assert.match(out, /WHERE NOT EXISTS \(SELECT 1 FROM privacy_notice_versions\)/);
 });
