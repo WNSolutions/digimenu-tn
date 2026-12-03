@@ -19,6 +19,7 @@ import { liveRoute } from './cafe-hub.js';
 import { handleReleases } from './releases-api.js';
 import { handleSales } from './sales-api.js';
 import { handleOverview } from './overview-api.js';
+import { handleTables } from './tables-api.js';
 
 // The café hub is a Durable Object class: the runtime finds it among the Worker's exports.
 export { CafeHub } from './cafe-hub.js';
@@ -107,6 +108,8 @@ export default {
         if (route === 'sales' || route === 'sales/export')
           return await handleSales(request, env, route);
         if (route === 'overview') return await handleOverview(request, env);
+        if (route === 'tables' || route.startsWith('tables/'))
+          return await handleTables(request, env, route);
         return await handleAdmin(request, env, route);
       }
       return env.ASSETS.fetch(request);

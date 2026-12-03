@@ -1,0 +1,133 @@
+/*
+ * QR table cards in the brand's table-tent design (D-060; US-32): one page per table, 100 x 145 mm
+ * with 3 mm bleed (each page is 106 x 151 mm). Shared by the card tool for the deploy repository
+ * (tools/qr/cards.js embeds this file in the page it writes) and the staff app's Tables tab
+ * (platform/admin/admin.css imports it; D-073). Everything is scoped to .dm-cards. The page size
+ * (@page) is set by each: the tool's page has only cards; the staff app sets it for printing.
+ */
+.dm-cards {
+  font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.dm-cards *,
+.dm-cards *::before,
+.dm-cards *::after {
+  box-sizing: border-box;
+}
+.dm-cards .card {
+  position: relative;
+  width: 106mm;
+  height: 151mm;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #004532;
+  color: #fbf7ee;
+  text-align: center;
+  page-break-after: always;
+  break-after: page;
+}
+.dm-cards .card:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+@media screen {
+  .dm-cards .card {
+    margin: 8mm auto;
+    box-shadow: 0 2mm 6mm rgb(0 0 0 / 30%);
+  }
+}
+.dm-cards .frame {
+  position: absolute;
+  inset: 6.75mm;
+  border: 0.18mm solid #c9a45c;
+  border-radius: 0.6mm;
+}
+.dm-cards .demo {
+  position: absolute;
+  top: 138.5mm;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6mm 2mm;
+  border: 0.25mm solid #c9a45c;
+  border-radius: 4mm;
+  color: #c9a45c;
+  font-weight: 500;
+  font-size: 2.6mm;
+  letter-spacing: 0.3em;
+}
+.dm-cards .brand {
+  position: absolute;
+  top: 13mm;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4mm;
+  height: 9mm;
+  margin: 0;
+}
+.dm-cards .mark {
+  height: 9mm;
+  width: auto;
+}
+.dm-cards .word {
+  font-weight: 500;
+  font-size: 5mm;
+  letter-spacing: 0.42em;
+  margin-inline-end: -0.42em;
+}
+.dm-cards .name {
+  position: absolute;
+  top: 26mm;
+  inset-inline: 10mm;
+  margin: 0;
+  font-weight: 400;
+  font-size: 7.2mm;
+  line-height: 1.15;
+}
+.dm-cards .panel {
+  position: absolute;
+  top: 36.5mm;
+  left: 20.5mm;
+  width: 65mm;
+  height: 74mm;
+  border-radius: 1.8mm;
+  background: #fbf7ee;
+}
+.dm-cards .qr {
+  position: absolute;
+  top: 7mm;
+  left: 7.5mm;
+  width: 50mm;
+  height: 50mm;
+}
+.dm-cards .table {
+  position: absolute;
+  bottom: 4mm;
+  inset-inline: 0;
+  margin: 0;
+  color: #004532;
+  font-weight: 500;
+  font-size: 5mm;
+  letter-spacing: 0.22em;
+  margin-inline-end: -0.22em;
+}
+.dm-cards .scan {
+  position: absolute;
+  top: 118mm;
+  inset-inline: 8mm;
+  margin: 0;
+  font-size: 3.9mm;
+}
+.dm-cards .short {
+  position: absolute;
+  top: 132.5mm;
+  inset-inline: 8mm;
+  margin: 0;
+  color: #c9a45c;
+  font-weight: 500;
+  font-size: 3.7mm;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}

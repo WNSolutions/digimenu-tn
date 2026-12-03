@@ -389,7 +389,7 @@ export async function buildRelease({ version, out, keep, brand, media, practice 
   const adminCss = await build({
     stdin: {
       contents:
-        '@import "../../core/ui/tokens.css";\n@import "../brand/brand.css";\n@import "./admin.css";\n',
+        '@import "../../core/ui/tokens.css";\n@import "../brand/brand.css";\n@import "../../core/ui/table-cards.css";\n@import "./admin.css";\n',
       resolveDir: path.join(root, 'platform/admin'),
       loader: 'css',
     },

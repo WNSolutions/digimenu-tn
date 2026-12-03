@@ -886,7 +886,7 @@ input {
   object-fit: cover;
 }
 
-/* Tables and their QR codes (#30): a card to check on screen, not to print. */
+/* Tables and their QR codes (#30): a card to check on screen; the cards to print are below. */
 a.a-btn {
   display: inline-flex;
   align-items: center;
@@ -925,6 +925,46 @@ a.a-btn {
 
 .a-qrcard-table {
   font-size: 22px;
+}
+
+/* A change asked before it is made (a new code, removing a table). */
+.a-ask {
+  padding: 12px;
+  border: 1px solid var(--dm-sep);
+  border-radius: 8px;
+}
+
+/* Table cards printed from the Tables tab (D-073): the brand's table tents
+ * (core/ui/table-cards.css, bundled in front). Only the cards print; the page is the card's size. */
+.a-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 106mm 151mm;
+    margin: 0;
+  }
+
+  html.a-printing,
+  html.a-printing body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  html.a-printing body > :not(.a-print) {
+    display: none !important;
+  }
+
+  html.a-printing .a-print {
+    display: block;
+  }
+
+  html.a-printing .a-print .card {
+    margin: 0;
+    box-shadow: none;
+  }
 }
 
 /* ---------- Privacy notice (#19) ---------- */

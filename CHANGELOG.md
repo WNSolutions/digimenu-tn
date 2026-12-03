@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tables in the staff app (D-073):** the Tables tab adds tables by number or name ("9-12, T1-T4, Terrasse 1"), each with its own check code; removes one (its link stops opening the table; adding it again brings back the same code, so its card works again); gives a table a new code when its card is lost (the old card stops working); and **prints the cards** in the brand's table-tent design, one page per table (from a test address they say DEMO). Who: Manager, Maintainer, Admin. Every change is in the audit log, without codes. A table is never deleted. Migration `0011` notes when a card was printed. The card design is now shared by the card tool and the staff app (`core/table-cards.js`, `core/ui/table-cards.css`).
+
 - **Type of business (D-073):** a configuration may say what the business is (`type`: `restaurant`, `cafe`, `tea_room`, `bakery`, `fast_food`, `bar`, `hotel` or `other`; missing means `cafe`). The Manager sets it, with the business's name in each of its languages, in a new "Nom et type" box at the top of **Infos**; both are versioned and restorable like the rest. Admin's overview shows it.
 
 - CI stage 8 (#14, MOD-06): **page snapshots** on every pull request ([`tests/snapshot/`](tests/snapshot/README.md)). For the demo café and the all-on and all-off fixtures, in French and English: the menu at a table, the list with a fixed basket and the checkout for each order type, stored as the page's accessibility tree (readable YAML). A change fails until it is accepted on purpose (`UPDATE_SNAPSHOTS=1 npm run e2e`) and explained here.

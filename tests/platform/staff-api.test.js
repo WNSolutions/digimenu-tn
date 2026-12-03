@@ -393,7 +393,7 @@ test('refusing with a reason (#15): one of the fixed reasons, and the customer r
 
 test('tables (#30): each table’s permanent link, for a Manager, Maintainer or Admin only', async () => {
   const s = setup();
-  const { handleAdmin } = await import('../../platform/shell/src/admin-api.js');
+  const { handleTables } = await import('../../platform/shell/src/tables-api.js');
   await s.setPassword('amel', 'ABCDEFGH34', 'correct horse battery');
   const staff = String((await s.signIn('amel', 'correct horse battery')).set).split(';')[0];
   s.clearCookie();
@@ -401,7 +401,7 @@ test('tables (#30): each table’s permanent link, for a Manager, Maintainer or 
   const manager = String((await s.signIn('karim', 'correct horse battery')).set).split(';')[0];
   /** @param {string} cookie @param {any} [env] */
   const tables = async (cookie, env = s.env) => {
-    const res = await handleAdmin(
+    const res = await handleTables(
       new Request(`${ORIGIN}/admin/api/tables?cafe=demo`, { headers: { cookie } }),
       env,
       'tables',
@@ -420,6 +420,8 @@ test('tables (#30): each table’s permanent link, for a Manager, Maintainer or 
     label: '5',
     active: true,
     link: `${ORIGIN}/demo/t/5?k=7QF3K9`,
+    newCodes: 0,
+    printedAt: null,
   });
   // Production: links start with the customers' origin from the deployment, not the admin host.
   const prod = await tables(manager, { ...s.env, PUBLIC_ORIGIN: 'https://menu.example/' });

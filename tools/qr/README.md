@@ -4,6 +4,8 @@ The **QR table-card generator** (US-32, issue #13): from a café's table list, o
 
 **Status:** Prototype (`npm run cards`). Print-ready files for the print shop (trim box, crop marks, colour proof) and the deploy repository's link check come with issue #25.
 
+The design lives in [`core/table-cards.js`](../../core/table-cards.js) and [`core/ui/table-cards.css`](../../core/ui/table-cards.css), shared with the staff app's **Tables** tab, which prints the same cards from the browser for the tables added there (D-073; it notes when each card was printed).
+
 ## Use
 
 ```sh
