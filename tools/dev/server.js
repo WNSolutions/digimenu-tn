@@ -115,6 +115,7 @@ export async function handle(method, url, body, headers = {}) {
     const css = await Promise.all([
       readFile(path.join(CORE, 'ui/tokens.css'), 'utf8'),
       readFile(path.join(root, 'platform/brand/brand.css'), 'utf8'),
+      readFile(path.join(CORE, 'ui/table-cards.css'), 'utf8'),
       readFile(path.join(root, 'platform/admin/admin.css'), 'utf8'),
     ]);
     return { status: 200, type: TYPES['.css'], body: css.join('\n') };

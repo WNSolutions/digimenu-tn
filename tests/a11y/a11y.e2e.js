@@ -111,7 +111,7 @@ test('customer pages: menu, item, list, show-to-waiter and checkout, in French a
   assert.deepEqual(found, [], `\n${found.join('\n')}`);
 });
 
-test('staff app: sign-in, first sign-in, orders, menu and the privacy notice tab', async () => {
+test('staff app: sign-in, first sign-in, orders, menu, the privacy notice and tables', async () => {
   /** @type {string[]} */
   const found = [];
   const { context, page } = await phone();
@@ -135,6 +135,9 @@ test('staff app: sign-in, first sign-in, orders, menu and the privacy notice tab
   await page.getByRole('button', { name: 'Confidentialité', exact: true }).click();
   await page.getByRole('heading', { name: 'Avis de confidentialité' }).waitFor();
   found.push(...(await check(page, 'privacy notice')));
+  await page.getByRole('button', { name: 'Tables', exact: true }).click();
+  await page.getByRole('heading', { name: 'Ajouter des tables' }).waitFor();
+  found.push(...(await check(page, 'tables')));
   await context.close();
   assert.deepEqual(found, [], `\n${found.join('\n')}`);
 });

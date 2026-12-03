@@ -11,48 +11,13 @@
  * twice. The file is written in place; the output names tables only, never their codes.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/menu-csv.js';
+import { newCode, expandLabels, LABEL } from '../../platform/shell/src/table-codes.js';
 
-/** Crockford base32: digits and capitals without I, L, O and U. */
-export const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-/** A check code: 6 characters of that alphabet. */
-export const CODE = /^[0-9A-HJKMNP-TV-Z]{6}$/;
-
-/**
- * A new random check code. 32 divides 256, so each character is uniform.
- * @param {(n: number) => Uint8Array} [random]
- */
-export function newCode(random = (n) => randomBytes(n)) {
-  return Array.from(random(6), (b) => ALPHABET[b % 32]).join('');
-}
-
-/**
- * Expands "1-12,T1-T4,Bar" into labels: a range keeps its prefix and counts its number.
- * @param {string} spec
- * @returns {string[]}
- */
-export function expandLabels(spec) {
-  /** @type {string[]} */
-  const out = [];
-  for (const part of spec
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean)) {
-    const range = /^([A-Za-z]*)(\d+)-\1?(\d+)$/.exec(part);
-    if (range) {
-      const [, prefix, from, to] = range;
-      const a = Number(from);
-      const b = Number(to);
-      if (b < a || b - a > 199) throw new Error(`"${part}" is not a range of at most 200 tables.`);
-      for (let n = a; n <= b; n += 1) out.push(`${prefix}${n}`);
-    } else out.push(part);
-  }
-  return out;
-}
+export { ALPHABET, CODE, newCode, expandLabels } from '../../platform/shell/src/table-codes.js';
 
 /**
  * @param {string} text  the current tables.csv ("" for a new one)
@@ -91,7 +56,7 @@ export function updateTables(text, change, code = newCode) {
   const added = [];
   const labels = new Set(tables.map(([l]) => l.toLowerCase()));
   for (const label of change.add ?? []) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,15}$/.test(label))
+    if (!LABEL.test(label))
       throw new Error(`"${label}" is not a table label (letters, digits and hyphens, at most 16).`);
     if (labels.has(label.toLowerCase()))
       throw new Error(`Table "${label}" is already in the list.`);
