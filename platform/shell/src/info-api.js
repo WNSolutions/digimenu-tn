@@ -56,11 +56,14 @@ const MAX = { text: 200, url: 300, social: 6, spans: 3, name: 60 };
 const blank = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
 
 /**
- * A phone number as people type it ("+216 54 31 33 34", "00216…") in international format.
+ * A phone number as people type it ("+216 54 31 33 34", "00216…", "54 313 334") in international
+ * format.
  * @param {string} text
  */
 export function normalisePhone(text) {
   const t = text.replace(/[\s.\-()]/g, '');
+  // A Tunisian number as people write it at home: 8 digits (D-073).
+  if (/^[2-9]\d{7}$/.test(t)) return `+216${t}`;
   return t.startsWith('00') ? `+${t.slice(2)}` : t;
 }
 

@@ -934,6 +934,105 @@ input {
   overflow-wrap: anywhere;
 }
 
+/* Venues (D-073): each venue with its mark, and the look editor's preview of the menu's top. */
+.a-vhead {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.a-vtitle {
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.a-vtitle .a-muted {
+  margin: 0;
+}
+
+.a-vmark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+
+.a-vmark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.a-vpreview {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 16px 16px;
+  overflow: hidden;
+  border: 1px solid var(--dm-sep);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.a-vpreview-cover {
+  width: calc(100% + 32px);
+  height: 90px;
+  margin: 0 -16px;
+  background: var(--dm-fill) center / cover no-repeat;
+}
+
+.a-vpreview-logo {
+  width: 64px;
+  height: 64px;
+  margin-top: -32px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.a-vpreview-logo.is-bare {
+  width: 120px;
+  height: 72px;
+  margin-top: -72px;
+  border-radius: 0;
+  background: none;
+}
+
+.a-vpreview-title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.a-vpreview-section {
+  margin: 8px 0 0;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.a-vpreview-item,
+.a-vpreview-price {
+  margin: 0;
+}
+
+.a-vpreview-btn {
+  margin-top: 6px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
 /* Admin's overview (#28): alerts first, then the café's facts as plain lines. */
 .a-alerts,
 .a-facts {

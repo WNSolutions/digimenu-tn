@@ -38,6 +38,8 @@ export async function handleBoot(request, env, ctx, now = new Date()) {
   // Too many table codes from this device in the last minute: the code counts as wrong (#17).
   const checked = code && row ? await codeCheckAllowed(request, env, cafe.id, row.label) : true;
   const table = tableStatus(row, checked ? code : null);
+  // A venue set up in the staff app and not public yet (D-073): only its table links open it.
+  if (cafe.private && !table?.valid) return problem(404, 'unknown_cafe');
   if (url.searchParams.get('nv') === '1') {
     ctx.waitUntil(
       countVisit(env.DB, {

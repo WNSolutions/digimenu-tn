@@ -35,7 +35,9 @@ test('phone numbers as people type them become international numbers', () => {
   const ok = editInfo(demo, { info: { phone: '+216 54 313 334' } });
   assert.equal(ok.next.info.phone, '+21654313334');
   assert.deepEqual(ok.fields, ['info.phone']);
-  assert.deepEqual(editInfo(demo, { info: { phone: '54313334' } }).problems, [
+  // A Tunisian number as written at home gets +216 (D-073); anything else short is refused.
+  assert.equal(editInfo(demo, { info: { phone: '54313334' } }).next.info.phone, '+21654313334');
+  assert.deepEqual(editInfo(demo, { info: { phone: '5431333' } }).problems, [
     { field: 'info.phone', code: 'bad_phone' },
   ]);
   const cleared = editInfo(
@@ -43,6 +45,7 @@ test('phone numbers as people type them become international numbers', () => {
     { info: { phone: '' } },
   );
   assert.equal(cleared.next.info.phone, undefined);
+  assert.equal(normalisePhone('54 313 334'), '+21654313334', 'a Tunisian number at home');
 });
 
 test('address, map and social links: French required, https only, at most 6 links', () => {

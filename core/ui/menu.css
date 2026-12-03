@@ -258,8 +258,9 @@ bdi,
   padding-top: 0;
 }
 
-/* The logo sits on the cover's lower edge, in a ring of page colour. */
+/* The logo sits on the cover's lower edge, in a ring of page colour (above a cover photo). */
 .dm-logo {
+  position: relative;
   display: block;
   width: 96px;
   height: 96px;

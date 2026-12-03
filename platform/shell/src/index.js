@@ -26,6 +26,7 @@ import { handleSales } from './sales-api.js';
 import { handleOverview } from './overview-api.js';
 import { handleTables } from './tables-api.js';
 import { handleRatings } from './ratings-api.js';
+import { handleVenues, serveMedia } from './venues-api.js';
 
 // The café hub is a Durable Object class: the runtime finds it among the Worker's exports.
 export { CafeHub } from './cafe-hub.js';
@@ -77,6 +78,11 @@ export default {
         if (request.method !== 'GET') return problem(405, 'method_not_allowed');
         return await handleOrderStatus(request, env);
       }
+      // Images uploaded in the staff app (D-073).
+      if (url.pathname.startsWith('/api/media/')) {
+        if (request.method !== 'GET') return problem(405, 'method_not_allowed');
+        return await serveMedia(env, url.pathname.slice('/api/media/'.length));
+      }
       if (url.pathname === '/api/health') {
         return json(200, { ok: true, environment: env.ENVIRONMENT ?? 'unknown' });
       }
@@ -123,6 +129,8 @@ export default {
           return await handleSales(request, env, route);
         if (route === 'overview') return await handleOverview(request, env);
         if (route === 'ratings') return await handleRatings(request, env);
+        if (route === 'venues' || route.startsWith('venues/'))
+          return await handleVenues(request, env, route);
         if (route === 'tables' || route.startsWith('tables/'))
           return await handleTables(request, env, route);
         return await handleAdmin(request, env, route);
