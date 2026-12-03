@@ -21,6 +21,7 @@ import { cleanNote, NOTE_MAX } from '../../../core/list.js';
 import { notifyHub } from './cafe-hub.js';
 import { openStatus } from '../../../core/hours.js';
 import { runValidate, orderCards, runAfterStore } from './module-host.js';
+import { acceptedNotice } from './privacy.js';
 
 const MAX_BODY = 16_384;
 const MAX_LINES = 50;
@@ -200,18 +201,18 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   let phoneIdx = null;
   /** @type {string | null} */
   let contactCt = null;
+  /** The privacy notice version the customer saw (privacy.js acceptedNotice). */
+  let noticeVersion = 0;
 
   // Test orders (a demo or practice café) never create customer records (ADR-0010 §10): the
   // checkout works as at a real café, but the details and choices typed are not kept.
   if (phone && cafe.status !== 'demo') {
     const keys = await loadKeys(env);
     if (!keys) return problem(503, 'customer_data_unavailable');
-    const notice = await env.DB.prepare(
-      'SELECT version_no FROM privacy_notice_versions ORDER BY version_no DESC LIMIT 1',
-    ).first();
-    if (!notice) return problem(503, 'no_privacy_notice');
-    if (Number(body.noticeVersion) !== Number(notice.version_no))
-      return problem(409, 'notice_changed');
+    const notice = await acceptedNotice(env.DB, Number(body.noticeVersion), now.getTime());
+    if ('problem' in notice)
+      return problem(notice.problem === 'no_privacy_notice' ? 503 : 409, notice.problem);
+    noticeVersion = notice.version;
     phoneIdx = await lookupHash(keys, phone);
     const pii = await seal(keys, { firstName, phone });
     contactCt = await seal(keys, { firstName, phone });
@@ -264,7 +265,7 @@ export async function handleCreateOrder(request, env, now = new Date()) {
   );
 
   if (phoneIdx) {
-    const notice = Number(body.noticeVersion);
+    const notice = noticeVersion;
     for (const [purpose, granted] of /** @type {const} */ ([
       ['order_updates', Boolean(body.consents?.orderUpdates)],
       ['marketing', Boolean(body.consents?.marketing)],

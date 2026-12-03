@@ -1715,6 +1715,11 @@ a.dm-prominent {
   line-height: var(--dm-lh-ui);
 }
 
+/* The full notice keeps the paragraphs Admin wrote. */
+.dm-notice-full {
+  white-space: pre-line;
+}
+
 .dm-checkout-error {
   margin: var(--dm-space-4) 0 0;
   padding: var(--dm-space-3);

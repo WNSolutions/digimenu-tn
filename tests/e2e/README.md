@@ -18,6 +18,8 @@
 
 Each run prints the first visit's requests and sizes, so a growing page is easy to spot.
 
+[`notice.e2e.js`](notice.e2e.js): Admin signs in for the first time with a test code, writes the next privacy notice with the café's name (`{cafe}`), previews it, sees an empty text refused, publishes it; a customer's checkout then shows it with the café's name (#19).
+
 ## Rules
 
 - Runs against the demo café on this computer; never against production data.

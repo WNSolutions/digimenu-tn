@@ -10,6 +10,7 @@ import { STAFF_MODULES } from './staff-modules.js';
 import { staffTexts } from './staff-api.js';
 import { scanQr } from './scanner.js';
 import { customersView, CUSTOMER_TEXT } from './customers.js';
+import { noticeView, NOTICE_TEXT } from './notice.js';
 import { teamView, accountView, TEAM_TEXT } from './team.js';
 import { visitsView, VISITS_TEXT } from './visits.js';
 import { salesView, SALES_TEXT } from './sales.js';
@@ -453,7 +454,7 @@ function setupView() {
  *   alert: number, live: import('./live.js').Live | null, liveCafe: string, panels: { key: string, label: string, render: (root: HTMLElement) => void }[],
  *   cards: import('./visits.js').ModuleCard[], notice: HTMLElement | null,
  *   admin: boolean, cafes: { slug: string, name: any, role: string }[] }}
- *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'tables', 'account', 'customers' or 'm:<module>';
+ *   view: 'orders', 'menu', 'team', 'overview' (Admin), 'visits', 'sales', 'modules', 'info', 'tables', 'account', 'customers', 'notice' (Admin) or 'm:<module>';
  *   cards: the switched-on modules' cards on "Visites"
  */
 const state = {
@@ -761,6 +762,7 @@ function topBar() {
         ? tab('modules', MODULES_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab)
         : null,
       state.admin ? tab('customers', CUSTOMER_TEXT[lang].tab) : null,
+      state.admin ? tab('notice', NOTICE_TEXT[/** @type {'fr' | 'en'} */ (lang)].tab) : null,
     ),
   );
 }
@@ -846,6 +848,14 @@ function render() {
     infoView(body, teamDeps);
   } else if (state.view === 'tables' && ['manager', 'maintainer', 'admin'].includes(cafeRole())) {
     tablesView(body, teamDeps);
+  } else if (state.view === 'notice' && state.admin) {
+    noticeView(body, {
+      h,
+      lang: /** @type {'fr' | 'en'} */ (lang),
+      api,
+      cafeName: state.cafes.find((c) => c.slug === state.cafe)?.name ?? {},
+      signedOut: signInView,
+    });
   } else if (state.view === 'customers' && state.admin) {
     customersView(body, {
       h,

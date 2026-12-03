@@ -924,3 +924,51 @@ a.a-btn {
 .a-qrcard-table {
   font-size: 22px;
 }
+
+/* ---------- Privacy notice (#19) ---------- */
+
+.a-fieldset .a-input {
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.a-fieldset legend {
+  padding: 0;
+}
+
+.a-stack > [role='status']:empty {
+  display: none;
+}
+
+.a-input--area {
+  min-height: 5.5em;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.a-input--big {
+  min-height: 14em;
+}
+
+.a-input[aria-invalid='true'] {
+  border-color: var(--dm-danger);
+}
+
+.a-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.a-pre {
+  white-space: pre-line;
+}
+
+.a-version + .a-version {
+  padding-top: 12px;
+  border-top: 1px solid var(--dm-sep);
+}
+
+.a-version .a-badge {
+  margin-inline-start: 8px;
+}
