@@ -871,6 +871,69 @@ input {
   font-weight: 600;
 }
 
+/* Customer ratings (D-073): the average, a bar per star, the latest words. */
+.a-rate-average {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.a-rate-average strong {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.a-rate-starsline {
+  color: var(--dm-accent-text, var(--dm-accent));
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.a-rate-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 6px;
+}
+
+.a-rate-row {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.a-rate-label {
+  flex: none;
+  width: 3em;
+}
+
+.a-rate-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--dm-fill);
+}
+
+.a-rate-fill {
+  display: block;
+  height: 100%;
+  background: var(--dm-accent);
+}
+
+.a-rate-item {
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dm-sep);
+}
+
+.a-rate-comment {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Admin's overview (#28): alerts first, then the café's facts as plain lines. */
 .a-alerts,
 .a-facts {

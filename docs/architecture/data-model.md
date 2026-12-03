@@ -146,6 +146,13 @@ classDiagram
     +BOOL is_test
     +DATETIME created_at, accepted_at, ready_by, ready_at, closed_at
   }
+  class Rating {
+    +TEXT order_id - one per served order, D-073
+    +INT stars - 1 to 5
+    +TEXT comment - the customer's words, emptied on erasure
+    +BOOL is_test
+    +DATETIME created_at
+  }
   class OrderLine {
     <<JSON inside Order>>
     +TEXT item_id, variant_id, name_fr, note

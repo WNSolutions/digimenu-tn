@@ -28,6 +28,7 @@ export const KNOWN = ['received', 'handoff', 'accepted', 'ready', 'unconfirmed',
  * @property {number} [checked] when its status was last asked (ms)
  * @property {string} [reason]   why staff refused it (#15): sold_out, kitchen_closed, duplicate, other
  * @property {string} [readyBy]  when staff said it would be ready (D-073), ISO time
+ * @property {number} [rated]    the stars this phone gave the service, once served (D-073)
  */
 
 /** @param {string} cafe */
@@ -64,6 +65,7 @@ export function loadTracked(storage, cafe, now) {
       ...(typeof t.readyBy === 'string' && !isNaN(Date.parse(t.readyBy))
         ? { readyBy: t.readyBy }
         : {}),
+      ...(t.rated >= 1 && t.rated <= 5 ? { rated: Math.round(t.rated) } : {}),
     };
   } catch {
     return null;

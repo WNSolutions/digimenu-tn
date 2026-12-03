@@ -293,6 +293,9 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
       ...(typeof data.readyBy === 'string' && !Number.isNaN(Date.parse(data.readyBy))
         ? { readyBy: data.readyBy }
         : {}),
+      ...(Number.isInteger(data.rated) && data.rated >= 1 && data.rated <= 5
+        ? { rated: data.rated }
+        : {}),
     };
     saveTracked(storage, cafe, current);
     if (current.status !== before) {
@@ -305,11 +308,12 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
       );
       if (navigator.vibrate && ['ready', 'rejected'].includes(current.status))
         navigator.vibrate([120, 60, 120]);
-      // Served: "Ma commande" opens once by itself when a module has something to say then
-      // (e.g. the Google review invitation), unless another sheet is open.
+      // Served: "Ma commande" opens once by itself to ask for a rating of the service (D-073),
+      // or when a module has something to say then (e.g. the Google review invitation), unless
+      // another sheet is open.
       if (
         current.status === 'served' &&
-        ctx.ext.hasOrderStatusBlocks() &&
+        (!current.rated || ctx.ext.hasOrderStatusBlocks()) &&
         !listeners.length &&
         !document.hidden &&
         !document.querySelector('dialog[open]')
@@ -374,6 +378,122 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
     plan();
   }
 
+  // ---- Rating the service (D-073) ---------------------------------------------------------------
+  /**
+   * Once served: 1 to 5 stars and an optional word for the team, sent once. Never tied to the
+   * Google review invitation, which stays the same for everyone.
+   */
+  function rateBlock() {
+    const box = h('section', { class: 'dm-rate', 'aria-labelledby': `dm-rate-${current.key}` });
+    const thanks = () =>
+      box.replaceChildren(
+        h('p', { class: 'dm-rate-title', id: `dm-rate-${current.key}` }, t('rate.thanks')),
+        h(
+          'p',
+          {
+            class: 'dm-rate-stars',
+            role: 'img',
+            'aria-label': t('rate.stars', { n: String(current.rated) }),
+          },
+          '★'.repeat(current.rated ?? 0) + '☆'.repeat(5 - (current.rated ?? 0)),
+        ),
+      );
+    if (current.rated) {
+      thanks();
+      return box;
+    }
+    let stars = 0;
+    /** @type {HTMLInputElement[]} */
+    const radios = [];
+    const scale = h('div', { class: 'dm-rate-scale' });
+    for (let n = 1; n <= 5; n++) {
+      const radio = /** @type {HTMLInputElement} */ (
+        h('input', {
+          type: 'radio',
+          name: `dm-rate-${current.key}`,
+          value: String(n),
+          class: 'dm-sr',
+          onchange: () => {
+            stars = n;
+            for (const [i, r] of radios.entries())
+              r.parentElement?.classList.toggle('is-on', i < n);
+            note.hidden = true;
+          },
+        })
+      );
+      radios.push(radio);
+      scale.append(
+        h(
+          'label',
+          { class: 'dm-rate-star' },
+          radio,
+          h('span', { 'aria-hidden': 'true' }, '★'),
+          h('span', { class: 'dm-sr' }, t('rate.stars', { n: String(n) })),
+        ),
+      );
+    }
+    const comment = /** @type {HTMLTextAreaElement} */ (
+      h('textarea', {
+        class: 'dm-textarea dm-rate-comment',
+        maxlength: 500,
+        rows: 2,
+        'aria-label': t('rate.comment'),
+        placeholder: t('rate.comment'),
+      })
+    );
+    const note = h('p', { class: 'dm-rate-note', role: 'alert', hidden: true });
+    const send = /** @type {HTMLButtonElement} */ (
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'dm-prominent',
+          onclick: async () => {
+            if (!stars) {
+              note.textContent = t('rate.pick');
+              note.hidden = false;
+              return;
+            }
+            send.disabled = true;
+            try {
+              const res = await doFetch('/api/orders/rating', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                credentials: 'omit',
+                body: JSON.stringify({ cafe, key: current.key, stars, comment: comment.value }),
+              });
+              if (res.ok || res.status === 409) {
+                const data = res.ok ? await res.json().catch(() => null) : null;
+                current = { ...current, rated: Number(data?.rated) || stars };
+                saveTracked(storage, cafe, current);
+                ctx.announce(t('rate.thanks'));
+                return thanks();
+              }
+              throw new Error(String(res.status));
+            } catch {
+              note.textContent = t('rate.error');
+              note.hidden = false;
+              send.disabled = false;
+            }
+          },
+        },
+        t('rate.send'),
+      )
+    );
+    box.replaceChildren(
+      h(
+        'fieldset',
+        { class: 'dm-rate-set' },
+        h('legend', { class: 'dm-rate-title', id: `dm-rate-${current.key}` }, t('rate.title')),
+        scale,
+      ),
+      comment,
+      note,
+      send,
+    );
+    return box;
+  }
+
   // ---- The waiting screen ----------------------------------------------------------------------
   /**
    * The order's sheet: the animation and the steps, the ready time, "Actualiser" when not live,
@@ -382,6 +502,8 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
    */
   function open(o = {}) {
     const body = h('div', { class: 'dm-order' });
+    // Kept across redraws, so a rating being written is never wiped.
+    const rating = rateBlock();
     let tick = 0;
     const fill = () => {
       const step = stepOf(current.status);
@@ -485,6 +607,7 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
         ),
         ...(steps ? [steps] : []),
         ...refresh,
+        ...(current.status === 'served' ? [rating] : []),
         ...blocks,
         ...(o.extra ?? []),
       );

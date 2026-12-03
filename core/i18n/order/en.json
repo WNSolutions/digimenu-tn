@@ -30,5 +30,12 @@
   "order.step.served": "Served",
   "order.readyAt": "Ready around {time} (in about {n} min)",
   "order.soon": "Almost ready…",
-  "order.live": "Live: this screen updates by itself."
+  "order.live": "Live: this screen updates by itself.",
+  "rate.title": "How was the service?",
+  "rate.stars": "{n} out of 5",
+  "rate.comment": "A word for the team (optional)",
+  "rate.send": "Send my rating",
+  "rate.pick": "First choose a rating, 1 to 5 stars.",
+  "rate.thanks": "Thank you for your rating!",
+  "rate.error": "Your rating was not sent. Try again."
 }
