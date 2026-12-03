@@ -55,6 +55,13 @@ export const CUSTOMER_TEXT = {
     s_loyalty_card: 'depuis la carte',
     c_active: 'active',
     c_left: 'quittée',
+    testTitle: 'Données laissées par des commandes de test',
+    testText:
+      'Avant le 3 décembre, les commandes passées dans les cafés de démonstration et d’entraînement gardaient le prénom, le numéro et les choix tapés : {o} commande(s) de test en gardent encore. {n} client(s) n’ont commandé que là ; {m} autre(s) ont aussi commandé dans un vrai café et ne perdent que ce que leurs commandes de test ont ajouté. Les commandes restent, sans nom ; les numéros ne sont pas bloqués.',
+    testBtn: 'Supprimer ces données…',
+    testWarn: 'Suppression définitive, sans retour possible. Tapez SUPPRIMER pour confirmer.',
+    testConfirm: 'Tapez SUPPRIMER',
+    testDone: '{n} client(s) supprimé(s), {o} commande(s) rendue(s) anonyme(s).',
   },
   en: {
     tab: 'Customers',
@@ -104,6 +111,13 @@ export const CUSTOMER_TEXT = {
     s_loyalty_card: 'from the card',
     c_active: 'active',
     c_left: 'left',
+    testTitle: 'Data left by test orders',
+    testText:
+      'Before 3 December, orders at the demo and practice cafés kept the first name, number and choices typed: {o} test order(s) still do. {n} customer(s) ordered only there; {m} other(s) also ordered at a real café and lose only what their test orders added. The orders stay, without a name; the numbers are not blocked.',
+    testBtn: 'Delete this data…',
+    testWarn: 'Permanent deletion, cannot be undone. Type SUPPRIMER to confirm.',
+    testConfirm: 'Type SUPPRIMER',
+    testDone: '{n} customer(s) deleted, {o} order(s) made anonymous.',
   },
 };
 
@@ -318,7 +332,7 @@ export function customersView(body, d) {
             deleteBtn.disabled = true;
             const res = await d.api(`/customers/${c.id}/delete`, { confirm: value(confirm) });
             if (res.status === 200) {
-              body.replaceChildren(form, message, results);
+              body.replaceChildren(top, message, results);
               await search(false);
               say(t('deleted', { n: res.data.ordersAnonymised }), 'ok');
             } else {
@@ -368,7 +382,7 @@ export function customersView(body, d) {
           type: 'button',
           class: 'a-btn a-btn--link',
           onclick: () => {
-            body.replaceChildren(form, message, results);
+            body.replaceChildren(top, message, results);
           },
         },
         t('back'),
@@ -489,6 +503,75 @@ export function customersView(body, d) {
       h('button', { type: 'button', class: 'a-btn', onclick: () => exportAll() }, t('exportAll')),
     ),
   );
-  body.replaceChildren(form, message, results);
+
+  // What test orders left before 3 Dec (#87): Admin erases it here, after typing SUPPRIMER.
+  const testBox = h('section', { class: 'a-card a-stack a-notice', hidden: true });
+  const top = h('div', { class: 'a-stack' }, testBox, form);
+  d.api('/customers/test-records').then((res) => {
+    const c = res.status === 200 ? res.data : null;
+    if (!c || c.customers + c.mixed + c.contacts === 0) return;
+    const typed = h('input', {
+      class: 'a-input',
+      id: 'cust-test-confirm',
+      autocomplete: 'off',
+      maxlength: 12,
+    });
+    const go = /** @type {HTMLButtonElement} */ (
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'a-btn a-btn--danger',
+          disabled: true,
+          onclick: async () => {
+            go.disabled = true;
+            const done = await d.api('/customers/test-records/delete', { confirm: value(typed) });
+            if (done.status === 401) return d.signedOut();
+            if (done.status !== 200) {
+              go.disabled = false;
+              return say(
+                t(done.data?.error === 'confirm_mismatch' ? 'mismatch' : 'error'),
+                'error',
+              );
+            }
+            testBox.hidden = true;
+            await search(false);
+            say(t('testDone', { n: done.data.customers, o: done.data.ordersAnonymised }), 'ok');
+          },
+        },
+        t('testBtn').replace('…', ''),
+      )
+    );
+    typed.addEventListener('input', () => {
+      go.disabled = value(typed).trim() !== 'SUPPRIMER';
+    });
+    const confirmBox = h(
+      'div',
+      { class: 'a-stack', hidden: true },
+      h('p', { class: 'a-error' }, t('testWarn')),
+      h('label', { class: 'a-label', for: 'cust-test-confirm' }, t('testConfirm'), typed),
+      go,
+    );
+    testBox.append(
+      h('h2', { class: 'a-subtitle' }, t('testTitle')),
+      h('p', { class: 'a-hist' }, t('testText', { n: c.customers, m: c.mixed, o: c.contacts })),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'a-btn a-btn--danger',
+          onclick: (/** @type {Event} */ e) => {
+            confirmBox.hidden = false;
+            /** @type {HTMLElement} */ (e.currentTarget).hidden = true;
+            typed.focus();
+          },
+        },
+        t('testBtn'),
+      ),
+      confirmBox,
+    );
+    testBox.hidden = false;
+  });
+  body.replaceChildren(top, message, results);
   search(false);
 }

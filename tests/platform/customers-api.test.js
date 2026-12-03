@@ -323,3 +323,61 @@ test('deletion: twice confirmed, anonymous orders stay, everything personal goes
   // Karim is untouched.
   assert.equal((await s.admin('/admin/api/customers')).data.customers.length, 1);
 });
+
+test('what test orders left before 3 Dec: counted, then erased by Admin after typing SUPPRIMER', async () => {
+  const s = await setup();
+  // Before the fix (#87), test orders kept details: make Karim's order a test order (he ordered
+  // only there) and Amél's first order too (she also ordered at a real café).
+  const amel = await s.DB.prepare('SELECT customer_id FROM orders WHERE id = ?1')
+    .bind(s.first.id)
+    .first();
+  s.DB.exec(
+    `UPDATE orders SET is_test = 1 WHERE id = '${s.first.id}'
+        OR customer_id <> '${amel?.customer_id}';`,
+  );
+  assert.equal((await s.manager('/admin/api/customers/test-records')).status, 404);
+  const counts = await s.admin('/admin/api/customers/test-records');
+  assert.equal(counts.status, 200);
+  assert.deepEqual(counts.data, { customers: 1, mixed: 1, contacts: 2 });
+
+  const wrong = await s.admin('/admin/api/customers/test-records/delete', { confirm: 'oui' });
+  assert.equal(wrong.status, 422);
+  assert.equal((await s.DB.prepare('SELECT COUNT(*) AS n FROM customers').first())?.n, 2);
+
+  const done = await s.admin('/admin/api/customers/test-records/delete', { confirm: 'SUPPRIMER' });
+  assert.equal(done.status, 200);
+  assert.deepEqual(done.data, { customers: 1, ordersAnonymised: 2 });
+  // Karim is gone, and his number is not blocked: he did not ask.
+  const left = (await s.DB.prepare('SELECT id FROM customers').all()).results.map((r) => r.id);
+  assert.deepEqual(left, [amel?.customer_id]);
+  assert.equal((await s.DB.prepare('SELECT COUNT(*) AS n FROM suppressions').first())?.n, 0);
+  // Amél keeps her real order and its choices; her test order holds nothing about her now.
+  const testOrder = await s.DB.prepare('SELECT customer_id, contact_ct FROM orders WHERE id = ?1')
+    .bind(s.first.id)
+    .first();
+  assert.deepEqual({ ...testOrder }, { customer_id: null, contact_ct: null });
+  const consents = await s.DB.prepare(
+    'SELECT COUNT(*) AS n FROM consents WHERE order_id IN (SELECT id FROM orders WHERE is_test = 1)',
+  ).first();
+  assert.equal(consents?.n, 0);
+  assert.ok(
+    Number(
+      (
+        await s.DB.prepare('SELECT COUNT(*) AS n FROM consents WHERE customer_id = ?1')
+          .bind(amel?.customer_id)
+          .first()
+      )?.n,
+    ) > 0,
+    'her real order keeps its consents',
+  );
+  assert.deepEqual((await s.admin('/admin/api/customers/test-records')).data, {
+    customers: 0,
+    mixed: 0,
+    contacts: 0,
+  });
+  const line = await s.DB.prepare(
+    "SELECT action, record_count FROM audit_log WHERE category = 'customers' AND action = 'purge_test'",
+  ).first();
+  assert.deepEqual({ ...line }, { action: 'purge_test', record_count: 1 });
+  assert.doesNotMatch(await auditText(s.DB), /Karim|Amél|987|456/);
+});

@@ -8,6 +8,8 @@
  *   GET  /admin/api/customers/export?cafe=&cursor=                 bulk export, one page at a time
  *   POST /admin/api/customers/<id>/consent  { cafe, purpose }      record a withdrawal
  *   POST /admin/api/customers/<id>/delete   { confirm: <last 3 digits> }
+ *   GET  /admin/api/customers/test-records              what test orders left behind (counts)
+ *   POST /admin/api/customers/test-records/delete  { confirm: "SUPPRIMER" }   erase it
  *
  * One record per phone number across all cafés. Every list, search, view, export, deletion and
  * consent change, and every refused attempt, writes a line to the append-only audit log, never
@@ -83,6 +85,15 @@ export async function handleCustomers(request, env, route, now = new Date()) {
   const parts = route.split('/');
 
   if (parts.length === 1 && !write) return list(env, keys, url, actor, now);
+  if (parts[1] === 'test-records') {
+    if (parts.length === 2 && !write) return json(200, await testRecords(env));
+    if (parts.length === 3 && parts[2] === 'delete' && write) {
+      const input = await readBody(request);
+      if (String(input?.confirm ?? '') !== 'SUPPRIMER') return problem(422, 'confirm_mismatch');
+      return eraseTestRecords(env, actor, now);
+    }
+    return problem(404, 'not_found');
+  }
   if (parts.length === 2 && parts[1] === 'export' && !write)
     return bulkExport(env, keys, url, actor, now);
 
@@ -141,6 +152,71 @@ export async function handleCustomers(request, env, route, now = new Date()) {
     return erase(env, row, actor, now);
   }
   return problem(404, 'not_found');
+}
+
+/*
+ * What test orders left behind (ADR-0010 §10). Until 3 Dec 2026 (#87) an order at a demo or
+ * practice café still kept the name, phone and choices typed at checkout. Test orders keep
+ * nothing now; this finds and erases what is left:
+ * - customers whose every order is a test order: erased like a deletion on request (modules
+ *   first, orders made anonymous, consents and record deleted), but the number is NOT put on
+ *   the suppression list, since the person did not ask;
+ * - customers who also ordered at a real café: only what their test orders added (the contact
+ *   kept on those orders, and the consents given with them).
+ */
+const TEST_ONLY = `SELECT c.id, c.phone_idx FROM customers c
+  WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.is_test = 0)`;
+
+/** @param {CustomersEnv} env */
+async function testRecords(env) {
+  const row = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM (${TEST_ONLY})) AS customers,
+       (SELECT COUNT(DISTINCT o.customer_id) FROM orders o WHERE o.is_test = 1 AND o.customer_id IS NOT NULL
+          AND o.customer_id NOT IN (SELECT id FROM (${TEST_ONLY}))) AS mixed,
+       (SELECT COUNT(*) FROM orders WHERE is_test = 1 AND contact_ct IS NOT NULL) AS contacts`,
+  ).first();
+  return {
+    customers: Number(row?.customers ?? 0),
+    mixed: Number(row?.mixed ?? 0),
+    contacts: Number(row?.contacts ?? 0),
+  };
+}
+
+/**
+ * @param {CustomersEnv} env
+ * @param {{ actor: string, role: string }} actor
+ * @param {Date} now
+ */
+async function eraseTestRecords(env, actor, now) {
+  const rows = (await env.DB.prepare(TEST_ONLY).all()).results;
+  let orders = 0;
+  for (const row of rows) {
+    try {
+      orders += (
+        await eraseCustomer(env, { id: row.id, phone_idx: row.phone_idx }, { suppress: false, now })
+      ).orders;
+    } catch (err) {
+      console.error(
+        'test records: a module could not erase',
+        err instanceof Error ? err.message : '',
+      );
+      await audit(env, { ...actor, action: 'purge_test_failed', target: String(row.id) }, now);
+      return problem(500, 'delete_failed');
+    }
+  }
+  const mixed = await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM consents WHERE order_id IN (SELECT id FROM orders WHERE is_test = 1)`,
+    ),
+    env.DB.prepare(
+      `UPDATE orders SET contact_ct = NULL, customer_id = NULL WHERE is_test = 1
+         AND (contact_ct IS NOT NULL OR customer_id IS NOT NULL)`,
+    ),
+  ]);
+  const cleared = Number(mixed[1]?.meta?.changes ?? 0);
+  await audit(env, { ...actor, action: 'purge_test', target: null, count: rows.length }, now);
+  return json(200, { customers: rows.length, ordersAnonymised: orders + cleared });
 }
 
 /** @param {Request} request */
