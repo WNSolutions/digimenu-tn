@@ -55,7 +55,7 @@ Actions → Variables), comma-separated GitHub usernames. Only repository admins
 | 8 | Snapshots: demo, all-on, all-off fixtures | Partly live (the all-on / all-off boot fixtures; page snapshots planned) | — |
 | 9 | E2E smoke: Playwright, phone + throttled 3G + 4× slower processor | **Live** (`npm run e2e`, [`tests/e2e/`](../../tests/e2e/README.md)) | Playwright |
 | 10 | Budgets: ≤ 200 KB and ≤ 15 requests per café | **Live** for the demo café (`npm run e2e`); per real café in the deploy repo: planned | Playwright |
-| 11 | Accessibility: axe-core, French and English | Planned | @axe-core/playwright |
+| 11 | Accessibility: axe-core, French and English | **Live** (`npm run e2e`, [`tests/a11y/`](../../tests/a11y/README.md)) | @axe-core/playwright |
 | 12 | Printed links (deploy repo only) | Planned (before the 13 Nov link freeze) | Playwright |
 | 13 | Release | Placeholder (`release.yml`: version + changelog EN/FR check live; `deploy.yml`: actor guard + window check live) | — |
 
