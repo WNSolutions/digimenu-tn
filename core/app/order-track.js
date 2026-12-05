@@ -130,7 +130,7 @@ function art(step) {
  * @param {Ctx} ctx
  * @param {HTMLElement} slot   where the chip goes (under the venue's header)
  * @param {Tracked} tracked
- * @param {{ open?: boolean, extra?: Node[] } | undefined} opts   `open`: show the waiting screen
+ * @param {{ open?: boolean, extra?: Node[], opened?: () => void } | undefined} opts   `open`: show the waiting screen
  *   now (just sent), with `extra` under it
  * @param {OrderKit} kit
  * @param {{ storage?: Storage | null, fetch?: typeof fetch, now?: () => number,
@@ -480,6 +480,9 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
         t('rate.send'),
       )
     );
+    // A word for the team is asked only where a privacy notice is published (the server keeps
+    // none otherwise): before that, the stars alone.
+    comment.hidden = !ctx.boot.privacy;
     box.replaceChildren(
       h(
         'fieldset',
@@ -639,7 +642,10 @@ export function followOrder(ctx, slot, tracked, opts, kit, io = {}) {
     connect();
     plan();
   }
-  if (opts?.open) open({ extra: opts.extra });
+  if (opts?.open) {
+    open({ extra: opts.extra });
+    opts.opened?.();
+  }
   return {
     open,
     /** Stops following (the page redraws, or another order replaces this one). */

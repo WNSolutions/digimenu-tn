@@ -26,7 +26,7 @@ import { cleanNote, NOTE_MAX } from '../../../core/list.js';
 import { notifyHub, hubOf } from './cafe-hub.js';
 import { openStatus } from '../../../core/hours.js';
 import { runValidate, orderCards, runAfterStore } from './module-host.js';
-import { acceptedNotice } from './privacy.js';
+import { acceptedNotice, latestNotice } from './privacy.js';
 import { codeCheckAllowed } from './code-guard.js';
 
 const MAX_BODY = 16_384;
@@ -458,8 +458,11 @@ export async function handleOrderRating(request, env, now = new Date()) {
   const stars = Number(body.stars);
   if (!CLIENT_KEY.test(key) || !Number.isInteger(stars) || stars < 1 || stars > 5)
     return problem(400, 'bad_request');
+  // Their own words are kept only where a privacy notice is published (ADR-0010 §11): before
+  // that, a venue collects nothing a customer writes about themselves; the stars alone count.
+  const words = (await latestNotice(env.DB, now.getTime())) ? String(body.comment ?? '') : '';
   const comment = Array.from(
-    String(body.comment ?? '')
+    words
       // Control characters out (line breaks stay).
       // eslint-disable-next-line no-control-regex
       .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
@@ -513,8 +516,9 @@ export async function handleOrderStatus(request, env, now = new Date()) {
 
 /**
  * The phone's live line to its order (D-073): a WebSocket through the café hub, open while the
- * customer waits. Refused for an order that changes no more or is older than 3 hours, and for a
- * device opening too many (the table-code limiter, #17). Where there is no hub (local server,
+ * customer waits. Refused for an order that changes no more or is older than 3 hours, and for
+ * an order's key opening too many (the table-code limiter, #17; counted per order, not per
+ * address: a room full of customers shares the venue's Wi-Fi address). Where there is no hub (local server,
  * tests) the phone checks now and then instead.
  * @param {Request} request
  * @param {OrdersEnv & { CODE_LIMIT?: import('./code-guard.js').RateLimit, ENVIRONMENT?: string }} env
@@ -530,7 +534,8 @@ export async function handleOrderLive(request, env, now = new Date()) {
   if (!CLIENT_KEY.test(key)) return problem(400, 'bad_request');
   const cafe = await resolveCafe(env.DB, url.searchParams.get('cafe') ?? '', now.getTime());
   if (!cafe) return problem(404, 'unknown_cafe');
-  if (!(await codeCheckAllowed(request, env, cafe.id, 'live'))) return problem(429, 'too_many');
+  if (!(await codeCheckAllowed(request, env, cafe.id, `live:${key}`, { perAddress: false })))
+    return problem(429, 'too_many');
   const order = await phoneOrder(env, cafe, key);
   if (!order) return problem(404, 'unknown_order');
   if (CLOSED.includes(order.status) || now.getTime() - Date.parse(order.createdAt) > FOLLOW_MS)

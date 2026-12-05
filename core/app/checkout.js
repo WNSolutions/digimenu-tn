@@ -397,7 +397,11 @@ export function openCheckout(ctx, channel, kit) {
         status: typeof out.status === 'string' ? out.status : 'received',
       };
       saveTracked(ctx.storage ?? null, boot.cafe.slug, tracked);
-      ctx.trackOrder?.(tracked, next ? {} : { open: true, extra: after });
+      // Once the waiting screen is up, this sheet under it is closed: one screen to leave.
+      ctx.trackOrder?.(
+        tracked,
+        next ? {} : { open: true, extra: after, opened: () => sheet.close() },
+      );
     }
     content.replaceChildren(
       h(

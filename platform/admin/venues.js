@@ -505,7 +505,13 @@ export async function venuesView(body, d) {
           if (!blob) throw new Error('too big');
           chosen[kind] = blob;
           delete removed[kind];
-          shown[kind] = URL.createObjectURL(blob);
+          // As a data: address: the staff app's security policy allows no blob: images.
+          shown[kind] = await new Promise((ok, no) => {
+            const reader = new FileReader();
+            reader.onload = () => ok(String(reader.result));
+            reader.onerror = () => no(reader.error);
+            reader.readAsDataURL(blob);
+          });
           draw();
         } catch {
           slot.textContent = t('imageFailed');

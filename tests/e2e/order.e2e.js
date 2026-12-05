@@ -35,9 +35,15 @@ before(async () => {
       code: 'CCCCCCCC34',
     }),
   });
-  // At the table, orders go straight to the staff screen.
+  // At the table, orders go straight to the staff screen; open round the clock, so the test
+  // passes whatever the time it runs at.
+  const always = JSON.stringify(
+    Object.fromEntries(
+      ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => [d, [['00:00', '00:00']]]),
+    ),
+  );
   site.db.exec(
-    `UPDATE config_versions SET body = json_set(body, '$.ordering.types.dine_in.channel', 'send_order') WHERE cafe_id = 'cafe-demo';`,
+    `UPDATE config_versions SET body = json_set(body, '$.ordering.types.dine_in.channel', 'send_order', '$.hours', json('${always}')) WHERE cafe_id = 'cafe-demo';`,
   );
   clearCaches();
   browser = await chromium.launch();
@@ -85,6 +91,9 @@ test('a table order opens the live waiting screen; staff give a ready time; the 
   ]);
   assert.equal(await steps.locator('[aria-current="step"]').textContent(), 'Envoyée');
   const number = String(await sheet.locator('.dm-ticket-number').textContent());
+  // One screen to leave: the checkout sheet under it is gone.
+  await phone.locator('.dm-checkout').waitFor({ state: 'detached' });
+  assert.equal(await phone.locator('dialog[open]').count(), 1);
   assert.deepEqual(await axe(phone), [], 'waiting screen, sent');
 
   // Staff accept it, ready in 20 minutes.

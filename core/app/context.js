@@ -60,7 +60,7 @@ export const TEXTS = { fr, en };
  * @property {(item: import('../menu/snapshot.js').Item) => HTMLElement | null} [itemExtras]
  *   modules' labels and blocks for the item sheet, once item-extras.js has loaded (#29)
  * @property {Storage | null} [storage]   the phone's localStorage, or null when refused
- * @property {(t: import('./order-store.js').Tracked, o?: { open?: boolean, extra?: Node[] }) => void} [trackOrder]
+ * @property {(t: import('./order-store.js').Tracked, o?: { open?: boolean, extra?: Node[], opened?: () => void }) => void} [trackOrder]
  *   follow an order just sent ("Ma commande", order-track.js); `open` shows its waiting screen
  *   at once, with `extra` (the modules' blocks for the order just sent) under it (D-073)
  * @property {Promise<void>} ready   resolves once the enabled modules are registered

@@ -22,6 +22,8 @@ import { createD1 } from '../support/d1.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const ORIGIN = 'https://preview.example';
 const rnd = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64');
+/** A time the demo café is open at. */
+const OPEN = new Date('2026-11-18T10:30:00Z');
 /** @type {Record<string, string>} */
 const CODES = { amel: 'CCCCCCCC34', sami: 'DDDDDDDD34' };
 
@@ -104,13 +106,14 @@ async function setup() {
         }),
       }),
       env,
-      at,
+      // Sent while the demo café is open, whatever the time the tests run at; then dated `at`.
+      OPEN,
     );
     assert.equal(res.status, 201);
     const o = /** @type {any} */ (await res.json());
     const id = o.order?.id ?? o.id;
-    await DB.prepare('UPDATE orders SET day = ?1 WHERE id = ?2')
-      .bind(localDayHour(new Date()).day, id)
+    await DB.prepare('UPDATE orders SET day = ?1, created_at = ?2 WHERE id = ?3')
+      .bind(localDayHour(new Date()).day, at.toISOString(), id)
       .run();
     return { id, number: o.number };
   };
@@ -164,6 +167,23 @@ test('a served order is rated once, 1 to 5 stars and a comment; the phone knows 
   const old = await s.order(late, new Date(Date.now() - 25 * 60 * 60_000));
   await s.DB.prepare("UPDATE orders SET status = 'served' WHERE id = ?1").bind(old.id).run();
   assert.equal((await s.rate({ cafe: 'demo', key: late, stars: 5 })).data.error, 'too_late');
+
+  // Where no privacy notice is published, the stars are kept and the words are not.
+  const quiet = 'rate-test-000000003';
+  const q = await s.order(quiet);
+  await s.DB.prepare("UPDATE orders SET status = 'served' WHERE id = ?1").bind(q.id).run();
+  s.DB.exec(
+    'PRAGMA foreign_keys = OFF; DELETE FROM privacy_notice_versions; PRAGMA foreign_keys = ON;',
+  );
+  clearNotice();
+  assert.equal(
+    (await s.rate({ cafe: 'demo', key: quiet, stars: 3, comment: 'Bonjour' })).status,
+    201,
+  );
+  const kept = await s.DB.prepare('SELECT stars, comment FROM ratings WHERE order_id = ?1')
+    .bind(q.id)
+    .first();
+  assert.deepEqual({ ...kept }, { stars: 3, comment: '' });
 });
 
 test('the Manager reads the ratings in "Avis"; staff do not; erasing a customer empties their words', async () => {

@@ -467,6 +467,8 @@ export async function handleVenues(request, env, route, now = new Date()) {
 
   if (route === 'venues/visibility' && write) {
     const makePrivate = input.private === true;
+    // The demo and practice venues are always open: the checks after each deploy use them.
+    if (cafe.status === 'demo') return problem(409, 'demo_venue');
     // Public only with the venue's written OK recorded (D-069).
     if (!makePrivate && input.writtenOk !== true && !cafe.writtenOkAt)
       return json(422, { error: 'written_ok_needed' });

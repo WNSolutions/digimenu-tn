@@ -417,14 +417,15 @@ test('the phone’s live line, the ready time staff give, and more time (D-073)'
       }),
     }),
     s.env,
-    new Date(),
+    // Sent while the demo café is open, whatever the time the tests run at; then dated now.
+    OPEN,
   );
   assert.equal(res.status, 201);
   const order = /** @type {any} */ (await res.json());
   const id = order.order?.id ?? order.id;
   assert.ok(!('readyBy' in order) && !('createdAt' in order), 'the order answer is unchanged');
-  await s.DB.prepare('UPDATE orders SET day = ?1, status = ?2 WHERE id = ?3')
-    .bind(localDayHour(new Date()).day, 'received', id)
+  await s.DB.prepare('UPDATE orders SET day = ?1, status = ?2, created_at = ?3 WHERE id = ?4')
+    .bind(localDayHour(new Date()).day, 'received', new Date().toISOString(), id)
     .run();
 
   // The live line: a WebSocket, same site, a known open order.
