@@ -217,4 +217,19 @@ test('staff cannot change tables; production links use the public address; at mo
   ).first();
   assert.equal(Number(count?.n), n, 'nothing added');
   assert.equal((await amel('/admin/api/tables/remove', { cafe: 'demo', label: 'zz' })).status, 404);
+  // Many at once (a restaurant's whole room): a few statements, every table with its own code.
+  const room = await amel('/admin/api/tables/add', { cafe: 'demo', labels: 'R1-R120' });
+  assert.equal(room.data.added.length, 120);
+  const all = (await amel('/admin/api/tables?cafe=demo')).data.tables;
+  const codes = all.map((/** @type {any} */ t) => new URL(t.link).searchParams.get('k'));
+  assert.equal(new Set(codes).size, n + 120);
+  const printed = await amel('/admin/api/tables/printed', {
+    cafe: 'demo',
+    labels: all.map((/** @type {any} */ t) => t.label),
+  });
+  assert.equal(printed.data.printed, n + 120);
+  const left = await DB.prepare(
+    "SELECT COUNT(*) AS n FROM tables WHERE cafe_id = 'cafe-demo' AND printed_at IS NULL",
+  ).first();
+  assert.equal(Number(left?.n), 0);
 });

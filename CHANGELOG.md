@@ -125,6 +125,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+Review of 5 Dec, before the first production release:
+
+- **Staff app, new venue:** the preview of a chosen logo or cover photo stayed empty on the real site (its security policy allows no `blob:` images; the local server has no policy, so the tests missed it). The preview now uses a `data:` address, and a new phone test creates a venue with a logo on the real build and fails on any refused resource.
+- **Tests that failed at night:** three unit tests and the order phone test sent orders at the current time and failed whenever the demo café was closed (so every pull request opened between closing and opening time failed). They now order at a fixed open time, or at a café open round the clock.
+- **Waiting screen:** after an order was sent, the waiting screen opened on top of the checkout sheet, which was still there once it was closed. The checkout sheet now closes as the waiting screen opens.
+- **Live line on a venue's Wi-Fi:** the limit on opening the live line counted per address, so a room of customers on the venue's Wi-Fi shared 20 per minute; it now counts per order. The hub closes an order's line after its last news (served, refused, cancelled).
+- **Ratings before the privacy notice:** where no privacy notice is published (ADR-0010 §11), the comment box is not shown and the server keeps the stars only.
+- The demo and practice venues cannot be made private (the checks after each deploy use them). Tables are added and marked printed in a few statements whatever their number.
+
 - A logo on a plate under a cover photo was half hidden by the photo; it now sits above it.
 - The local server (`npm run dev`) passed request and answer bodies as text, which broke images; they now pass as bytes.
 

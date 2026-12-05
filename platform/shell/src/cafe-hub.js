@@ -83,10 +83,13 @@ export class CafeHub {
     if (url.pathname === '/notify-order' && request.method === 'POST') {
       const text = (await request.text()).slice(0, 500);
       let sent = 0;
+      // After the last news of an order (served, refused, cancelled) its line is closed.
+      const last = /"status":"(served|rejected|cancelled)"/.test(text);
       for (const ws of this.ctx.getWebSockets(`o:${url.searchParams.get('id') ?? ''}`)) {
         try {
           ws.send(text);
           sent += 1;
+          if (last) ws.close(1000, 'order closed');
         } catch {
           /* the phone reconnects and asks */
         }

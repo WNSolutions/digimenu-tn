@@ -23,10 +23,11 @@
  * @param {{ CODE_LIMIT?: RateLimit, ENVIRONMENT?: string }} env
  * @param {string} cafeId
  * @param {string} table   the table label, as sent
+ * @param {{ perAddress?: boolean }} [o]   false: one counter whatever the address
  */
-export async function codeCheckAllowed(request, env, cafeId, table) {
+export async function codeCheckAllowed(request, env, cafeId, table, o = {}) {
   if (!env.CODE_LIMIT) return true;
-  const address = request.headers.get('cf-connecting-ip') ?? '';
+  const address = o.perAddress === false ? '' : (request.headers.get('cf-connecting-ip') ?? '');
   try {
     // Preview and production share the account's counters: the environment keeps them apart.
     const key = `${env.ENVIRONMENT ?? ''}|${cafeId}|${table.toUpperCase()}|${address}`;

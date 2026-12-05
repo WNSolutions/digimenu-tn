@@ -39,6 +39,19 @@ async function readBody(request) {
 }
 
 /**
+ * @template T
+ * @param {T[]} list
+ * @param {number} size
+ * @returns {T[][]}
+ */
+function chunks(list, size) {
+  /** @type {T[][]} */
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+
+/**
  * 1, 2, … 10, then T1, T2: numbers in order, then the rest.
  * @param {string} a
  * @param {string} b
@@ -158,17 +171,22 @@ export async function handleTables(request, env, route, now = new Date()) {
     }
     if (rows.length + added.length > MAX_TABLES)
       return json(422, { error: 'too_many', max: MAX_TABLES });
+    // Several tables per statement: the free plan allows few queries per request, and a
+    // statement at most 100 values.
     const statements = [
-      ...added.map((label) =>
+      ...chunks(added, 30).map((part) =>
         env.DB.prepare(
-          'INSERT INTO tables (cafe_id, label, check_code, code_version, active) VALUES (?1, ?2, ?3, 1, 1)',
-        ).bind(cafe.id, label, newCode()),
+          `INSERT INTO tables (cafe_id, label, check_code, code_version, active) VALUES ${part
+            .map((_, i) => `(?1, ?${2 + 2 * i}, ?${3 + 2 * i}, 1, 1)`)
+            .join(', ')}`,
+        ).bind(cafe.id, ...part.flatMap((label) => [label, newCode()])),
       ),
-      ...back.map((label) =>
-        env.DB.prepare('UPDATE tables SET active = 1 WHERE cafe_id = ?1 AND label = ?2').bind(
-          cafe.id,
-          label,
-        ),
+      ...chunks(back, 90).map((part) =>
+        env.DB.prepare(
+          `UPDATE tables SET active = 1 WHERE cafe_id = ?1 AND label IN (${part
+            .map((_, i) => `?${2 + i}`)
+            .join(', ')})`,
+        ).bind(cafe.id, ...part),
       ),
     ];
     if (statements.length)
@@ -215,12 +233,12 @@ export async function handleTables(request, env, route, now = new Date()) {
     ];
     if (!known.length) return problem(400, 'bad_request');
     await env.DB.batch([
-      ...known.map((l) =>
-        env.DB.prepare('UPDATE tables SET printed_at = ?3 WHERE cafe_id = ?1 AND label = ?2').bind(
-          cafe.id,
-          l,
-          at,
-        ),
+      ...chunks(known, 90).map((part) =>
+        env.DB.prepare(
+          `UPDATE tables SET printed_at = ?2 WHERE cafe_id = ?1 AND label IN (${part
+            .map((_, i) => `?${3 + i}`)
+            .join(', ')})`,
+        ).bind(cafe.id, at, ...part),
       ),
       audit('tables_printed', known),
     ]);
